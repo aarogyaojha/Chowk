@@ -8,6 +8,10 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 
 - Repository foundation and project documentation.
 
+### Changed
+
+- Verified tooling, finalized project metadata.
+
 ## [0.0.0] - 2026-12-07
 
 ### Added

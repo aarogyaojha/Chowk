@@ -1,4 +1,4 @@
-# 0002: path-based multi-tenancy
+# Chowk ADR 0002: path-based multi-tenancy
 
 **Context:** Each shop needs a public site under the common SaaS host.
 

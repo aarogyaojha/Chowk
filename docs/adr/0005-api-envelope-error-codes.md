@@ -1,4 +1,4 @@
-# 0005: API envelope and error codes
+# Chowk ADR 0005: API envelope and error codes
 
 **Context:** Multiple clients need predictable success, pagination, and failure responses.
 

@@ -1,6 +1,6 @@
-# Error codes
+# Chowk error codes
 
-Format: `DOMAIN_REASON`. Add every new code here and in `packages/shared` in the same commit. See [API error shape](api-standards.md).
+Format: `DOMAIN_REASON`. Add every new code here and in `@chowk/shared` (`packages/shared`) in the same commit. See [API error shape](api-standards.md).
 
 | Code                       | Status | Meaning                        |
 | -------------------------- | -----: | ------------------------------ |

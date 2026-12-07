@@ -1,4 +1,4 @@
-# 0006: MongoDB and Mongoose
+# Chowk ADR 0006: MongoDB and Mongoose
 
 **Context:** Shop content is varied across templates and benefits from document-oriented storage.
 

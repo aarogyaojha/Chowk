@@ -1,4 +1,4 @@
-# Conventions
+# Chowk conventions
 
 | Area        | Rule                                                                                               |
 | ----------- | -------------------------------------------------------------------------------------------------- |
@@ -9,5 +9,5 @@
 | Environment | Uppercase `SCREAMING_SNAKE_CASE`; validate at startup; never commit secrets                        |
 | Mongoose    | Plural camelCase collection names; timestamps enabled; `deletedAt` for soft delete; index `shopId` |
 | I18n        | Localized values use `{ en, ne }`                                                                  |
-| Constants   | Shared strings, enums, constants, and error codes belong in `packages/shared`                      |
+| Constants   | Shared strings, enums, constants, and error codes belong in `@chowk/shared` (`packages/shared`)    |
 | Tests       | Co-locate unit tests; cover tenant isolation, authorization, validation, and public behavior       |

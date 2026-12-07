@@ -19,12 +19,14 @@ See [template behavior](docs/templates.md).
 | Shared  | TypeScript package                 |
 | Tooling | pnpm, TypeScript, ESLint, Prettier |
 
+Workspace packages use the `@chowk/*` scope.
+
 ## Layout
 
 ```text
 apps/web/       Next.js site
 apps/api/       NestJS API
-packages/shared Shared contracts and constants
+packages/shared (@chowk/shared) Shared contracts and constants
 docs/           Architecture and engineering standards
 ```
 

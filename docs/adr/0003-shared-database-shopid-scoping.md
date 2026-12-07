@@ -1,4 +1,4 @@
-# 0003: shared database with shopId scoping
+# Chowk ADR 0003: shared database with shopId scoping
 
 **Context:** Shop data must be isolated while keeping initial operations manageable.
 

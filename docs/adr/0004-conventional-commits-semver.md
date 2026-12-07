@@ -1,4 +1,4 @@
-# 0004: Conventional Commits and SemVer
+# Chowk ADR 0004: Conventional Commits and SemVer
 
 **Context:** Changes need consistent review history and release signaling.
 
