@@ -33,6 +33,7 @@ docs/           Architecture and engineering standards
 ## Docs
 
 - [Getting started](docs/getting-started.md)
+- [Responsive standard](docs/responsive.md)
 - [Architecture](docs/architecture.md)
 - [Conventions](docs/conventions.md)
 - [API standards](docs/api-standards.md) and [error codes](docs/error-codes.md)

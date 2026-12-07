@@ -12,10 +12,12 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "node scripts/typecheck.mjs",
-    "test": "node --test",
+    "test": "pnpm --recursive --if-present test",
     "format": "prettier --write .",
     "prepare": "husky",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "dev": "pnpm --parallel --filter @chowk/api --filter @chowk/web dev",
+    "build": "pnpm --filter @chowk/shared build && pnpm --filter @chowk/api build && pnpm --filter @chowk/web build"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
@@ -25,7 +27,9 @@
     "husky": "^9.1.7",
     "lint-staged": "^16.1.2",
     "prettier": "^3.5.3",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "@typescript-eslint/parser": "^8.32.0",
+    "@typescript-eslint/eslint-plugin": "^8.32.0"
   },
   "lint-staged": {
     "*.{js,cjs,mjs,ts,tsx,json,md,yml,yaml,css,html}": "prettier --write"

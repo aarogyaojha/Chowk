@@ -1,11 +1,14 @@
 # Chowk getting started
 
-| Step          | Action                                   | Notes                                             |
-| ------------- | ---------------------------------------- | ------------------------------------------------- |
-| Prerequisites | Node 24 LTS, Corepack, Git               |                                                   |
-| Clone         | `git clone <repository-url> && cd Chowk` |                                                   |
-| Install       | `corepack enable && pnpm install`        |                                                   |
-| Configure     | Copy `.env.example` to `.env`            | After scaffold step; configure web/API variables. |
-| Run           | `pnpm dev`                               | After scaffold step.                              |
-| Test          | `pnpm test`                              |                                                   |
-| Lint          | `pnpm lint`                              |                                                   |
+Prerequisites: Node 24 (see `.nvmrc`), Corepack, Git, and Docker Compose.
+
+```sh
+corepack enable
+pnpm install
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env.local
+docker compose up -d mongo
+pnpm dev
+```
+
+The web app runs at `http://localhost:3000`; the API runs at `http://localhost:3001/api/v1`. Run `pnpm build`, `pnpm lint`, `pnpm typecheck`, and `pnpm test` to verify the workspace. Run `pnpm --filter web test:responsive` for the device matrix.

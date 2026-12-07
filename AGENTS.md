@@ -27,10 +27,13 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 - Every tenant query is scoped by `shopId`.
 - Use Conventional Commits.
 - Update `CHANGELOG.md` Unreleased and this Status log after each task.
+- Every UI change must pass `pnpm --filter web test:responsive` and be mobile-first; see [responsive standard](docs/responsive.md).
 - Final reply under 15 lines.
 - Avoid re-reading unchanged files, large outputs, exploratory refactors, and extra verification. Use targeted searches and line ranges.
 
 ## Status log
+
+- Step 2 — 2026-12-07: Scaffolded shared contracts, API, web placeholders, responsive checks, Mongo Compose, CI, and setup documentation; verified workspace build, lint, typecheck, tests, responsive matrix, and API envelopes.
 
 - Step 1 — 2026-12-07: Initialized repository foundation and documentation.
 - Step 1.5 — 2026-12-07: Verified tooling and finalized Chowk project metadata.

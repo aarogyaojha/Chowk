@@ -1,10 +1,7 @@
 name: CI
-on:
-  pull_request:
-  push:
-    branches: [main]
+on: [push, pull_request]
 jobs:
-  checks:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,7 +10,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: corepack enable
-      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @chowk/shared build
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
