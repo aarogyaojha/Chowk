@@ -1,0 +1,39 @@
+# Chowk
+
+Multi-tenant site builder for shops at `saas.com/{slug}`. Superadmins create sites from three templates; shop admins manage eligible shop content.
+
+## Templates
+
+- `GENERAL` — static shop listing managed by a superadmin.
+- `TRACKING` — job tracking and shop workflow.
+- `MENU_QR` — view-only menu with table QR codes.
+
+See [template behavior](docs/templates.md).
+
+## Stack
+
+| Area    | Technology                         |
+| ------- | ---------------------------------- |
+| Web     | Next.js                            |
+| API     | NestJS, Mongoose, MongoDB          |
+| Shared  | TypeScript package                 |
+| Tooling | pnpm, TypeScript, ESLint, Prettier |
+
+## Layout
+
+```text
+apps/web/       Next.js site
+apps/api/       NestJS API
+packages/shared Shared contracts and constants
+docs/           Architecture and engineering standards
+```
+
+## Docs
+
+- [Getting started](docs/getting-started.md)
+- [Architecture](docs/architecture.md)
+- [Conventions](docs/conventions.md)
+- [API standards](docs/api-standards.md) and [error codes](docs/error-codes.md)
+- [Templates](docs/templates.md)
+- [ADRs](docs/adr/README.md)
+- [Contributing](CONTRIBUTING.md)
