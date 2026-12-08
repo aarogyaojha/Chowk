@@ -18,7 +18,17 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<Api
     new URL(path.replace(/^\//, ""), `${base.replace(/\/$/, "")}/`),
     init,
   );
-  const payload = (await response.json()) as ApiResponse<T>;
+  let payload: ApiResponse<T>;
+  try {
+    payload = (await response.json()) as ApiResponse<T>;
+  } catch {
+    throw new ApiClientError(
+      "COMMON_INTERNAL_ERROR",
+      response.status,
+      [],
+      response.headers.get("x-request-id") ?? undefined,
+    );
+  }
   if (!response.ok || !payload.success) {
     if (!payload.success)
       throw new ApiClientError(

@@ -28,3 +28,16 @@ test("throws typed error envelope", async () => {
       error.requestId === "req",
   );
 });
+test("throws internal error with status and request id for non-JSON responses", async () => {
+  process.env.NEXT_PUBLIC_API_URL = "http://localhost:3001/api/v1";
+  globalThis.fetch = async () =>
+    new Response("not json", { status: 502, headers: { "x-request-id": "proxy-req" } });
+  await assert.rejects(
+    apiFetch("health"),
+    (error: unknown) =>
+      error instanceof ApiClientError &&
+      error.code === "COMMON_INTERNAL_ERROR" &&
+      error.status === 502 &&
+      error.requestId === "proxy-req",
+  );
+});
