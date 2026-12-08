@@ -3,13 +3,16 @@ import { of } from "rxjs";
 import { AppException } from "./app-exception";
 import { AllExceptionsFilter } from "./filters/all-exceptions.filter";
 import { PaginatedResult, ResponseInterceptor } from "./interceptors/response.interceptor";
-import { RequestIdMiddleware } from "./middleware/request-id.middleware";
+import { requestIdMiddleware } from "./middleware/request-id.middleware";
 
 function invokeFilter(exception: unknown) {
   const json = jest.fn();
   const status = jest.fn(() => ({ json }));
   const host = {
-    switchToHttp: () => ({ getRequest: () => ({ id: "req-id" }), getResponse: () => ({ status }) }),
+    switchToHttp: () => ({
+      getRequest: () => ({ id: "req-id", method: "GET", path: "/test/path" }),
+      getResponse: () => ({ status }),
+    }),
   } as unknown as ArgumentsHost;
   new AllExceptionsFilter().catch(exception, host);
   return { status, body: json.mock.calls[0]?.[0] };
@@ -58,6 +61,12 @@ describe("AllExceptionsFilter", () => {
     );
     expect(result.body.error.details).toEqual([{ field: "account.email", message: "invalid" }]);
   });
+  it("uses an AppException message override in the response", () => {
+    const result = invokeFilter(
+      new AppException("COMMON_BAD_REQUEST", undefined, "Custom request message"),
+    );
+    expect(result.body.error.message).toBe("Custom request message");
+  });
   it("maps Mongo duplicate key to generic conflict", () => {
     const result = invokeFilter(Object.assign(new Error("duplicate internals"), { code: 11000 }));
     expect(result.body.error.code).toBe("COMMON_CONFLICT");
@@ -73,16 +82,42 @@ describe("AllExceptionsFilter", () => {
     expect(result.body.error.code).toBe("COMMON_INTERNAL_ERROR");
     expect(JSON.stringify(result.body)).not.toMatch(/stack|secret details/);
   });
-  it("logs 4xx as warning without stack and 5xx as error with stack", () => {
+  it("logs 4xx warnings with only method, path, code, and request id", () => {
     const warn = jest.spyOn(Logger.prototype, "warn").mockImplementation();
-    const error = jest.spyOn(Logger.prototype, "error").mockImplementation();
     invokeFilter(new HttpException("bad", 400));
-    invokeFilter(new Error("server"));
-    expect(warn).toHaveBeenCalledWith({ requestId: "req-id", code: "COMMON_BAD_REQUEST" });
-    expect(error).toHaveBeenCalledWith(
-      expect.objectContaining({ requestId: "req-id", stack: expect.any(String) }),
-    );
+    expect(warn).toHaveBeenCalledWith({
+      method: "GET",
+      path: "/test/path",
+      code: "COMMON_BAD_REQUEST",
+      requestId: "req-id",
+    });
     warn.mockRestore();
+  });
+  it("logs 5xx errors with method, path, request id, error message, and stack", () => {
+    const error = jest.spyOn(Logger.prototype, "error").mockImplementation();
+    invokeFilter(new Error("server failure"));
+    expect(error).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: "GET",
+        path: "/test/path",
+        requestId: "req-id",
+        message: "server failure",
+        stack: expect.any(String),
+      }),
+    );
+    error.mockRestore();
+  });
+  it("logs JSON-safe thrown values for 5xx errors", () => {
+    const error = jest.spyOn(Logger.prototype, "error").mockImplementation();
+    const thrown: { value: string; self?: unknown } = { value: "safe" };
+    thrown.self = thrown;
+    invokeFilter(thrown);
+    expect(error).toHaveBeenCalledWith({
+      method: "GET",
+      path: "/test/path",
+      requestId: "req-id",
+      exception: { value: "safe", self: "[Circular]" },
+    });
     error.mockRestore();
   });
 });
@@ -111,7 +146,7 @@ describe("RequestIdMiddleware", () => {
   function run(incoming?: string) {
     const req = { get: () => incoming } as never;
     const res = { setHeader: jest.fn() } as never;
-    new RequestIdMiddleware().use(req, res, () => undefined);
+    requestIdMiddleware(req, res, () => undefined);
     return { req: req as { id: string }, res: res as { setHeader: jest.Mock } };
   }
   it("keeps a valid UUID request id", () =>
