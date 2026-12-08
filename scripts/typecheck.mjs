@@ -1,27 +1,34 @@
-import { readdir, access } from "node:fs/promises";
+import { readdir, access, readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 
-async function hasTsConfig(dir) {
+async function exists(path) {
   try {
-    await access(join(dir, "tsconfig.json"));
+    await access(path);
     return true;
   } catch {
     return false;
   }
 }
+
+const projects = [];
 for (const root of ["apps", "packages"]) {
-  let entries = [];
-  try {
-    entries = await readdir(root, { withFileTypes: true });
-  } catch {
-    continue;
-  }
-  for (const entry of entries) {
+  for (const entry of await readdir(root, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const dir = join(root, entry.name);
-    if (!(await hasTsConfig(dir))) continue;
-    const result = spawnSync("pnpm", ["exec", "tsc", "--noEmit", "-p", dir], { stdio: "inherit" });
-    if (result.status !== 0) process.exit(result.status ?? 1);
+    if (!(await exists(join(dir, "tsconfig.json")))) continue;
+    const pkg = JSON.parse(await readFile(join(dir, "package.json"), "utf8"));
+    projects.push({ name: pkg.name ?? dir, dir });
   }
 }
+
+let failed = false;
+for (const project of projects) {
+  console.log(`Typechecking ${project.name}`);
+  const result = spawnSync("pnpm", ["exec", "tsc", "--noEmit", "-p", project.dir], {
+    stdio: "inherit",
+  });
+  if (result.status !== 0) failed = true;
+}
+console.log(`Checked packages: ${projects.map(({ name }) => name).join(", ")}`);
+if (failed) process.exitCode = 1;

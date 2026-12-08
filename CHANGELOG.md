@@ -14,6 +14,19 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 - Verified tooling, finalized project metadata.
 - Added the responsive standard and exact local setup commands.
 
+## [0.1.1] - 2026-12-08
+
+### Fixed
+
+- Hardened API exception mapping, validation details, request IDs, pagination detection, throttling, and malformed API responses.
+- Made workspace typechecking cover every app and package TypeScript project.
+- Corrected generic error contracts and slug validation length handling.
+
+### Added
+
+- Added generic shared error codes and expanded contract, API, and client tests.
+- Removed the unused MongoDB memory server dependency and declared required install build scripts.
+
 ## [0.0.0] - 2026-12-07
 
 ### Added

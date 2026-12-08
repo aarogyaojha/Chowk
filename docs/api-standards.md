@@ -1,14 +1,15 @@
 # Chowk API standards
 
-| Topic             | Standard                                                                                                 |
-| ----------------- | -------------------------------------------------------------------------------------------------------- |
-| Version and paths | `/api/v1`; plural noun endpoints; breaking changes use `/api/v2`                                         |
-| Format            | JSON, camelCase keys, ISO 8601 UTC dates                                                                 |
-| Success           | `{ "success": true, "data": {}, "meta": {} }`; omit `meta` when unused                                   |
-| Pagination        | Query `page`, `limit` (maximum 100), `sort`, `order`; meta `{ "page", "limit", "total", "totalPages" }`  |
-| Error             | `{ "success": false, "error": { "code", "message", "details": [{ "field", "message" }], "requestId" } }` |
-| Auth              | Bearer JWT access and refresh tokens                                                                     |
-| Request ID        | Accept/return `X-Request-Id`; include it in errors                                                       |
+| Topic              | Standard                                                                                                       |
+| ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Version and paths  | `/api/v1`; plural noun endpoints; breaking changes use `/api/v2`                                               |
+| Format             | JSON, camelCase keys, ISO 8601 UTC dates                                                                       |
+| Success            | `{ "success": true, "data": {}, "meta": {} }`; omit `meta` when unused                                         |
+| Pagination         | Query `page`, `limit` (maximum 100), `sort`, `order`; meta `{ "page", "limit", "total", "totalPages" }`        |
+| Error              | `{ "success": false, "error": { "code", "message", "details": [{ "field", "message" }], "requestId" } }`       |
+| Auth               | Bearer JWT access and refresh tokens                                                                           |
+| Request ID         | Accept/return `X-Request-Id`; include it in errors                                                             |
+| Request validation | Validation errors use `COMMON_VALIDATION_FAILED` (422); malformed HTTP requests use `COMMON_BAD_REQUEST` (400) |
 
 ## Status mapping
 

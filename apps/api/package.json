@@ -1,6 +1,6 @@
 {
   "name": "@chowk/api",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "scripts": {
     "dev": "nest start --watch",
@@ -35,7 +35,6 @@
     "@types/jest": "^29.5.0",
     "@types/node": "^22.13.0",
     "jest": "^29.7.0",
-    "mongodb-memory-server": "^10.1.4",
     "supertest": "^7.0.0",
     "ts-jest": "^29.2.5",
     "ts-node": "^10.9.2",
