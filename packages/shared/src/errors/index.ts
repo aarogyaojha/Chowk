@@ -2,7 +2,18 @@ export const ERROR_CODES = {
   COMMON_VALIDATION_FAILED: {
     code: "COMMON_VALIDATION_FAILED",
     status: 422,
-    message: "Input failed domain validation",
+    message: "Request validation failed",
+  },
+  COMMON_BAD_REQUEST: { code: "COMMON_BAD_REQUEST", status: 400, message: "Malformed request" },
+  COMMON_CONFLICT: {
+    code: "COMMON_CONFLICT",
+    status: 409,
+    message: "Request conflicts with existing data",
+  },
+  AUTH_UNAUTHENTICATED: {
+    code: "AUTH_UNAUTHENTICATED",
+    status: 401,
+    message: "Authentication required",
   },
   COMMON_NOT_FOUND: { code: "COMMON_NOT_FOUND", status: 404, message: "Resource not found" },
   COMMON_INTERNAL_ERROR: {

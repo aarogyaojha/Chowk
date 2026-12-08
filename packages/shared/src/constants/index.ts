@@ -4,8 +4,8 @@ export const HEADERS = { REQUEST_ID: "x-request-id" } as const;
 export const PAGINATION = { DEFAULT_PAGE: 1, DEFAULT_LIMIT: 20, MAX_LIMIT: 100 } as const;
 export const LANGUAGES = ["en", "ne"] as const;
 export const DEFAULT_LANGUAGE = "en" as const;
-export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const SLUG_MIN_LENGTH = 3;
+export const SLUG_REGEX = /^(?=.{1,50}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const SLUG_MIN_LENGTH = 2;
 export const SLUG_MAX_LENGTH = 50;
 export const RESERVED_SLUGS = [
   "superadmin",
