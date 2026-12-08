@@ -1,12 +1,14 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from "@nestjs/common";
 import { map, Observable } from "rxjs";
 import type { PaginationMeta } from "@chowk/shared";
-export interface PaginatedResult<T> {
-  data: T;
-  meta: PaginationMeta;
+export class PaginatedResult<T> {
+  constructor(
+    readonly data: T,
+    readonly meta: PaginationMeta,
+  ) {}
 }
 export function paginated<T>(data: T, meta: PaginationMeta): PaginatedResult<T> {
-  return { data, meta };
+  return new PaginatedResult(data, meta);
 }
 @Injectable()
 export class ResponseInterceptor<T> implements NestInterceptor<
@@ -19,7 +21,7 @@ export class ResponseInterceptor<T> implements NestInterceptor<
   ): Observable<{ success: true; data: T; meta?: PaginationMeta }> {
     return next.handle().pipe(
       map((result) => {
-        if (result !== null && typeof result === "object" && "data" in result && "meta" in result)
+        if (result instanceof PaginatedResult)
           return {
             success: true as const,
             data: result.data as T,
