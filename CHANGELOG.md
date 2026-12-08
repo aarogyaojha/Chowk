@@ -14,6 +14,17 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 - Verified tooling, finalized project metadata.
 - Added the responsive standard and exact local setup commands.
 
+## [0.1.2] - 2026-12-08
+
+### Fixed
+
+- Corrected CI pnpm cache setup order and added the workspace build to CI.
+- Centralized API bootstrap configuration and tightened exception logging and message handling.
+
+### Added
+
+- Added shared slug validation helpers and applied them to public shop routes.
+
 ## [0.1.1] - 2026-12-08
 
 ### Fixed

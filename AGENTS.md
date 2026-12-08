@@ -33,6 +33,7 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 
 ## Status log
 
+- Step 2.2 — 2026-12-08: Hardened CI/API bootstrap and added shared slug validation helpers; prepared release v0.1.2.
 - Step 2.1 — 2026-12-08: Hardened Step 2 and prepared patch release v0.1.1; verification results recorded with the release task.
 - Step 2 — 2026-12-07: Scaffolded shared contracts, API, web placeholders, responsive checks, Mongo Compose, CI, and setup documentation; verified workspace build, lint, typecheck, tests, responsive matrix, and API envelopes.
 
