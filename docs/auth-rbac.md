@@ -47,6 +47,9 @@ sequenceDiagram
   A-->>C: 200 { accessToken } + Set-Cookie (new refresh token)
 ```
 
+- Concurrent refresh requests using the same refresh token revoke the entire token family (there is no grace period yet).
+- Access tokens remain valid until expiry, but disabled (`DISABLED`) and pending (`PENDING`) users are rejected on every request because user status is checked from MongoDB in `JwtAuthGuard`.
+
 ## Endpoints
 
 | Method | Path                     | Auth / Permission          | Notes                                               |

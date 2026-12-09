@@ -55,6 +55,7 @@ export class RolesService {
   async create(dto: CreateRoleDto, actor: AuthenticatedUser, requestId: string): Promise<RoleDto> {
     const permissions = dto.permissions ?? [];
     this.validateRolePermissions(permissions, dto.scope);
+    this.assertActorHoldsPermissions(actor, permissions);
 
     const slug = dto.slug.trim().toLowerCase();
     const existing = await this.roleModel.findOne({ slug }).lean().exec();
@@ -105,6 +106,11 @@ export class RolesService {
     const targetScope = dto.scope ?? role.scope;
     const targetPermissions = dto.permissions ?? role.permissions;
     this.validateRolePermissions(targetPermissions, targetScope);
+    if (dto.permissions !== undefined) {
+      const existingSet = new Set(role.permissions);
+      const addedPermissions = dto.permissions.filter((perm) => !existingSet.has(perm));
+      this.assertActorHoldsPermissions(actor, addedPermissions);
+    }
 
     if (dto.slug !== undefined) {
       const normalizedSlug = dto.slug.trim().toLowerCase();
@@ -203,6 +209,21 @@ export class RolesService {
       }
       if (!isPermissionAllowedForScope(perm, scope)) {
         throw new AppException("ROLE_SCOPE_INVALID");
+      }
+    }
+  }
+
+  private assertActorHoldsPermissions(
+    actor: AuthenticatedUser,
+    permissions: readonly string[],
+  ): void {
+    if (actor.effectivePermissions.includes(WILDCARD_PERMISSION)) {
+      return;
+    }
+    const actorPerms = new Set(actor.effectivePermissions);
+    for (const perm of permissions) {
+      if (perm === WILDCARD_PERMISSION || !actorPerms.has(perm)) {
+        throw new AppException("AUTH_FORBIDDEN");
       }
     }
   }

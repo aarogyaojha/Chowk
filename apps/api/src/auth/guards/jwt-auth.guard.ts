@@ -5,7 +5,7 @@ import { InjectModel } from "@nestjs/mongoose";
 import type { Request } from "express";
 import * as jwt from "jsonwebtoken";
 import { Model, Types } from "mongoose";
-import { UserStatus } from "@chowk/shared";
+import { JWT_ALGORITHM, JWT_AUDIENCE, JWT_ISSUER, UserStatus } from "@chowk/shared";
 import { AppException } from "../../common/app-exception";
 import { computeEffectivePermissions } from "../../permissions/effective-permissions";
 import { Role, type RoleDocument } from "../../roles/role.schema";
@@ -39,10 +39,11 @@ export class JwtAuthGuard implements CanActivate {
 
     let payload: JwtAccessPayload;
     try {
-      payload = jwt.verify(
-        token,
-        this.configService.getOrThrow<string>("JWT_ACCESS_SECRET"),
-      ) as JwtAccessPayload;
+      payload = jwt.verify(token, this.configService.getOrThrow<string>("JWT_ACCESS_SECRET"), {
+        algorithms: [JWT_ALGORITHM],
+        issuer: JWT_ISSUER,
+        audience: JWT_AUDIENCE,
+      }) as JwtAccessPayload;
     } catch (error) {
       if (error instanceof jwt.TokenExpiredError) {
         throw new AppException("AUTH_TOKEN_EXPIRED");

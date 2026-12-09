@@ -216,10 +216,15 @@ export class UsersService {
       }
     }
 
+    let shouldRevokeTokens = false;
+
     if (dto.status !== undefined && dto.status !== user.status) {
       if (dto.status === UserStatus.DISABLED || dto.status === UserStatus.PENDING) {
+        if (user._id.toString() === actor.id) {
+          throw new AppException("AUTH_FORBIDDEN", undefined, "Cannot disable your own account");
+        }
         await this.assertNotLastActiveSuperadmin(user);
-        await this.refreshTokenService.revokeAllForUser(user._id);
+        shouldRevokeTokens = true;
       }
       user.status = dto.status;
     }
@@ -230,9 +235,14 @@ export class UsersService {
 
     if (dto.password !== undefined) {
       user.passwordHash = await argon2.hash(dto.password, { type: argon2.argon2id });
+      shouldRevokeTokens = true;
     }
 
     await user.save();
+
+    if (shouldRevokeTokens) {
+      await this.refreshTokenService.revokeAllForUser(user._id);
+    }
 
     await this.auditService.log({
       actorId: actor.id,
@@ -260,6 +270,9 @@ export class UsersService {
   ): Promise<{ deleted: true }> {
     const user = await this.findByIdOrThrow(id);
     assertSameShopOrPlatform(actor, user.shopId ? user.shopId.toString() : null);
+    if (user._id.toString() === actor.id) {
+      throw new AppException("AUTH_FORBIDDEN", undefined, "Cannot delete your own account");
+    }
     await this.assertNotLastActiveSuperadmin(user);
 
     user.deletedAt = new Date();
@@ -290,6 +303,13 @@ export class UsersService {
 
     const targetScope = user.shopId !== null ? RoleScope.SHOP : RoleScope.PLATFORM;
     const roles = await this.loadAndValidateRoles(dto.roleIds, targetScope);
+    if (user._id.toString() === actor.id && roles.length === 0) {
+      throw new AppException(
+        "AUTH_FORBIDDEN",
+        undefined,
+        "Cannot remove all roles from your own account",
+      );
+    }
     this.assertCanAssign(actor, roles, []);
 
     const superadminRole = await this.roleModel
@@ -306,6 +326,7 @@ export class UsersService {
 
     user.roleIds = roles.map((r) => r._id);
     await user.save();
+    await this.refreshTokenService.revokeAllForUser(user._id);
 
     await this.auditService.log({
       actorId: actor.id,

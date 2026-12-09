@@ -6,6 +6,9 @@ import * as argon2 from "argon2";
 import * as jwt from "jsonwebtoken";
 import { Model, Types } from "mongoose";
 import {
+  JWT_ALGORITHM,
+  JWT_AUDIENCE,
+  JWT_ISSUER,
   normalizePhone,
   UserStatus,
   type AuthLoginDto,
@@ -178,6 +181,9 @@ export class AuthService {
       jti: randomUUID(),
     };
     return jwt.sign(payload, this.accessSecret, {
+      algorithm: JWT_ALGORITHM,
+      issuer: JWT_ISSUER,
+      audience: JWT_AUDIENCE,
       expiresIn: Math.floor(parseTtlToMs(this.accessTtl) / 1000),
     });
   }
