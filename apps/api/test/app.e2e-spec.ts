@@ -75,6 +75,7 @@ describe("HTTP envelope e2e", () => {
       ],
     }).compile();
     app = module.createNestApplication<NestExpressApplication>();
+    app.useLogger(false);
     configureApp(
       app,
       validateEnv({
@@ -119,7 +120,6 @@ describe("HTTP envelope e2e", () => {
     expect(response.body.error.details).toEqual(
       expect.arrayContaining([expect.objectContaining({ field: "profile.name" })]),
     );
-    console.log(JSON.stringify(response.body));
   });
 
   it.each([
@@ -131,7 +131,6 @@ describe("HTTP envelope e2e", () => {
       .expect(status);
     expect(response.body.error.code).toBe(code);
     expect(response.body.error.requestId).toBe(response.headers["x-request-id"]);
-    console.log(JSON.stringify(response.body));
   });
 
   it("limits 65 non-health requests while leaving health available", async () => {
@@ -146,10 +145,8 @@ describe("HTTP envelope e2e", () => {
     }
     expect(limitedAt).toBe(THROTTLE_LIMIT + 1);
     expect(limitedResponse?.body.error.code).toBe("COMMON_RATE_LIMITED");
-    console.log("First 429 response: " + JSON.stringify(limitedResponse?.body));
     await request(app.getHttpServer())
       .get(apiPath + "/health")
       .expect(200);
-    console.log("Health after rate limit: HTTP 200");
   });
 });

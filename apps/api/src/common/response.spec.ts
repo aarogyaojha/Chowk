@@ -19,6 +19,13 @@ function invokeFilter(exception: unknown) {
 }
 
 describe("AllExceptionsFilter", () => {
+  beforeEach(() => {
+    jest.spyOn(Logger.prototype, "warn").mockImplementation();
+    jest.spyOn(Logger.prototype, "error").mockImplementation();
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
   it("preserves AppException code and canonical status", () => {
     const result = invokeFilter(new AppException("SHOP_NOT_FOUND"));
     expect(result.status).toHaveBeenCalledWith(404);
