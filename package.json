@@ -20,7 +20,8 @@
     "format:check": "prettier --check .",
     "dev": "pnpm build:shared && pnpm --parallel --filter @chowk/shared --filter @chowk/api --filter @chowk/web dev",
     "build": "pnpm build:shared && pnpm --filter @chowk/api build && pnpm --filter @chowk/web build",
-    "openapi:export": "pnpm build:shared && pnpm --filter @chowk/api openapi:export"
+    "openapi:export": "pnpm build:shared && pnpm --filter @chowk/api openapi:export",
+    "check:openapi": "pnpm openapi:export && git diff --exit-code docs/openapi.json || (echo \"OpenAPI spec is out of date, run pnpm openapi:export and commit\" && exit 1)"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
@@ -33,9 +34,6 @@
     "typescript": "^5.8.3",
     "@typescript-eslint/parser": "^8.32.0",
     "@typescript-eslint/eslint-plugin": "^8.32.0"
-  },
-  "lint-staged": {
-    "*.{js,cjs,mjs,ts,tsx,json,md,yml,yaml,css,html}": "prettier --write"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

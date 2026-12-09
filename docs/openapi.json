@@ -51,7 +51,11 @@
             "type": "string"
           }
         },
-        "required": ["code", "message", "requestId"],
+        "required": [
+          "code",
+          "message",
+          "requestId"
+        ],
         "type": "object"
       },
       "ApiErrorDetailDto": {
@@ -65,7 +69,10 @@
             "type": "string"
           }
         },
-        "required": ["field", "message"],
+        "required": [
+          "field",
+          "message"
+        ],
         "type": "object"
       },
       "ApiErrorEnvelopeDto": {
@@ -74,12 +81,17 @@
             "$ref": "#/components/schemas/ApiErrorBodyDto"
           },
           "success": {
-            "enum": [false],
+            "enum": [
+              false
+            ],
             "example": false,
             "type": "boolean"
           }
         },
-        "required": ["success", "error"],
+        "required": [
+          "success",
+          "error"
+        ],
         "type": "object"
       },
       "ApiPaginatedEnvelopeDto": {
@@ -88,23 +100,32 @@
             "$ref": "#/components/schemas/PaginationMetaDto"
           },
           "success": {
-            "enum": [true],
+            "enum": [
+              true
+            ],
             "example": true,
             "type": "boolean"
           }
         },
-        "required": ["success", "meta"],
+        "required": [
+          "success",
+          "meta"
+        ],
         "type": "object"
       },
       "ApiSuccessEnvelopeDto": {
         "properties": {
           "success": {
-            "enum": [true],
+            "enum": [
+              true
+            ],
             "example": true,
             "type": "boolean"
           }
         },
-        "required": ["success"],
+        "required": [
+          "success"
+        ],
         "type": "object"
       },
       "AssignUserPermissionsDto": {
@@ -117,27 +138,36 @@
             "type": "array"
           },
           "grant": {
-            "example": ["users:read"],
+            "example": [
+              "users:read"
+            ],
             "items": {
               "type": "string"
             },
             "type": "array"
           }
         },
-        "required": ["grant", "deny"],
+        "required": [
+          "grant",
+          "deny"
+        ],
         "type": "object"
       },
       "AssignUserRolesDto": {
         "properties": {
           "roleIds": {
-            "example": ["65f1a2b3c4d5e6f7a8b9c0d1"],
+            "example": [
+              "65f1a2b3c4d5e6f7a8b9c0d1"
+            ],
             "items": {
               "type": "string"
             },
             "type": "array"
           }
         },
-        "required": ["roleIds"],
+        "required": [
+          "roleIds"
+        ],
         "type": "object"
       },
       "AuthLoginResponseDto": {
@@ -147,7 +177,10 @@
             "type": "string"
           },
           "effectivePermissions": {
-            "example": ["users:read", "roles:read"],
+            "example": [
+              "users:read",
+              "roles:read"
+            ],
             "items": {
               "type": "string"
             },
@@ -157,24 +190,35 @@
             "$ref": "#/components/schemas/UserResponseDto"
           }
         },
-        "required": ["accessToken", "user", "effectivePermissions"],
+        "required": [
+          "accessToken",
+          "user",
+          "effectivePermissions"
+        ],
         "type": "object"
       },
       "AuthLogoutResponseDto": {
         "properties": {
           "loggedOut": {
-            "enum": [true],
+            "enum": [
+              true
+            ],
             "example": true,
             "type": "boolean"
           }
         },
-        "required": ["loggedOut"],
+        "required": [
+          "loggedOut"
+        ],
         "type": "object"
       },
       "AuthMeResponseDto": {
         "properties": {
           "effectivePermissions": {
-            "example": ["users:read", "roles:read"],
+            "example": [
+              "users:read",
+              "roles:read"
+            ],
             "items": {
               "type": "string"
             },
@@ -184,7 +228,10 @@
             "$ref": "#/components/schemas/UserResponseDto"
           }
         },
-        "required": ["user", "effectivePermissions"],
+        "required": [
+          "user",
+          "effectivePermissions"
+        ],
         "type": "object"
       },
       "AuthRefreshResponseDto": {
@@ -194,7 +241,9 @@
             "type": "string"
           }
         },
-        "required": ["accessToken"],
+        "required": [
+          "accessToken"
+        ],
         "type": "object"
       },
       "CreateRoleDto": {
@@ -210,7 +259,10 @@
             "type": "string"
           },
           "permissions": {
-            "example": ["users:read", "users:create"],
+            "example": [
+              "users:read",
+              "users:create"
+            ],
             "items": {
               "type": "string"
             },
@@ -232,7 +284,11 @@
             "type": "string"
           }
         },
-        "required": ["name", "slug", "scope"],
+        "required": [
+          "name",
+          "slug",
+          "scope"
+        ],
         "type": "object"
       },
       "CreateUserDto": {
@@ -250,7 +306,9 @@
             "type": "string"
           },
           "grantedPermissions": {
-            "example": ["users:read"],
+            "example": [
+              "users:read"
+            ],
             "items": {
               "type": "string"
             },
@@ -273,7 +331,9 @@
             "type": "string"
           },
           "roleIds": {
-            "example": ["65f1a2b3c4d5e6f7a8b9c0d1"],
+            "example": [
+              "65f1a2b3c4d5e6f7a8b9c0d1"
+            ],
             "items": {
               "type": "string"
             },
@@ -294,24 +354,35 @@
             "example": "ACTIVE"
           }
         },
-        "required": ["email", "password", "name"],
+        "required": [
+          "email",
+          "password",
+          "name"
+        ],
         "type": "object"
       },
       "DeletedResponseDto": {
         "properties": {
           "deleted": {
-            "enum": [true],
+            "enum": [
+              true
+            ],
             "example": true,
             "type": "boolean"
           }
         },
-        "required": ["deleted"],
+        "required": [
+          "deleted"
+        ],
         "type": "object"
       },
       "HealthResponseDto": {
         "properties": {
           "mongo": {
-            "enum": ["connected", "disconnected"],
+            "enum": [
+              "connected",
+              "disconnected"
+            ],
             "example": "connected",
             "type": "string"
           },
@@ -324,7 +395,11 @@
             "type": "number"
           }
         },
-        "required": ["status", "uptime", "mongo"],
+        "required": [
+          "status",
+          "uptime",
+          "mongo"
+        ],
         "type": "object"
       },
       "LoginDto": {
@@ -340,7 +415,10 @@
             "type": "string"
           }
         },
-        "required": ["identifier", "password"],
+        "required": [
+          "identifier",
+          "password"
+        ],
         "type": "object"
       },
       "Object": {
@@ -371,7 +449,12 @@
             "type": "number"
           }
         },
-        "required": ["page", "limit", "total", "totalPages"],
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ],
         "type": "object"
       },
       "PermissionResponseDto": {
@@ -385,12 +468,20 @@
             "type": "string"
           },
           "scope": {
-            "enum": ["PLATFORM", "SHOP", "BOTH"],
+            "enum": [
+              "PLATFORM",
+              "SHOP",
+              "BOTH"
+            ],
             "example": "SHOP",
             "type": "string"
           }
         },
-        "required": ["key", "scope", "description"],
+        "required": [
+          "key",
+          "scope",
+          "description"
+        ],
         "type": "object"
       },
       "RoleResponseDto": {
@@ -417,7 +508,10 @@
             "type": "string"
           },
           "permissions": {
-            "example": ["users:read", "users:create"],
+            "example": [
+              "users:read",
+              "users:create"
+            ],
             "items": {
               "type": "string"
             },
@@ -455,7 +549,10 @@
         "type": "object"
       },
       "RoleScope": {
-        "enum": ["PLATFORM", "SHOP"],
+        "enum": [
+          "PLATFORM",
+          "SHOP"
+        ],
         "type": "string"
       },
       "UpdateRoleDto": {
@@ -471,7 +568,9 @@
             "type": "string"
           },
           "permissions": {
-            "example": ["users:read"],
+            "example": [
+              "users:read"
+            ],
             "items": {
               "type": "string"
             },
@@ -575,7 +674,9 @@
             "type": "string"
           },
           "roleIds": {
-            "example": ["65f1a2b3c4d5e6f7a8b9c0d1"],
+            "example": [
+              "65f1a2b3c4d5e6f7a8b9c0d1"
+            ],
             "items": {
               "type": "string"
             },
@@ -617,7 +718,11 @@
         "type": "object"
       },
       "UserStatus": {
-        "enum": ["ACTIVE", "DISABLED", "PENDING"],
+        "enum": [
+          "ACTIVE",
+          "DISABLED",
+          "PENDING"
+        ],
         "type": "string"
       }
     },
@@ -674,7 +779,9 @@
                           "$ref": "#/components/schemas/AuthLoginResponseDto"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -795,7 +902,9 @@
         },
         "security": [],
         "summary": "Authenticate with email/phone and password",
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "x-public": true
       }
     },
@@ -819,7 +928,9 @@
                           "$ref": "#/components/schemas/AuthLogoutResponseDto"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -864,7 +975,9 @@
           }
         },
         "summary": "Log out and revoke refresh token",
-        "tags": ["Auth"]
+        "tags": [
+          "Auth"
+        ]
       }
     },
     "/auth/me": {
@@ -887,7 +1000,9 @@
                           "$ref": "#/components/schemas/AuthMeResponseDto"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -966,7 +1081,9 @@
           }
         },
         "summary": "Get current authenticated user",
-        "tags": ["Auth"]
+        "tags": [
+          "Auth"
+        ]
       }
     },
     "/auth/refresh": {
@@ -989,7 +1106,9 @@
                           "$ref": "#/components/schemas/AuthRefreshResponseDto"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -1081,7 +1200,9 @@
         },
         "security": [],
         "summary": "Rotate refresh token and issue new access token",
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "x-public": true
       }
     },
@@ -1105,7 +1226,9 @@
                           "$ref": "#/components/schemas/HealthResponseDto"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -1140,7 +1263,9 @@
         },
         "security": [],
         "summary": "Check API health",
-        "tags": ["Health"],
+        "tags": [
+          "Health"
+        ],
         "x-public": true
       }
     },
@@ -1167,7 +1292,9 @@
                           "type": "array"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -1212,7 +1339,9 @@
           }
         },
         "summary": "List permission definitions",
-        "tags": ["Permissions"]
+        "tags": [
+          "Permissions"
+        ]
       }
     },
     "/roles": {
@@ -1238,7 +1367,9 @@
                           "type": "array"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -1295,7 +1426,9 @@
           }
         },
         "summary": "List roles",
-        "tags": ["Roles"]
+        "tags": [
+          "Roles"
+        ]
       },
       "post": {
         "description": "Requires roles:create. Creates a custom role.",
@@ -1326,7 +1459,9 @@
                           "$ref": "#/components/schemas/RoleResponseDto"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -1457,7 +1592,9 @@
           }
         },
         "summary": "Create role",
-        "tags": ["Roles"]
+        "tags": [
+          "Roles"
+        ]
       }
     },
     "/roles/{id}": {
@@ -1491,7 +1628,9 @@
                           "$ref": "#/components/schemas/DeletedResponseDto"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -1582,7 +1721,9 @@
           }
         },
         "summary": "Delete role",
-        "tags": ["Roles"]
+        "tags": [
+          "Roles"
+        ]
       },
       "get": {
         "description": "Requires roles:read. Fetches a single role.",
@@ -1614,7 +1755,9 @@
                           "$ref": "#/components/schemas/RoleResponseDto"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -1694,7 +1837,9 @@
           }
         },
         "summary": "Get role by ID",
-        "tags": ["Roles"]
+        "tags": [
+          "Roles"
+        ]
       },
       "patch": {
         "description": "Requires roles:update. Updates a non-system role.",
@@ -1736,7 +1881,9 @@
                           "$ref": "#/components/schemas/RoleResponseDto"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -1901,7 +2048,9 @@
           }
         },
         "summary": "Update role",
-        "tags": ["Roles"]
+        "tags": [
+          "Roles"
+        ]
       }
     },
     "/users": {
@@ -1958,7 +2107,10 @@
             "name": "order",
             "required": false,
             "schema": {
-              "enum": ["asc", "desc"],
+              "enum": [
+                "asc",
+                "desc"
+              ],
               "example": "desc",
               "type": "string"
             }
@@ -2013,7 +2165,10 @@
                           "$ref": "#/components/schemas/PaginationMetaDto"
                         }
                       },
-                      "required": ["data", "meta"],
+                      "required": [
+                        "data",
+                        "meta"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -2099,7 +2254,9 @@
           }
         },
         "summary": "List users",
-        "tags": ["Users"]
+        "tags": [
+          "Users"
+        ]
       },
       "post": {
         "description": "Requires users:create. Creates a new user within the actor's scope.",
@@ -2130,7 +2287,9 @@
                           "$ref": "#/components/schemas/UserResponseDto"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -2295,7 +2454,9 @@
           }
         },
         "summary": "Create user",
-        "tags": ["Users"]
+        "tags": [
+          "Users"
+        ]
       }
     },
     "/users/{id}": {
@@ -2329,7 +2490,9 @@
                           "$ref": "#/components/schemas/DeletedResponseDto"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -2409,7 +2572,9 @@
           }
         },
         "summary": "Delete user",
-        "tags": ["Users"]
+        "tags": [
+          "Users"
+        ]
       },
       "get": {
         "description": "Requires users:read. Fetches a single user within the actor's scope.",
@@ -2441,7 +2606,9 @@
                           "$ref": "#/components/schemas/UserResponseDto"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -2521,7 +2688,9 @@
           }
         },
         "summary": "Get user by ID",
-        "tags": ["Users"]
+        "tags": [
+          "Users"
+        ]
       },
       "patch": {
         "description": "Requires users:update. Updates user profile or status.",
@@ -2563,7 +2732,9 @@
                           "$ref": "#/components/schemas/UserResponseDto"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -2706,7 +2877,9 @@
           }
         },
         "summary": "Update user",
-        "tags": ["Users"]
+        "tags": [
+          "Users"
+        ]
       }
     },
     "/users/{id}/permissions": {
@@ -2750,7 +2923,9 @@
                           "$ref": "#/components/schemas/UserResponseDto"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -2870,7 +3045,9 @@
           }
         },
         "summary": "Assign permission overrides to user",
-        "tags": ["Users"]
+        "tags": [
+          "Users"
+        ]
       }
     },
     "/users/{id}/roles": {
@@ -2914,7 +3091,9 @@
                           "$ref": "#/components/schemas/UserResponseDto"
                         }
                       },
-                      "required": ["data"],
+                      "required": [
+                        "data"
+                      ],
                       "type": "object"
                     }
                   ]
@@ -3045,7 +3224,9 @@
           }
         },
         "summary": "Assign roles to user",
-        "tags": ["Users"]
+        "tags": [
+          "Users"
+        ]
       }
     }
   },

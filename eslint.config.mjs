@@ -9,6 +9,7 @@ export default [
       "**/.next/**",
       "**/coverage/**",
       "**/.responsive-report/**",
+      "docs/openapi.json",
     ],
   },
   js.configs.recommended,

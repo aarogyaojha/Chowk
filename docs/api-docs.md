@@ -50,4 +50,5 @@ Whenever endpoints or DTOs change, regenerate and commit the deterministic OpenA
 pnpm openapi:export
 ```
 
-CI runs `pnpm openapi:export` and fails with `git diff --exit-code docs/openapi.json` if the committed spec is out of date.
+CI runs `pnpm check:openapi`, which re-exports the spec and fails with
+`OpenAPI spec is out of date, run pnpm openapi:export and commit` if the committed spec is out of date.
