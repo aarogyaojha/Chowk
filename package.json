@@ -38,13 +38,6 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild"
-    ],
-    "auditConfig": {
-      "ignoreGhsas": [
-        "GHSA-qmhq-mh7j-xr7c",
-        "GHSA-mrhx-c7xc-m3w5",
-        "GHSA-77w5-j825-v4qm"
-      ]
-    }
+    ]
   }
 }

@@ -53,10 +53,4 @@ Coverage is collected from `apps/api/src/**/*.ts` (excluding `*.spec.ts`, `*.mod
 
 ## Dependency audit exceptions
 
-`pnpm audit --prod --audit-level high` runs in CI. The following upstream advisories have dated exceptions (reviewed `2026-12-09`) because fixes require major dependency upgrades (`mongoose` 9 / `mongodb` 7, `zod` 4):
-
-| Advisory              | Package   | Severity | Reason                                             | Review date |
-| --------------------- | --------- | -------- | -------------------------------------------------- | ----------- |
-| `GHSA-qmhq-mh7j-xr7c` | `mongodb` | Critical | Requires `mongodb >= 7.8.0` (`mongoose` 9 upgrade) | 2026-12-09  |
-| `GHSA-77w5-j825-v4qm` | `mongodb` | High     | Transitive via `mongoose@8.x`                      | 2026-12-09  |
-| `GHSA-mrhx-c7xc-m3w5` | `zod`     | High     | Requires `zod >= 4.6.6` (major v4 migration)       | 2026-12-09  |
+`pnpm audit --prod --audit-level high` runs in CI with no ignored GitHub Security Advisories. Patched versions are available for the production dependency advisories, so Chowk has no active audit exceptions.

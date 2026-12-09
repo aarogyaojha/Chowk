@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import * as argon2 from "argon2";
-import { FilterQuery, Model, Types } from "mongoose";
+import { Model, QueryFilter, Types } from "mongoose";
 import {
   isPermissionAllowedForScope,
   isValidPermission,
@@ -42,7 +42,7 @@ export class UsersService {
     query: ListUsersQueryDto,
     actor: AuthenticatedUser,
   ): Promise<PaginatedResult<UserDto[]>> {
-    const filter: FilterQuery<UserDocument> = { deletedAt: null };
+    const filter: QueryFilter<UserDocument> = { deletedAt: null };
 
     if (actor.shopId !== null) {
       filter.shopId = new Types.ObjectId(actor.shopId);
