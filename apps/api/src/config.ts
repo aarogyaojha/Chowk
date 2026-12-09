@@ -18,6 +18,7 @@ export const envSchema = z
     SUPERADMIN_EMAIL: z.string().email(),
     SUPERADMIN_PASSWORD: z.string().min(12),
     COOKIE_SECURE: z.enum(["true", "false"]).optional(),
+    SWAGGER_ENABLED: z.enum(["true", "false"]).optional(),
   })
   .transform((env) => ({
     ...env,
@@ -25,6 +26,10 @@ export const envSchema = z
       env.COOKIE_SECURE !== undefined
         ? env.COOKIE_SECURE === "true"
         : env.NODE_ENV === "production",
+    SWAGGER_ENABLED:
+      env.SWAGGER_ENABLED !== undefined
+        ? env.SWAGGER_ENABLED === "true"
+        : env.NODE_ENV !== "production",
   }))
   .superRefine((env, ctx) => {
     if (env.JWT_ACCESS_SECRET === env.JWT_REFRESH_SECRET) {

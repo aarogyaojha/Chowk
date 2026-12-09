@@ -29,6 +29,7 @@ jobs:
       - run: pnpm --filter @chowk/shared build
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: pnpm openapi:export && git diff --exit-code docs/openapi.json || (echo "OpenAPI spec is out of date, run pnpm openapi:export and commit" && exit 1)
       - run: pnpm test
         env:
           MONGODB_URI_TEST: mongodb://localhost:27017/chowk_test

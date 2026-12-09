@@ -1,6 +1,7 @@
 import { ValidationPipe } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import cookieParser from "cookie-parser";
+import type { NextFunction, Request, Response } from "express";
 import helmet from "helmet";
 import { API_PREFIX, API_VERSION, HEADERS } from "@chowk/shared";
 import { AppException } from "./common/app-exception";
@@ -12,7 +13,27 @@ import type { AppConfig } from "./config";
 export function configureApp(app: NestExpressApplication, config: AppConfig): void {
   app.set("trust proxy", config.TRUST_PROXY);
   app.setGlobalPrefix(API_PREFIX + "/" + API_VERSION);
-  app.use(helmet());
+  const defaultHelmet = helmet();
+  const docsHelmet = helmet({
+    contentSecurityPolicy: {
+      directives: {
+        ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+        "script-src": ["'self'", "'unsafe-inline'"],
+        "style-src": ["'self'", "'unsafe-inline'"],
+        "img-src": ["'self'", "data:", "https:"],
+      },
+    },
+  });
+  const docsPrefix = `/${API_PREFIX}/${API_VERSION}/docs`;
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (
+      config.SWAGGER_ENABLED &&
+      (req.path === docsPrefix || req.path.startsWith(`${docsPrefix}/`))
+    ) {
+      return docsHelmet(req, res, next);
+    }
+    return defaultHelmet(req, res, next);
+  });
   app.use(cookieParser());
   app.enableCors({
     origin: config.WEB_ORIGIN,

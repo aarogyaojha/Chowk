@@ -1,0 +1,3085 @@
+{
+  "components": {
+    "schemas": {
+      "ApiErrorBodyDto": {
+        "properties": {
+          "code": {
+            "enum": [
+              "COMMON_VALIDATION_FAILED",
+              "COMMON_BAD_REQUEST",
+              "COMMON_CONFLICT",
+              "AUTH_UNAUTHENTICATED",
+              "COMMON_NOT_FOUND",
+              "COMMON_INTERNAL_ERROR",
+              "COMMON_RATE_LIMITED",
+              "AUTH_INVALID_CREDENTIALS",
+              "AUTH_TOKEN_EXPIRED",
+              "AUTH_REFRESH_INVALID",
+              "AUTH_FORBIDDEN",
+              "AUTH_ACCOUNT_DISABLED",
+              "AUTH_ACCOUNT_PENDING",
+              "USER_NOT_FOUND",
+              "USER_EMAIL_TAKEN",
+              "USER_PHONE_TAKEN",
+              "USER_SCOPE_INVALID",
+              "ROLE_NOT_FOUND",
+              "ROLE_SLUG_TAKEN",
+              "ROLE_SYSTEM_PROTECTED",
+              "ROLE_SCOPE_INVALID",
+              "PERMISSION_UNKNOWN",
+              "SHOP_SLUG_TAKEN",
+              "SHOP_SLUG_RESERVED",
+              "SHOP_NOT_FOUND",
+              "SHOP_TEMPLATE_INVALID",
+              "TRACKING_NOT_FOUND"
+            ],
+            "example": "AUTH_UNAUTHENTICATED",
+            "type": "string"
+          },
+          "details": {
+            "items": {
+              "$ref": "#/components/schemas/ApiErrorDetailDto"
+            },
+            "type": "array"
+          },
+          "message": {
+            "example": "Authentication required",
+            "type": "string"
+          },
+          "requestId": {
+            "example": "req_01J00000000000000000000000",
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "requestId"],
+        "type": "object"
+      },
+      "ApiErrorDetailDto": {
+        "properties": {
+          "field": {
+            "example": "email",
+            "type": "string"
+          },
+          "message": {
+            "example": "email must be an email",
+            "type": "string"
+          }
+        },
+        "required": ["field", "message"],
+        "type": "object"
+      },
+      "ApiErrorEnvelopeDto": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ApiErrorBodyDto"
+          },
+          "success": {
+            "enum": [false],
+            "example": false,
+            "type": "boolean"
+          }
+        },
+        "required": ["success", "error"],
+        "type": "object"
+      },
+      "ApiPaginatedEnvelopeDto": {
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          },
+          "success": {
+            "enum": [true],
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": ["success", "meta"],
+        "type": "object"
+      },
+      "ApiSuccessEnvelopeDto": {
+        "properties": {
+          "success": {
+            "enum": [true],
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": ["success"],
+        "type": "object"
+      },
+      "AssignUserPermissionsDto": {
+        "properties": {
+          "deny": {
+            "example": [],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "grant": {
+            "example": ["users:read"],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": ["grant", "deny"],
+        "type": "object"
+      },
+      "AssignUserRolesDto": {
+        "properties": {
+          "roleIds": {
+            "example": ["65f1a2b3c4d5e6f7a8b9c0d1"],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": ["roleIds"],
+        "type": "object"
+      },
+      "AuthLoginResponseDto": {
+        "properties": {
+          "accessToken": {
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "type": "string"
+          },
+          "effectivePermissions": {
+            "example": ["users:read", "roles:read"],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserResponseDto"
+          }
+        },
+        "required": ["accessToken", "user", "effectivePermissions"],
+        "type": "object"
+      },
+      "AuthLogoutResponseDto": {
+        "properties": {
+          "loggedOut": {
+            "enum": [true],
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": ["loggedOut"],
+        "type": "object"
+      },
+      "AuthMeResponseDto": {
+        "properties": {
+          "effectivePermissions": {
+            "example": ["users:read", "roles:read"],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserResponseDto"
+          }
+        },
+        "required": ["user", "effectivePermissions"],
+        "type": "object"
+      },
+      "AuthRefreshResponseDto": {
+        "properties": {
+          "accessToken": {
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "type": "string"
+          }
+        },
+        "required": ["accessToken"],
+        "type": "object"
+      },
+      "CreateRoleDto": {
+        "properties": {
+          "description": {
+            "example": "Manages shop catalog and staff",
+            "maxLength": 250,
+            "type": "string"
+          },
+          "name": {
+            "example": "Shop Manager",
+            "maxLength": 80,
+            "type": "string"
+          },
+          "permissions": {
+            "example": ["users:read", "users:create"],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoleScope"
+              }
+            ],
+            "example": "SHOP"
+          },
+          "slug": {
+            "example": "shop_manager",
+            "maxLength": 50,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9_-]{1,49}$",
+            "type": "string"
+          }
+        },
+        "required": ["name", "slug", "scope"],
+        "type": "object"
+      },
+      "CreateUserDto": {
+        "properties": {
+          "deniedPermissions": {
+            "example": [],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "email": {
+            "example": "merchant@chowk.example",
+            "format": "email",
+            "type": "string"
+          },
+          "grantedPermissions": {
+            "example": ["users:read"],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "example": "Sita Gurung",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "password": {
+            "example": "StrongPass123!",
+            "maxLength": 128,
+            "minLength": 8,
+            "type": "string"
+          },
+          "phone": {
+            "description": "Phone number (Nepal or E.164 format)",
+            "example": "+9779800000001",
+            "type": "string"
+          },
+          "roleIds": {
+            "example": ["65f1a2b3c4d5e6f7a8b9c0d1"],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "shopId": {
+            "description": "Shop ID for shop-scoped users, or null for platform users",
+            "example": "65f1a2b3c4d5e6f7a8b9c0d2",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserStatus"
+              }
+            ],
+            "example": "ACTIVE"
+          }
+        },
+        "required": ["email", "password", "name"],
+        "type": "object"
+      },
+      "DeletedResponseDto": {
+        "properties": {
+          "deleted": {
+            "enum": [true],
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": ["deleted"],
+        "type": "object"
+      },
+      "HealthResponseDto": {
+        "properties": {
+          "mongo": {
+            "enum": ["connected", "disconnected"],
+            "example": "connected",
+            "type": "string"
+          },
+          "status": {
+            "example": "ok",
+            "type": "string"
+          },
+          "uptime": {
+            "example": 12.345,
+            "type": "number"
+          }
+        },
+        "required": ["status", "uptime", "mongo"],
+        "type": "object"
+      },
+      "LoginDto": {
+        "properties": {
+          "identifier": {
+            "description": "User email address or phone number",
+            "example": "superadmin@chowk.example",
+            "type": "string"
+          },
+          "password": {
+            "description": "User password",
+            "example": "SuperSecret123!",
+            "type": "string"
+          }
+        },
+        "required": ["identifier", "password"],
+        "type": "object"
+      },
+      "Object": {
+        "properties": {},
+        "type": "object"
+      },
+      "PaginationMetaDto": {
+        "properties": {
+          "limit": {
+            "example": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "number"
+          },
+          "page": {
+            "example": 1,
+            "minimum": 1,
+            "type": "number"
+          },
+          "total": {
+            "example": 42,
+            "minimum": 0,
+            "type": "number"
+          },
+          "totalPages": {
+            "example": 3,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": ["page", "limit", "total", "totalPages"],
+        "type": "object"
+      },
+      "PermissionResponseDto": {
+        "properties": {
+          "description": {
+            "example": "View users",
+            "type": "string"
+          },
+          "key": {
+            "example": "users:read",
+            "type": "string"
+          },
+          "scope": {
+            "enum": ["PLATFORM", "SHOP"],
+            "example": "SHOP",
+            "type": "string"
+          }
+        },
+        "required": ["key", "scope", "description"],
+        "type": "object"
+      },
+      "RoleResponseDto": {
+        "properties": {
+          "createdAt": {
+            "example": "2026-12-09T00:00:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "example": "Default shop administrator role",
+            "type": "string"
+          },
+          "id": {
+            "example": "65f1a2b3c4d5e6f7a8b9c0d1",
+            "type": "string"
+          },
+          "isSystem": {
+            "example": true,
+            "type": "boolean"
+          },
+          "name": {
+            "example": "Shop Admin",
+            "type": "string"
+          },
+          "permissions": {
+            "example": ["users:read", "users:create"],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoleScope"
+              }
+            ],
+            "example": "SHOP"
+          },
+          "slug": {
+            "example": "shop_admin",
+            "type": "string"
+          },
+          "updatedAt": {
+            "example": "2026-12-09T00:00:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "description",
+          "scope",
+          "permissions",
+          "isSystem",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "RoleScope": {
+        "enum": ["PLATFORM", "SHOP"],
+        "type": "string"
+      },
+      "UpdateRoleDto": {
+        "properties": {
+          "description": {
+            "example": "Updated role description",
+            "maxLength": 250,
+            "type": "string"
+          },
+          "name": {
+            "example": "Shop Lead",
+            "maxLength": 80,
+            "type": "string"
+          },
+          "permissions": {
+            "example": ["users:read"],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoleScope"
+              }
+            ],
+            "example": "SHOP"
+          },
+          "slug": {
+            "example": "shop_lead",
+            "maxLength": 50,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9_-]{1,49}$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateUserDto": {
+        "properties": {
+          "email": {
+            "example": "updated@chowk.example",
+            "format": "email",
+            "type": "string"
+          },
+          "name": {
+            "example": "Sita Gurung",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "password": {
+            "example": "NewStrongPass123!",
+            "maxLength": 128,
+            "minLength": 8,
+            "type": "string"
+          },
+          "phone": {
+            "example": "+9779800000002",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserStatus"
+              }
+            ],
+            "example": "ACTIVE"
+          }
+        },
+        "type": "object"
+      },
+      "UserResponseDto": {
+        "properties": {
+          "createdAt": {
+            "example": "2026-12-09T00:00:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "deniedPermissions": {
+            "example": [],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "email": {
+            "example": "merchant@chowk.example",
+            "format": "email",
+            "type": "string"
+          },
+          "grantedPermissions": {
+            "example": [],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "example": "65f1a2b3c4d5e6f7a8b9c0d0",
+            "type": "string"
+          },
+          "lastLoginAt": {
+            "example": null,
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "example": "Sita Gurung",
+            "type": "string"
+          },
+          "phone": {
+            "example": "+9779800000001",
+            "nullable": true,
+            "type": "string"
+          },
+          "roleIds": {
+            "example": ["65f1a2b3c4d5e6f7a8b9c0d1"],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "shopId": {
+            "example": "65f1a2b3c4d5e6f7a8b9c0d2",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserStatus"
+              }
+            ],
+            "example": "ACTIVE"
+          },
+          "updatedAt": {
+            "example": "2026-12-09T00:00:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "phone",
+          "name",
+          "status",
+          "shopId",
+          "roleIds",
+          "grantedPermissions",
+          "deniedPermissions",
+          "lastLoginAt",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "UserStatus": {
+        "enum": ["ACTIVE", "DISABLED", "PENDING"],
+        "type": "string"
+      }
+    },
+    "securitySchemes": {
+      "access-token": {
+        "bearerFormat": "JWT",
+        "description": "JWT access token",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "refresh-cookie": {
+        "description": "HTTP-only refresh token cookie",
+        "in": "cookie",
+        "name": "chowk_refresh",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "Multi-tenant shop site builder API",
+    "title": "Chowk API",
+    "version": "0.2.1"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "description": "Public endpoint. Validates credentials, sets the HTTP-only chowk_refresh cookie, and returns a JWT access token.",
+        "operationId": "auth_login",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/AuthLoginResponseDto"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Authenticated successfully"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_INVALID_CREDENTIALS": {
+                    "summary": "Credentials are invalid",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_INVALID_CREDENTIALS",
+                        "message": "Credentials are invalid",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_INVALID_CREDENTIALS: Credentials are invalid"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_ACCOUNT_DISABLED": {
+                    "summary": "Account is disabled",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_ACCOUNT_DISABLED",
+                        "message": "Account is disabled",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "AUTH_ACCOUNT_PENDING": {
+                    "summary": "Account is pending activation",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_ACCOUNT_PENDING",
+                        "message": "Account is pending activation",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_ACCOUNT_DISABLED: Account is disabled; AUTH_ACCOUNT_PENDING: Account is pending activation"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_RATE_LIMITED": {
+                    "summary": "Request rate exceeded",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_RATE_LIMITED",
+                        "message": "Request rate exceeded",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_RATE_LIMITED: Request rate exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Authenticate with email/phone and password",
+        "tags": ["Auth"],
+        "x-public": true
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "description": "Requires an authenticated session. Revokes the current refresh token family and clears the chowk_refresh cookie.",
+        "operationId": "auth_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/AuthLogoutResponseDto"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Logged out successfully"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_TOKEN_EXPIRED": {
+                    "summary": "Authentication token expired",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_TOKEN_EXPIRED",
+                        "message": "Authentication token expired",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required; AUTH_TOKEN_EXPIRED: Authentication token expired"
+          }
+        },
+        "summary": "Log out and revoke refresh token",
+        "tags": ["Auth"]
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "description": "Requires an authenticated session. Returns the current actor profile and effective permissions.",
+        "operationId": "auth_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/AuthMeResponseDto"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current user profile"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_TOKEN_EXPIRED": {
+                    "summary": "Authentication token expired",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_TOKEN_EXPIRED",
+                        "message": "Authentication token expired",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required; AUTH_TOKEN_EXPIRED: Authentication token expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_ACCOUNT_DISABLED": {
+                    "summary": "Account is disabled",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_ACCOUNT_DISABLED",
+                        "message": "Account is disabled",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "AUTH_ACCOUNT_PENDING": {
+                    "summary": "Account is pending activation",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_ACCOUNT_PENDING",
+                        "message": "Account is pending activation",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_ACCOUNT_DISABLED: Account is disabled; AUTH_ACCOUNT_PENDING: Account is pending activation"
+          }
+        },
+        "summary": "Get current authenticated user",
+        "tags": ["Auth"]
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "description": "Public endpoint. Reads the chowk_refresh HTTP-only cookie, rotates the refresh token, and returns a new JWT access token.",
+        "operationId": "auth_refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/AuthRefreshResponseDto"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Token refreshed successfully"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_REFRESH_INVALID": {
+                    "summary": "Refresh token is invalid",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_REFRESH_INVALID",
+                        "message": "Refresh token is invalid",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_REFRESH_INVALID: Refresh token is invalid"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_ACCOUNT_DISABLED": {
+                    "summary": "Account is disabled",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_ACCOUNT_DISABLED",
+                        "message": "Account is disabled",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "AUTH_ACCOUNT_PENDING": {
+                    "summary": "Account is pending activation",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_ACCOUNT_PENDING",
+                        "message": "Account is pending activation",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_ACCOUNT_DISABLED: Account is disabled; AUTH_ACCOUNT_PENDING: Account is pending activation"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_RATE_LIMITED": {
+                    "summary": "Request rate exceeded",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_RATE_LIMITED",
+                        "message": "Request rate exceeded",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_RATE_LIMITED: Request rate exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Rotate refresh token and issue new access token",
+        "tags": ["Auth"],
+        "x-public": true
+      }
+    },
+    "/health": {
+      "get": {
+        "description": "Public endpoint. Returns service status, uptime, and MongoDB connection state.",
+        "operationId": "health_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/HealthResponseDto"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Service health status"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_INTERNAL_ERROR": {
+                    "summary": "Unexpected server failure",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_INTERNAL_ERROR",
+                        "message": "Unexpected server failure",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_INTERNAL_ERROR: Unexpected server failure"
+          }
+        },
+        "security": [],
+        "summary": "Check API health",
+        "tags": ["Health"],
+        "x-public": true
+      }
+    },
+    "/permissions": {
+      "get": {
+        "description": "Requires an authenticated session. Returns all registered permission keys, scopes, and descriptions.",
+        "operationId": "permissions_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/PermissionResponseDto"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "List of permission definitions"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_TOKEN_EXPIRED": {
+                    "summary": "Authentication token expired",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_TOKEN_EXPIRED",
+                        "message": "Authentication token expired",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required; AUTH_TOKEN_EXPIRED: Authentication token expired"
+          }
+        },
+        "summary": "List permission definitions",
+        "tags": ["Permissions"]
+      }
+    },
+    "/roles": {
+      "get": {
+        "description": "Requires roles:read. Lists roles visible to the authenticated actor's scope.",
+        "operationId": "roles_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/RoleResponseDto"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "List of roles"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          }
+        },
+        "summary": "List roles",
+        "tags": ["Roles"]
+      },
+      "post": {
+        "description": "Requires roles:create. Creates a custom role.",
+        "operationId": "roles_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRoleDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/RoleResponseDto"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Role created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ROLE_SLUG_TAKEN": {
+                    "summary": "Role slug is already in use",
+                    "value": {
+                      "error": {
+                        "code": "ROLE_SLUG_TAKEN",
+                        "message": "Role slug is already in use",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "ROLE_SLUG_TAKEN: Role slug is already in use"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "PERMISSION_UNKNOWN": {
+                    "summary": "Permission key is unknown",
+                    "value": {
+                      "error": {
+                        "code": "PERMISSION_UNKNOWN",
+                        "message": "Permission key is unknown",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "ROLE_SCOPE_INVALID": {
+                    "summary": "Role scope configuration is invalid",
+                    "value": {
+                      "error": {
+                        "code": "ROLE_SCOPE_INVALID",
+                        "message": "Role scope configuration is invalid",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed; ROLE_SCOPE_INVALID: Role scope configuration is invalid; PERMISSION_UNKNOWN: Permission key is unknown"
+          }
+        },
+        "summary": "Create role",
+        "tags": ["Roles"]
+      }
+    },
+    "/roles/{id}": {
+      "delete": {
+        "description": "Requires roles:delete. Deletes a non-system role.",
+        "operationId": "roles_delete",
+        "parameters": [
+          {
+            "description": "Role ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "65f1a2b3c4d5e6f7a8b9c0d1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/DeletedResponseDto"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Role deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "ROLE_SYSTEM_PROTECTED": {
+                    "summary": "System role cannot be modified or deleted",
+                    "value": {
+                      "error": {
+                        "code": "ROLE_SYSTEM_PROTECTED",
+                        "message": "System role cannot be modified or deleted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted; ROLE_SYSTEM_PROTECTED: System role cannot be modified or deleted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ROLE_NOT_FOUND": {
+                    "summary": "Role does not exist",
+                    "value": {
+                      "error": {
+                        "code": "ROLE_NOT_FOUND",
+                        "message": "Role does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "ROLE_NOT_FOUND: Role does not exist"
+          }
+        },
+        "summary": "Delete role",
+        "tags": ["Roles"]
+      },
+      "get": {
+        "description": "Requires roles:read. Fetches a single role.",
+        "operationId": "roles_get",
+        "parameters": [
+          {
+            "description": "Role ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "65f1a2b3c4d5e6f7a8b9c0d1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/RoleResponseDto"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Role found"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ROLE_NOT_FOUND": {
+                    "summary": "Role does not exist",
+                    "value": {
+                      "error": {
+                        "code": "ROLE_NOT_FOUND",
+                        "message": "Role does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "ROLE_NOT_FOUND: Role does not exist"
+          }
+        },
+        "summary": "Get role by ID",
+        "tags": ["Roles"]
+      },
+      "patch": {
+        "description": "Requires roles:update. Updates a non-system role.",
+        "operationId": "roles_update",
+        "parameters": [
+          {
+            "description": "Role ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "65f1a2b3c4d5e6f7a8b9c0d1",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRoleDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/RoleResponseDto"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Role updated"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "ROLE_SYSTEM_PROTECTED": {
+                    "summary": "System role cannot be modified or deleted",
+                    "value": {
+                      "error": {
+                        "code": "ROLE_SYSTEM_PROTECTED",
+                        "message": "System role cannot be modified or deleted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted; ROLE_SYSTEM_PROTECTED: System role cannot be modified or deleted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ROLE_NOT_FOUND": {
+                    "summary": "Role does not exist",
+                    "value": {
+                      "error": {
+                        "code": "ROLE_NOT_FOUND",
+                        "message": "Role does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "ROLE_NOT_FOUND: Role does not exist"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ROLE_SLUG_TAKEN": {
+                    "summary": "Role slug is already in use",
+                    "value": {
+                      "error": {
+                        "code": "ROLE_SLUG_TAKEN",
+                        "message": "Role slug is already in use",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "ROLE_SLUG_TAKEN: Role slug is already in use"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "PERMISSION_UNKNOWN": {
+                    "summary": "Permission key is unknown",
+                    "value": {
+                      "error": {
+                        "code": "PERMISSION_UNKNOWN",
+                        "message": "Permission key is unknown",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "ROLE_SCOPE_INVALID": {
+                    "summary": "Role scope configuration is invalid",
+                    "value": {
+                      "error": {
+                        "code": "ROLE_SCOPE_INVALID",
+                        "message": "Role scope configuration is invalid",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed; ROLE_SCOPE_INVALID: Role scope configuration is invalid; PERMISSION_UNKNOWN: Permission key is unknown"
+          }
+        },
+        "summary": "Update role",
+        "tags": ["Roles"]
+      }
+    },
+    "/users": {
+      "get": {
+        "description": "Requires users:read. Lists users scoped to the authenticated actor's tenant.",
+        "operationId": "users_list",
+        "parameters": [
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ],
+              "default": 1,
+              "example": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "description": "Number of items per page",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ],
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "description": "Field name to sort by",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "example": "createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort direction",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": ["asc", "desc"],
+              "example": "desc",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/UserStatus"
+            }
+          },
+          {
+            "description": "Filter by role ID",
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "example": "65f1a2b3c4d5e6f7a8b9c0d1",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by shop ID (Mongo ObjectId)",
+            "in": "query",
+            "name": "shopId",
+            "required": false,
+            "schema": {
+              "example": "65f1a2b3c4d5e6f7a8b9c0d2",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiPaginatedEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/UserResponseDto"
+                          },
+                          "type": "array"
+                        },
+                        "meta": {
+                          "$ref": "#/components/schemas/PaginationMetaDto"
+                        }
+                      },
+                      "required": ["data", "meta"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Paginated list of users"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed"
+          }
+        },
+        "summary": "List users",
+        "tags": ["Users"]
+      },
+      "post": {
+        "description": "Requires users:create. Creates a new user within the actor's scope.",
+        "operationId": "users_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/UserResponseDto"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "User created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ROLE_NOT_FOUND": {
+                    "summary": "Role does not exist",
+                    "value": {
+                      "error": {
+                        "code": "ROLE_NOT_FOUND",
+                        "message": "Role does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "ROLE_NOT_FOUND: Role does not exist"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "USER_EMAIL_TAKEN": {
+                    "summary": "Email is already in use",
+                    "value": {
+                      "error": {
+                        "code": "USER_EMAIL_TAKEN",
+                        "message": "Email is already in use",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "USER_PHONE_TAKEN": {
+                    "summary": "Phone number is already in use",
+                    "value": {
+                      "error": {
+                        "code": "USER_PHONE_TAKEN",
+                        "message": "Phone number is already in use",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "USER_EMAIL_TAKEN: Email is already in use; USER_PHONE_TAKEN: Phone number is already in use"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "PERMISSION_UNKNOWN": {
+                    "summary": "Permission key is unknown",
+                    "value": {
+                      "error": {
+                        "code": "PERMISSION_UNKNOWN",
+                        "message": "Permission key is unknown",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "USER_SCOPE_INVALID": {
+                    "summary": "User scope configuration is invalid",
+                    "value": {
+                      "error": {
+                        "code": "USER_SCOPE_INVALID",
+                        "message": "User scope configuration is invalid",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed; USER_SCOPE_INVALID: User scope configuration is invalid; PERMISSION_UNKNOWN: Permission key is unknown"
+          }
+        },
+        "summary": "Create user",
+        "tags": ["Users"]
+      }
+    },
+    "/users/{id}": {
+      "delete": {
+        "description": "Requires users:delete. Deletes a user within the actor's scope.",
+        "operationId": "users_delete",
+        "parameters": [
+          {
+            "description": "User ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "65f1a2b3c4d5e6f7a8b9c0d0",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/DeletedResponseDto"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "User deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "USER_NOT_FOUND": {
+                    "summary": "User does not exist",
+                    "value": {
+                      "error": {
+                        "code": "USER_NOT_FOUND",
+                        "message": "User does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "USER_NOT_FOUND: User does not exist"
+          }
+        },
+        "summary": "Delete user",
+        "tags": ["Users"]
+      },
+      "get": {
+        "description": "Requires users:read. Fetches a single user within the actor's scope.",
+        "operationId": "users_get",
+        "parameters": [
+          {
+            "description": "User ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "65f1a2b3c4d5e6f7a8b9c0d0",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/UserResponseDto"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "User found"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "USER_NOT_FOUND": {
+                    "summary": "User does not exist",
+                    "value": {
+                      "error": {
+                        "code": "USER_NOT_FOUND",
+                        "message": "User does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "USER_NOT_FOUND: User does not exist"
+          }
+        },
+        "summary": "Get user by ID",
+        "tags": ["Users"]
+      },
+      "patch": {
+        "description": "Requires users:update. Updates user profile or status.",
+        "operationId": "users_update",
+        "parameters": [
+          {
+            "description": "User ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "65f1a2b3c4d5e6f7a8b9c0d0",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/UserResponseDto"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "User updated"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "USER_NOT_FOUND": {
+                    "summary": "User does not exist",
+                    "value": {
+                      "error": {
+                        "code": "USER_NOT_FOUND",
+                        "message": "User does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "USER_NOT_FOUND: User does not exist"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "USER_EMAIL_TAKEN": {
+                    "summary": "Email is already in use",
+                    "value": {
+                      "error": {
+                        "code": "USER_EMAIL_TAKEN",
+                        "message": "Email is already in use",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "USER_PHONE_TAKEN": {
+                    "summary": "Phone number is already in use",
+                    "value": {
+                      "error": {
+                        "code": "USER_PHONE_TAKEN",
+                        "message": "Phone number is already in use",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "USER_EMAIL_TAKEN: Email is already in use; USER_PHONE_TAKEN: Phone number is already in use"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed"
+          }
+        },
+        "summary": "Update user",
+        "tags": ["Users"]
+      }
+    },
+    "/users/{id}/permissions": {
+      "put": {
+        "description": "Requires users:assign-permissions. Replaces the user's granted and denied permission overrides.",
+        "operationId": "users_assign_permissions",
+        "parameters": [
+          {
+            "description": "User ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "65f1a2b3c4d5e6f7a8b9c0d0",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignUserPermissionsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/UserResponseDto"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "User permissions updated"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "USER_NOT_FOUND": {
+                    "summary": "User does not exist",
+                    "value": {
+                      "error": {
+                        "code": "USER_NOT_FOUND",
+                        "message": "User does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "USER_NOT_FOUND: User does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "PERMISSION_UNKNOWN": {
+                    "summary": "Permission key is unknown",
+                    "value": {
+                      "error": {
+                        "code": "PERMISSION_UNKNOWN",
+                        "message": "Permission key is unknown",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed; PERMISSION_UNKNOWN: Permission key is unknown"
+          }
+        },
+        "summary": "Assign permission overrides to user",
+        "tags": ["Users"]
+      }
+    },
+    "/users/{id}/roles": {
+      "put": {
+        "description": "Requires users:assign-roles. Replaces the user's assigned roles.",
+        "operationId": "users_assign_roles",
+        "parameters": [
+          {
+            "description": "User ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "65f1a2b3c4d5e6f7a8b9c0d0",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignUserRolesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/UserResponseDto"
+                        }
+                      },
+                      "required": ["data"],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "User roles updated"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ROLE_NOT_FOUND": {
+                    "summary": "Role does not exist",
+                    "value": {
+                      "error": {
+                        "code": "ROLE_NOT_FOUND",
+                        "message": "Role does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "USER_NOT_FOUND": {
+                    "summary": "User does not exist",
+                    "value": {
+                      "error": {
+                        "code": "USER_NOT_FOUND",
+                        "message": "User does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "USER_NOT_FOUND: User does not exist; ROLE_NOT_FOUND: Role does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "USER_SCOPE_INVALID": {
+                    "summary": "User scope configuration is invalid",
+                    "value": {
+                      "error": {
+                        "code": "USER_SCOPE_INVALID",
+                        "message": "User scope configuration is invalid",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed; USER_SCOPE_INVALID: User scope configuration is invalid"
+          }
+        },
+        "summary": "Assign roles to user",
+        "tags": ["Users"]
+      }
+    }
+  },
+  "security": [
+    {
+      "access-token": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "API v1",
+      "url": "/api/v1"
+    }
+  ],
+  "tags": [
+    {
+      "description": "Authentication, session refresh, and current actor endpoints",
+      "name": "Auth"
+    },
+    {
+      "description": "User management, role assignment, and permission overrides",
+      "name": "Users"
+    },
+    {
+      "description": "Role management and permission sets",
+      "name": "Roles"
+    },
+    {
+      "description": "Permission catalog",
+      "name": "Permissions"
+    },
+    {
+      "description": "Service health and readiness",
+      "name": "Health"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
 import type { CookieOptions, Request, Response } from "express";
 import {
@@ -9,15 +10,23 @@ import {
   type AuthMeDto,
   type AuthRefreshDto,
 } from "@chowk/shared";
+import { ApiEnvelopeResponse, ApiErrorResponses, ApiPublicRoute } from "../common/swagger";
 import type { AuthenticatedUser } from "./auth.types";
 import { AuthService } from "./auth.service";
 import { CurrentUser } from "./decorators/current-user.decorator";
 import { Public } from "./decorators/public.decorator";
-import { LoginDto } from "./dto/auth.dto";
+import {
+  AuthLoginResponseDto,
+  AuthLogoutResponseDto,
+  AuthMeResponseDto,
+  AuthRefreshResponseDto,
+  LoginDto,
+} from "./dto/auth.dto";
 import { RefreshTokenService } from "./refresh-token.service";
 
 export const REFRESH_COOKIE_NAME = "chowk_refresh";
 
+@ApiTags("Auth")
 @Controller("auth")
 export class AuthController {
   private readonly cookieSecure: boolean;
@@ -32,9 +41,23 @@ export class AuthController {
   }
 
   @Public()
+  @ApiPublicRoute()
   @Post("login")
   @HttpCode(200)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({
+    summary: "Authenticate with email/phone and password",
+    description:
+      "Public endpoint. Validates credentials, sets the HTTP-only chowk_refresh cookie, and returns a JWT access token.",
+  })
+  @ApiEnvelopeResponse(AuthLoginResponseDto, { description: "Authenticated successfully" })
+  @ApiErrorResponses(
+    "COMMON_VALIDATION_FAILED",
+    "AUTH_INVALID_CREDENTIALS",
+    "AUTH_ACCOUNT_DISABLED",
+    "AUTH_ACCOUNT_PENDING",
+    "COMMON_RATE_LIMITED",
+  )
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
@@ -45,9 +68,22 @@ export class AuthController {
   }
 
   @Public()
+  @ApiPublicRoute()
   @Post("refresh")
   @HttpCode(200)
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @ApiOperation({
+    summary: "Rotate refresh token and issue new access token",
+    description:
+      "Public endpoint. Reads the chowk_refresh HTTP-only cookie, rotates the refresh token, and returns a new JWT access token.",
+  })
+  @ApiEnvelopeResponse(AuthRefreshResponseDto, { description: "Token refreshed successfully" })
+  @ApiErrorResponses(
+    "AUTH_REFRESH_INVALID",
+    "AUTH_ACCOUNT_DISABLED",
+    "AUTH_ACCOUNT_PENDING",
+    "COMMON_RATE_LIMITED",
+  )
   async refresh(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
@@ -60,6 +96,13 @@ export class AuthController {
 
   @Post("logout")
   @HttpCode(200)
+  @ApiOperation({
+    summary: "Log out and revoke refresh token",
+    description:
+      "Requires an authenticated session. Revokes the current refresh token family and clears the chowk_refresh cookie.",
+  })
+  @ApiEnvelopeResponse(AuthLogoutResponseDto, { description: "Logged out successfully" })
+  @ApiErrorResponses("AUTH_UNAUTHENTICATED", "AUTH_TOKEN_EXPIRED")
   async logout(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
@@ -76,6 +119,18 @@ export class AuthController {
   }
 
   @Get("me")
+  @ApiOperation({
+    summary: "Get current authenticated user",
+    description:
+      "Requires an authenticated session. Returns the current actor profile and effective permissions.",
+  })
+  @ApiEnvelopeResponse(AuthMeResponseDto, { description: "Current user profile" })
+  @ApiErrorResponses(
+    "AUTH_UNAUTHENTICATED",
+    "AUTH_TOKEN_EXPIRED",
+    "AUTH_ACCOUNT_DISABLED",
+    "AUTH_ACCOUNT_PENDING",
+  )
   me(@CurrentUser() actor: AuthenticatedUser): AuthMeDto {
     return this.authService.me(actor);
   }

@@ -18,7 +18,8 @@
     "prepare": "husky",
     "format:check": "prettier --check .",
     "dev": "pnpm build:shared && pnpm --parallel --filter @chowk/shared --filter @chowk/api --filter @chowk/web dev",
-    "build": "pnpm build:shared && pnpm --filter @chowk/api build && pnpm --filter @chowk/web build"
+    "build": "pnpm build:shared && pnpm --filter @chowk/api build && pnpm --filter @chowk/web build",
+    "openapi:export": "pnpm build:shared && pnpm --filter @chowk/api openapi:export"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
