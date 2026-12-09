@@ -26,6 +26,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --prod --audit-level high
       - run: pnpm --filter @chowk/shared build
       - run: pnpm lint
       - run: pnpm typecheck
@@ -33,6 +34,14 @@ jobs:
       - run: pnpm test
         env:
           MONGODB_URI_TEST: mongodb://localhost:27017/chowk_test
+      - run: pnpm --filter @chowk/api test:cov
+        env:
+          MONGODB_URI_TEST: mongodb://localhost:27017/chowk_test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-coverage-lcov
+          path: apps/api/coverage/lcov.info
       - run: pnpm build
         env:
           PORT: 3001
