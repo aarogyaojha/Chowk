@@ -1,5 +1,6 @@
 import { ValidationPipe } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
+import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import { API_PREFIX, API_VERSION, HEADERS } from "@chowk/shared";
 import { AppException } from "./common/app-exception";
@@ -12,6 +13,7 @@ export function configureApp(app: NestExpressApplication, config: AppConfig): vo
   app.set("trust proxy", config.TRUST_PROXY);
   app.setGlobalPrefix(API_PREFIX + "/" + API_VERSION);
   app.use(helmet());
+  app.use(cookieParser());
   app.enableCors({
     origin: config.WEB_ORIGIN,
     credentials: true,

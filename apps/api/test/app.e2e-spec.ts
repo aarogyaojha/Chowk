@@ -83,6 +83,10 @@ describe("HTTP envelope e2e", () => {
         MONGODB_URI: "mongodb://localhost:27017/chowk",
         WEB_ORIGIN: "http://localhost:3000",
         TRUST_PROXY: "false",
+        JWT_ACCESS_SECRET: "test-access-secret-must-be-at-least-32-chars",
+        JWT_REFRESH_SECRET: "test-refresh-secret-must-be-at-least-32-chars",
+        SUPERADMIN_EMAIL: "admin@chowk.local",
+        SUPERADMIN_PASSWORD: "SuperadminPassword123!",
       }),
     );
     await app.listen(0);
