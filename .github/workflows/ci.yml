@@ -37,7 +37,7 @@ jobs:
       - run: pnpm --filter @chowk/api test:cov
         env:
           MONGODB_URI_TEST: mongodb://localhost:27017/chowk_test
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: success()
         with:
           name: api-coverage-lcov
