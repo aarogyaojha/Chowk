@@ -46,3 +46,7 @@ export type AppConfig = z.infer<typeof envSchema>;
 export function validateEnv(config: Record<string, unknown>): AppConfig {
   return envSchema.parse(config);
 }
+
+export function shouldWarnSwaggerInProduction(config: AppConfig): boolean {
+  return config.NODE_ENV === "production" && config.SWAGGER_ENABLED;
+}

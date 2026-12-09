@@ -101,6 +101,7 @@ export function setupSwagger(app: NestExpressApplication, config: AppConfig): vo
 
   SwaggerModule.setup(docsPath, app, document, {
     jsonDocumentUrl: jsonPath,
+    customSiteTitle: `Chowk API ${readApiVersion()}`,
     swaggerOptions: {
       persistAuthorization: true,
     },
