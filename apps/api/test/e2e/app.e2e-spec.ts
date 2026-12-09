@@ -15,10 +15,10 @@ import { Type } from "class-transformer";
 import { IsNotEmpty, IsString, ValidateNested } from "class-validator";
 import request from "supertest";
 import { API_PREFIX, API_VERSION } from "@chowk/shared";
-import { configureApp } from "../src/bootstrap";
-import { validateEnv } from "../src/config";
-import { HealthController } from "../src/health/health.controller";
-import { THROTTLE_LIMIT, THROTTLE_TTL_MS } from "../src/rate-limit.constants";
+import { configureApp } from "../../src/bootstrap";
+import { validateEnv } from "../../src/config";
+import { HealthController } from "../../src/health/health.controller";
+import { THROTTLE_LIMIT, THROTTLE_TTL_MS } from "../../src/rate-limit.constants";
 
 class ProfileDto {
   @IsString()

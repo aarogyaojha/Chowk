@@ -4,13 +4,14 @@ import * as jwt from "jsonwebtoken";
 import { type Connection, Types } from "mongoose";
 import request from "supertest";
 import { JWT_ALGORITHM, JWT_AUDIENCE, JWT_ISSUER, RoleScope, UserStatus } from "@chowk/shared";
-import { SeedService } from "../src/seed/seed.service";
+import { SeedService } from "../../src/seed/seed.service";
 import {
   createTestApp,
   TEST_ACCESS_SECRET,
   TEST_SUPERADMIN_EMAIL,
   TEST_SUPERADMIN_PASSWORD,
-} from "./helpers/create-test-app";
+} from "../helpers/create-test-app";
+import { buildRolePayload, loginAs, makeShopId } from "../helpers/factories";
 
 jest.setTimeout(30_000);
 
@@ -35,27 +36,26 @@ describe("Auth & RBAC (e2e)", () => {
     connection = ctx.connection;
     apiPath = ctx.apiPath;
 
-    const superLogin = await request(app.getHttpServer())
-      .post(`${apiPath}/auth/login`)
-      .send({ identifier: TEST_SUPERADMIN_EMAIL, password: TEST_SUPERADMIN_PASSWORD })
-      .expect(200);
-    superToken = superLogin.body.data.accessToken as string;
-    superUserId = superLogin.body.data.user.id as string;
+    const superLogin = await loginAs(app, apiPath, TEST_SUPERADMIN_EMAIL, TEST_SUPERADMIN_PASSWORD);
+    superToken = superLogin.accessToken;
+    superUserId = superLogin.user.id;
 
     const shopRoleRes = await request(app.getHttpServer())
       .post(`${apiPath}/roles`)
       .set("Authorization", `Bearer ${superToken}`)
-      .send({
-        name: "Shop Staff Admin",
-        slug: "shop-staff-admin",
-        scope: RoleScope.SHOP,
-        permissions: [
-          "users:read",
-          "users:create",
-          "users:assign-roles",
-          "users:assign-permissions",
-        ],
-      })
+      .send(
+        buildRolePayload({
+          name: "Shop Staff Admin",
+          slug: "shop-staff-admin",
+          scope: RoleScope.SHOP,
+          permissions: [
+            "users:read",
+            "users:create",
+            "users:assign-roles",
+            "users:assign-permissions",
+          ],
+        }),
+      )
       .expect(201);
     shopStaffAdminRoleId = shopRoleRes.body.data.id as string;
 

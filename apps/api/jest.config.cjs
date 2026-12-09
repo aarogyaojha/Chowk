@@ -1,8 +1,65 @@
-module.exports = {
+const baseProject = {
   moduleFileExtensions: ["js", "json", "ts"],
-  rootDir: ".",
-  testRegex: ".spec.ts$",
-  transform: { "^.+\\.(t|j)s$": ["ts-jest", { tsconfig: "tsconfig.json" }] },
+  transform: {
+    "^.+\\.(t|j)s$": ["ts-jest", { tsconfig: "tsconfig.json" }],
+  },
   testEnvironment: "node",
-  setupFiles: ["<rootDir>/test/setup-env.cjs"],
+};
+
+/** @type {import('jest').Config} */
+module.exports = {
+  collectCoverageFrom: [
+    "src/**/*.ts",
+    "!src/**/*.spec.ts",
+    "!src/**/*.module.ts",
+    "!src/**/*.dto.ts",
+    "!src/**/*.schema.ts",
+    "!src/main.ts",
+    "!src/scripts/**",
+  ],
+  coverageDirectory: "<rootDir>/coverage",
+  coverageReporters: ["text", "lcov"],
+  coverageThreshold: {
+    global: {
+      statements: 85,
+      branches: 62,
+      functions: 88,
+      lines: 85,
+    },
+    "./src/permissions/": {
+      lines: 90,
+      branches: 90,
+    },
+    "./src/auth/guards/": {
+      lines: 90,
+      branches: 90,
+    },
+    "./src/auth/refresh-token.service.ts": {
+      lines: 90,
+      branches: 90,
+    },
+    "./src/common/filters/all-exceptions.filter.ts": {
+      lines: 90,
+      branches: 90,
+    },
+  },
+  projects: [
+    {
+      ...baseProject,
+      displayName: "unit",
+      testMatch: ["<rootDir>/src/**/*.spec.ts", "<rootDir>/test/helpers/**/*.spec.ts"],
+    },
+    {
+      ...baseProject,
+      displayName: "integration",
+      testMatch: ["<rootDir>/test/integration/**/*.int-spec.ts"],
+      setupFiles: ["<rootDir>/test/setup-env.cjs"],
+    },
+    {
+      ...baseProject,
+      displayName: "e2e",
+      testMatch: ["<rootDir>/test/e2e/**/*.e2e-spec.ts"],
+      setupFiles: ["<rootDir>/test/setup-env.cjs"],
+    },
+  ],
 };

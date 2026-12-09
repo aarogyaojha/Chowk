@@ -5,7 +5,7 @@ export class PermissionResponseDto implements PermissionDto {
   @ApiProperty({ example: "users:read" })
   key!: string;
 
-  @ApiProperty({ enum: ["PLATFORM", "SHOP"], example: "SHOP" })
+  @ApiProperty({ enum: ["PLATFORM", "SHOP", "BOTH"], example: "SHOP" })
   scope!: PermissionScope;
 
   @ApiProperty({ example: "View users" })

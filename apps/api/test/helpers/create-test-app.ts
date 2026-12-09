@@ -6,6 +6,7 @@ import type { Connection } from "mongoose";
 import { API_PREFIX, API_VERSION } from "@chowk/shared";
 import { configureApp } from "../../src/bootstrap";
 import { validateEnv } from "../../src/config";
+import { setupSwagger } from "../../src/swagger";
 import { assertSafeTestDatabaseUri } from "./test-db-guard";
 
 export const TEST_ACCESS_SECRET = "e2e-access-secret-at-least-32-chars-long";
@@ -47,6 +48,7 @@ export interface CreateTestAppOptions {
   throttleLimit?: number;
   useRealThrottle?: boolean;
   dropDatabase?: boolean;
+  enableSwagger?: boolean;
 }
 
 export interface TestAppContext {
@@ -56,7 +58,12 @@ export interface TestAppContext {
 }
 
 export async function createTestApp(options: CreateTestAppOptions = {}): Promise<TestAppContext> {
-  const { throttleLimit = 1000, useRealThrottle = false, dropDatabase = true } = options;
+  const {
+    throttleLimit = 1000,
+    useRealThrottle = false,
+    dropDatabase = true,
+    enableSwagger = false,
+  } = options;
   const mongoUri = assertSafeTestDatabaseUri(process.env.MONGODB_URI_TEST);
 
   process.env.NODE_ENV = "test";
@@ -72,6 +79,7 @@ export async function createTestApp(options: CreateTestAppOptions = {}): Promise
   process.env.SUPERADMIN_EMAIL = TEST_SUPERADMIN_EMAIL;
   process.env.SUPERADMIN_PASSWORD = TEST_SUPERADMIN_PASSWORD;
   process.env.COOKIE_SECURE = "false";
+  process.env.SWAGGER_ENABLED = enableSwagger ? "true" : "false";
 
   const { AppModule } = await import("../../src/app.module");
   const builder = Test.createTestingModule({
@@ -87,7 +95,11 @@ export async function createTestApp(options: CreateTestAppOptions = {}): Promise
   const moduleRef = await builder.compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   app.useLogger(false);
-  configureApp(app, validateEnv(process.env));
+  const config = validateEnv(process.env);
+  configureApp(app, config);
+  if (enableSwagger) {
+    setupSwagger(app, config);
+  }
 
   const connection = moduleRef.get<Connection>(getConnectionToken());
   if (dropDatabase) {

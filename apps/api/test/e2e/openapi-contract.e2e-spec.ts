@@ -1,0 +1,177 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import Ajv from "ajv";
+import addFormats from "ajv-formats";
+import request from "supertest";
+import {
+  createTestApp,
+  TEST_SUPERADMIN_EMAIL,
+  TEST_SUPERADMIN_PASSWORD,
+} from "../helpers/create-test-app";
+import { loginAs } from "../helpers/factories";
+
+jest.setTimeout(30_000);
+
+interface OpenApiOperation {
+  responses?: Record<
+    string,
+    {
+      content?: {
+        "application/json"?: {
+          schema?: Record<string, unknown>;
+        };
+      };
+    }
+  >;
+}
+
+interface OpenApiSpec {
+  paths: Record<string, Record<string, OpenApiOperation>>;
+  components?: {
+    schemas?: Record<string, unknown>;
+  };
+}
+
+function resolveLocalRefs(node: unknown, root: OpenApiSpec): unknown {
+  if (Array.isArray(node)) {
+    return node.map((item) => resolveLocalRefs(item, root));
+  }
+  if (node !== null && typeof node === "object") {
+    const obj = node as Record<string, unknown>;
+    if (typeof obj.$ref === "string" && obj.$ref.startsWith("#/components/schemas/")) {
+      const schemaName = obj.$ref.slice("#/components/schemas/".length);
+      const target = root.components?.schemas?.[schemaName];
+      if (!target) {
+        throw new Error(`Missing schema ref: ${obj.$ref}`);
+      }
+      return resolveLocalRefs(target, root);
+    }
+    const resolved: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(obj)) {
+      if (key === "nullable" && value === true) {
+        continue;
+      }
+      resolved[key] = resolveLocalRefs(value, root);
+    }
+    if (obj.nullable === true && typeof resolved.type === "string") {
+      resolved.type = [resolved.type, "null"];
+    }
+    return resolved;
+  }
+  return node;
+}
+
+describe("OpenAPI contract tests (e2e)", () => {
+  let app: NestExpressApplication;
+  let apiPath: string;
+  let spec: OpenApiSpec;
+  let ajv: Ajv;
+  let accessToken: string;
+  let refreshCookies: string[];
+
+  beforeAll(async () => {
+    const specPath = resolve(__dirname, "..", "..", "..", "..", "docs", "openapi.json");
+    spec = JSON.parse(readFileSync(specPath, "utf8")) as OpenApiSpec;
+    ajv = new Ajv({ allErrors: true, strict: false });
+    addFormats(ajv);
+
+    const ctx = await createTestApp();
+    app = ctx.app;
+    apiPath = ctx.apiPath;
+
+    const login = await loginAs(app, apiPath, TEST_SUPERADMIN_EMAIL, TEST_SUPERADMIN_PASSWORD);
+    accessToken = login.accessToken;
+    refreshCookies = login.cookies;
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  function assertMatchesContract(
+    pathKey: string,
+    method: "get" | "post",
+    status: number,
+    body: unknown,
+  ): void {
+    const rawSchema =
+      spec.paths[pathKey]?.[method]?.responses?.[String(status)]?.content?.["application/json"]
+        ?.schema;
+    expect(rawSchema).toBeDefined();
+    const schema = resolveLocalRefs(rawSchema!, spec) as Record<string, unknown>;
+    const validate = ajv.compile(schema);
+    const valid = validate(body);
+    if (!valid) {
+      throw new Error(
+        `Contract mismatch for ${method.toUpperCase()} ${pathKey} (${status}): ${ajv.errorsText(validate.errors)}`,
+      );
+    }
+  }
+
+  it("validates POST /auth/login (200)", async () => {
+    const res = await request(app.getHttpServer())
+      .post(`${apiPath}/auth/login`)
+      .send({ identifier: TEST_SUPERADMIN_EMAIL, password: TEST_SUPERADMIN_PASSWORD })
+      .expect(200);
+    assertMatchesContract("/auth/login", "post", 200, res.body);
+  });
+
+  it("validates GET /auth/me (200)", async () => {
+    const res = await request(app.getHttpServer())
+      .get(`${apiPath}/auth/me`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .expect(200);
+    assertMatchesContract("/auth/me", "get", 200, res.body);
+  });
+
+  it("validates POST /auth/refresh (200)", async () => {
+    const res = await request(app.getHttpServer())
+      .post(`${apiPath}/auth/refresh`)
+      .set("Cookie", refreshCookies)
+      .expect(200);
+    assertMatchesContract("/auth/refresh", "post", 200, res.body);
+  });
+
+  it("validates GET /users (200 paginated)", async () => {
+    const res = await request(app.getHttpServer())
+      .get(`${apiPath}/users`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .expect(200);
+    assertMatchesContract("/users", "get", 200, res.body);
+  });
+
+  it("validates GET /roles (200)", async () => {
+    const res = await request(app.getHttpServer())
+      .get(`${apiPath}/roles`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .expect(200);
+    assertMatchesContract("/roles", "get", 200, res.body);
+  });
+
+  it("validates GET /permissions (200)", async () => {
+    const res = await request(app.getHttpServer())
+      .get(`${apiPath}/permissions`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .expect(200);
+    assertMatchesContract("/permissions", "get", 200, res.body);
+  });
+
+  it("validates GET /health (200)", async () => {
+    const res = await request(app.getHttpServer()).get(`${apiPath}/health`).expect(200);
+    assertMatchesContract("/health", "get", 200, res.body);
+  });
+
+  it("validates 401 error response on GET /auth/me", async () => {
+    const res = await request(app.getHttpServer()).get(`${apiPath}/auth/me`).expect(401);
+    assertMatchesContract("/auth/me", "get", 401, res.body);
+  });
+
+  it("validates 422 validation error response on POST /auth/login", async () => {
+    const res = await request(app.getHttpServer())
+      .post(`${apiPath}/auth/login`)
+      .send({})
+      .expect(422);
+    assertMatchesContract("/auth/login", "post", 422, res.body);
+  });
+});

@@ -141,17 +141,22 @@ export class UsersService {
 
     const passwordHash = await argon2.hash(dto.password, { type: argon2.argon2id });
 
-    const created = await this.userModel.create({
-      email,
-      ...(normalizedPhone ? { phone: normalizedPhone } : {}),
-      passwordHash,
-      name: dto.name.trim(),
-      status: dto.status ?? UserStatus.ACTIVE,
-      shopId: scopedShopId ? new Types.ObjectId(scopedShopId) : null,
-      roleIds: roles.map((r) => r._id),
-      grantedPermissions,
-      deniedPermissions,
-    });
+    let created: UserDocument;
+    try {
+      created = await this.userModel.create({
+        email,
+        ...(normalizedPhone ? { phone: normalizedPhone } : {}),
+        passwordHash,
+        name: dto.name.trim(),
+        status: dto.status ?? UserStatus.ACTIVE,
+        shopId: scopedShopId ? new Types.ObjectId(scopedShopId) : null,
+        roleIds: roles.map((r) => r._id),
+        grantedPermissions,
+        deniedPermissions,
+      });
+    } catch (error) {
+      rethrowUserDuplicateKey(error);
+    }
 
     await this.auditService.log({
       actorId: actor.id,
@@ -238,7 +243,11 @@ export class UsersService {
       shouldRevokeTokens = true;
     }
 
-    await user.save();
+    try {
+      await user.save();
+    } catch (error) {
+      rethrowUserDuplicateKey(error);
+    }
 
     if (shouldRevokeTokens) {
       await this.refreshTokenService.revokeAllForUser(user._id);
@@ -276,7 +285,11 @@ export class UsersService {
     await this.assertNotLastActiveSuperadmin(user);
 
     user.deletedAt = new Date();
-    await user.save();
+    try {
+      await user.save();
+    } catch (error) {
+      rethrowUserDuplicateKey(error);
+    }
     await this.refreshTokenService.revokeAllForUser(user._id);
 
     await this.auditService.log({
@@ -325,7 +338,11 @@ export class UsersService {
     }
 
     user.roleIds = roles.map((r) => r._id);
-    await user.save();
+    try {
+      await user.save();
+    } catch (error) {
+      rethrowUserDuplicateKey(error);
+    }
     await this.refreshTokenService.revokeAllForUser(user._id);
 
     await this.auditService.log({
@@ -357,7 +374,11 @@ export class UsersService {
 
     user.grantedPermissions = dto.grant;
     user.deniedPermissions = dto.deny;
-    await user.save();
+    try {
+      await user.save();
+    } catch (error) {
+      rethrowUserDuplicateKey(error);
+    }
 
     await this.auditService.log({
       actorId: actor.id,
@@ -481,4 +502,25 @@ export class UsersService {
       );
     }
   }
+}
+
+function rethrowUserDuplicateKey(error: unknown): never {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code: unknown }).code === 11000
+  ) {
+    const keyPattern =
+      "keyPattern" in error && typeof (error as { keyPattern: unknown }).keyPattern === "object"
+        ? (error as { keyPattern: Record<string, unknown> }).keyPattern
+        : null;
+    if (keyPattern && "email" in keyPattern) {
+      throw new AppException("USER_EMAIL_TAKEN");
+    }
+    if (keyPattern && "phone" in keyPattern) {
+      throw new AppException("USER_PHONE_TAKEN");
+    }
+  }
+  throw error;
 }
