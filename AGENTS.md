@@ -25,6 +25,9 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 - Do only the requested task; follow `docs/`.
 - No magic strings: constants, enums, and error codes live in `@chowk/shared` (`packages/shared`).
 - Every new permission must be added in `@chowk/shared` and `docs/auth-rbac.md` in the same commit.
+- Every endpoint must be decorated for Swagger and `docs/openapi.json` regenerated (`pnpm openapi:export`) in the same commit.
+- Every feature ships with unit plus integration or e2e tests at the right layer.
+- Never lower a coverage threshold.
 - Every tenant query is scoped by `shopId`; for authenticated shop users, `shopId` always comes from the token/user record, never from request params or body.
 - Use Conventional Commits.
 - Update `CHANGELOG.md` Unreleased and this Status log after each task.

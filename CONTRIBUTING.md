@@ -25,4 +25,4 @@ Squash merge. Before opening a PR, confirm:
 
 ## Definition of done
 
-Lint, typecheck, and tests pass; relevant docs and the Unreleased section of `CHANGELOG.md` are updated; review feedback is resolved.
+Lint, typecheck, and tests pass; coverage thresholds are never lowered; new endpoints are decorated for Swagger with `docs/openapi.json` regenerated and unit plus integration/e2e tests added; relevant docs and the Unreleased section of `CHANGELOG.md` are updated; review feedback is resolved.
