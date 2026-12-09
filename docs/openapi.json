@@ -640,7 +640,7 @@
     "contact": {},
     "description": "Multi-tenant shop site builder API",
     "title": "Chowk API",
-    "version": "0.2.1"
+    "version": "0.3.0"
   },
   "openapi": "3.0.0",
   "paths": {

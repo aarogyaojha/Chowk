@@ -11,7 +11,7 @@ import {
   TEST_SUPERADMIN_EMAIL,
   TEST_SUPERADMIN_PASSWORD,
 } from "../helpers/create-test-app";
-import { buildRolePayload, loginAs, makeShopId } from "../helpers/factories";
+import { buildRolePayload, loginAs } from "../helpers/factories";
 
 jest.setTimeout(30_000);
 

@@ -4,6 +4,21 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
+### Added
+
+- Swagger/OpenAPI documentation (`@nestjs/swagger`) at `/api/v1/docs` and `/api/v1/docs-json` controlled by `SWAGGER_ENABLED`, with scoped Helmet CSP relaxation for docs routes only.
+- Reusable Swagger helper decorators (`ApiEnvelopeResponse`, `ApiPaginatedResponse`, `ApiErrorResponses`, `ApiPublicRoute`), response/request DTOs, and deterministic `openapi:export` script generating `docs/openapi.json` with CI drift check.
+- Split Jest test suites (`test:unit`, `test:int`, `test:e2e`, `test:cov`), shared test factories (`test/helpers/factories.ts`), OpenAPI spec lint, docs route e2e tests, OpenAPI contract tests, and MongoDB integration tests.
+- Coverage thresholds with ratchet enforcement, `lcov` CI artifact upload, `pnpm audit --prod --audit-level high` CI check, Dependabot config, and CodeQL workflow.
+- `docs/testing.md` and `docs/api-docs.md` guides, plus updated `AGENTS.md`, `CONTRIBUTING.md`, `README.md`, and `SECURITY.md`.
+
+### Fixed
+
+- Chained `build:shared` into root `lint`, `typecheck`, `test`, `dev` (with `@chowk/shared` watch mode), and `build` scripts so fresh clones succeed in order.
+- Mapped MongoDB `E11000` duplicate email/phone errors in `UsersService.create` and `update` to `USER_EMAIL_TAKEN` and `USER_PHONE_TAKEN` under concurrent writes.
+
 ## [0.2.1] - 2026-12-09
 
 ### Fixed
