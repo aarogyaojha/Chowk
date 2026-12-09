@@ -4,6 +4,22 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-09
+
+### Added
+
+- Negative OpenAPI contract tests for missing required fields, wrong property types, and wrong enum values.
+
+### Fixed
+
+- Made OpenAPI export byte-stable and added the `pnpm check:openapi` CI/fresh-clone drift check; excluded generated OpenAPI JSON from formatting and ESLint hooks.
+- Upgraded Mongoose 9, MongoDB 7, Nest Mongoose 12, and Zod 4 to patched dependency versions and removed ignored production audit advisories.
+- Aligned Swagger UI, `/docs-json`, and `docs/openapi.json` on the API package version and added the production Swagger startup warning.
+
+### Changed
+
+- Tuned Dependabot for grouped npm minor/patch updates, separate major updates, GitHub Actions updates, and the `chore(deps)` commit prefix.
+
 ## [0.3.0] - 2026-12-09
 
 ### Added
