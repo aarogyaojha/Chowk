@@ -1,8 +1,11 @@
 const baseProject = {
   moduleFileExtensions: ["js", "json", "ts"],
   transform: {
-    "^.+\\.(t|j)s$": ["ts-jest", { tsconfig: "tsconfig.json" }],
+    "^.+\\.(t|j)s$": ["ts-jest", { tsconfig: "tsconfig.json", allowJs: true }],
   },
+  transformIgnorePatterns: [
+    "node_modules/.pnpm/(?!(mongodb|bson|mongoose|kareem|mpath|mquery|sift|@nestjs\\+mongoose)@)",
+  ],
   testEnvironment: "node",
 };
 
