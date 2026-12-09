@@ -109,6 +109,21 @@ describe("OpenAPI contract tests (e2e)", () => {
     }
   }
 
+  function assertFailsContract(
+    pathKey: string,
+    method: "get" | "post",
+    status: number,
+    body: unknown,
+  ): void {
+    const rawSchema =
+      spec.paths[pathKey]?.[method]?.responses?.[String(status)]?.content?.["application/json"]
+        ?.schema;
+    expect(rawSchema).toBeDefined();
+    const schema = resolveLocalRefs(rawSchema!, spec) as Record<string, unknown>;
+    const validate = ajv.compile(schema);
+    expect(validate(body)).toBe(false);
+  }
+
   it("validates POST /auth/login (200)", async () => {
     const res = await request(app.getHttpServer())
       .post(`${apiPath}/auth/login`)
@@ -173,5 +188,26 @@ describe("OpenAPI contract tests (e2e)", () => {
       .send({})
       .expect(422);
     assertMatchesContract("/auth/login", "post", 422, res.body);
+  });
+
+  it("rejects missing required fields in the POST /auth/login 200 response", () => {
+    assertFailsContract("/auth/login", "post", 200, {
+      effectivePermissions: [],
+    });
+  });
+
+  it("rejects wrong property types in the GET /auth/me 200 response", () => {
+    assertFailsContract("/auth/me", "get", 200, {
+      effectivePermissions: "users:read",
+      user: null,
+    });
+  });
+
+  it("rejects wrong enum values in the GET /health 200 response", () => {
+    assertFailsContract("/health", "get", 200, {
+      status: "ok",
+      uptime: 12.345,
+      mongo: "unknown",
+    });
   });
 });
