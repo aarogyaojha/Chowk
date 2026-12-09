@@ -14,3 +14,7 @@ pnpm dev
 The web app runs at `http://localhost:3000`; the API runs at `http://localhost:3001/api/v1`. Run `pnpm build`, `pnpm lint`, `pnpm typecheck`, and `pnpm test` to verify the workspace. Run `pnpm --filter web test:responsive` for the device matrix.
 
 Set `TRUST_PROXY=true` in `apps/api/.env` only when the API is behind a trusted reverse proxy. It defaults to `false`. The web dev server and production build both use Next.js webpack.
+
+### Auth environment variables and seeding
+
+`apps/api/.env` requires `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` (at least 32 characters each, and distinct), `ACCESS_TOKEN_TTL` (default `15m`), `REFRESH_TOKEN_TTL` (default `7d`), `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` (at least 12 characters), `COOKIE_SECURE` (defaults to `true` in `production`), and `MONGODB_URI_TEST` for E2E tests. On startup, `SeedService` idempotently ensures the `superadmin` and `shop_admin` system roles and creates the initial superadmin user from `SUPERADMIN_EMAIL` / `SUPERADMIN_PASSWORD` if no active superadmin exists (never overwriting an existing password).
