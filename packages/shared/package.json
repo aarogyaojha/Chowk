@@ -14,6 +14,7 @@
   },
   "scripts": {
     "build": "tsup",
+    "dev": "tsup --watch",
     "test": "tsx --test test/*.test.ts"
   },
   "devDependencies": {

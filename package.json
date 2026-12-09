@@ -10,14 +10,15 @@
     "packages/*"
   ],
   "scripts": {
-    "lint": "eslint .",
-    "typecheck": "node scripts/typecheck.mjs",
-    "test": "pnpm --recursive --if-present test",
+    "build:shared": "pnpm --filter @chowk/shared build",
+    "lint": "pnpm build:shared && eslint .",
+    "typecheck": "pnpm build:shared && node scripts/typecheck.mjs",
+    "test": "pnpm build:shared && pnpm --recursive --if-present test",
     "format": "prettier --write .",
     "prepare": "husky",
     "format:check": "prettier --check .",
-    "dev": "pnpm --parallel --filter @chowk/api --filter @chowk/web dev",
-    "build": "pnpm --filter @chowk/shared build && pnpm --filter @chowk/api build && pnpm --filter @chowk/web build"
+    "dev": "pnpm build:shared && pnpm --parallel --filter @chowk/shared --filter @chowk/api --filter @chowk/web dev",
+    "build": "pnpm build:shared && pnpm --filter @chowk/api build && pnpm --filter @chowk/web build"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
