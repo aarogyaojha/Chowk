@@ -4,6 +4,15 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-09
+
+### Fixed
+
+- Enforced Node 24 engine via `.npmrc` (`engine-strict=true`) and ignored generated `apps/web/next-env.d.ts`.
+- Hardened JWT signing/verification (`HS256`, issuer `chowk-api`, audience `chowk-web`), role escalation checks on create/update, self-lockout protection, and refresh token revocation on password/role changes.
+- Guarded `createTestApp` `dropDatabase` to require a `_test` database name and added `apps/api/.env.test` with Jest setup loading.
+- Documented concurrent refresh family revocation and disabled/pending token rejection in `docs/auth-rbac.md` and `docs/getting-started.md`.
+
 ## [0.2.0] - 2026-12-09
 
 ### Added
