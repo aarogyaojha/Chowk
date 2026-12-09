@@ -4,15 +4,18 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
 ### Added
 
-- Repository foundation and project documentation.
-- Shared package contracts, API envelope/error handling, web placeholders, responsive standard, Mongo Compose, and CI.
+- Shared `PERMISSIONS` registry, scope helpers, `UserStatus`/`RoleScope` enums, auth/RBAC error codes, and `normalizePhone()` E.164 helper.
+- API authentication (JWT access tokens, rotating httpOnly refresh tokens with reuse detection), permission-based RBAC guards, users/roles/permissions endpoints, audit logging, and idempotent superadmin seeding.
+- Auth and RBAC documentation (`docs/auth-rbac.md`) and ADR 0007 (`docs/adr/0007-permission-based-rbac.md`).
+- MongoDB service container in CI workflow and bumped GitHub Actions to `v7`.
 
 ### Changed
 
-- Verified tooling, finalized project metadata.
-- Added the responsive standard and exact local setup commands.
+- Updated `docs/api-standards.md` request ID example and auth row, `docs/templates.md` `GENERAL` contact row, `docs/getting-started.md` env/seeding docs, and `AGENTS.md` rules.
 
 ## [0.1.2] - 2026-12-08
 
