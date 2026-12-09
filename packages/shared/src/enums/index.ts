@@ -7,3 +7,12 @@ export enum Role {
   SUPERADMIN = "SUPERADMIN",
   SHOP_ADMIN = "SHOP_ADMIN",
 }
+export enum UserStatus {
+  ACTIVE = "ACTIVE",
+  DISABLED = "DISABLED",
+  PENDING = "PENDING",
+}
+export enum RoleScope {
+  PLATFORM = "PLATFORM",
+  SHOP = "SHOP",
+}

@@ -36,7 +36,51 @@ export const ERROR_CODES = {
     status: 401,
     message: "Authentication token expired",
   },
+  AUTH_REFRESH_INVALID: {
+    code: "AUTH_REFRESH_INVALID",
+    status: 401,
+    message: "Refresh token is invalid",
+  },
   AUTH_FORBIDDEN: { code: "AUTH_FORBIDDEN", status: 403, message: "Action is not permitted" },
+  AUTH_ACCOUNT_DISABLED: {
+    code: "AUTH_ACCOUNT_DISABLED",
+    status: 403,
+    message: "Account is disabled",
+  },
+  AUTH_ACCOUNT_PENDING: {
+    code: "AUTH_ACCOUNT_PENDING",
+    status: 403,
+    message: "Account is pending activation",
+  },
+  USER_NOT_FOUND: { code: "USER_NOT_FOUND", status: 404, message: "User does not exist" },
+  USER_EMAIL_TAKEN: { code: "USER_EMAIL_TAKEN", status: 409, message: "Email is already in use" },
+  USER_PHONE_TAKEN: {
+    code: "USER_PHONE_TAKEN",
+    status: 409,
+    message: "Phone number is already in use",
+  },
+  USER_SCOPE_INVALID: {
+    code: "USER_SCOPE_INVALID",
+    status: 422,
+    message: "User scope configuration is invalid",
+  },
+  ROLE_NOT_FOUND: { code: "ROLE_NOT_FOUND", status: 404, message: "Role does not exist" },
+  ROLE_SLUG_TAKEN: { code: "ROLE_SLUG_TAKEN", status: 409, message: "Role slug is already in use" },
+  ROLE_SYSTEM_PROTECTED: {
+    code: "ROLE_SYSTEM_PROTECTED",
+    status: 403,
+    message: "System role cannot be modified or deleted",
+  },
+  ROLE_SCOPE_INVALID: {
+    code: "ROLE_SCOPE_INVALID",
+    status: 422,
+    message: "Role scope configuration is invalid",
+  },
+  PERMISSION_UNKNOWN: {
+    code: "PERMISSION_UNKNOWN",
+    status: 422,
+    message: "Permission key is unknown",
+  },
   SHOP_SLUG_TAKEN: {
     code: "SHOP_SLUG_TAKEN",
     status: 409,
