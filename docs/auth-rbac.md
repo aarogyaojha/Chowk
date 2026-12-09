@@ -77,3 +77,5 @@ sequenceDiagram
 1. Add the `resource:action` entry with `scope` and `description` to `PERMISSIONS` in `packages/shared/src/constants/permissions.ts`.
 2. Document the new permission and any affected endpoints in `docs/auth-rbac.md` in the same commit.
 3. Run `pnpm --filter @chowk/shared build && pnpm --filter @chowk/shared test`.
+
+- `users:approve` is PLATFORM scope and authorizes platform administrators to approve or reject pending self-registrations. Shop-scoped users cannot hold it.

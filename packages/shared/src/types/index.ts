@@ -73,3 +73,43 @@ export interface AuthLoginDto {
 export interface AuthRefreshDto {
   accessToken: string;
 }
+
+export interface PlatformSettings {
+  selfRegistration: { enabled: boolean };
+  phone: { enabled: boolean };
+}
+
+export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
+  selfRegistration: { enabled: false },
+  phone: { enabled: true },
+};
+
+export interface PublicPlatformSettings {
+  selfRegistrationEnabled: boolean;
+  phoneEnabled: boolean;
+}
+
+export function validatePlatformSettings(
+  settings: unknown,
+): { valid: true } | { valid: false; reason: string } {
+  if (!settings || typeof settings !== "object" || Array.isArray(settings))
+    return { valid: false, reason: "INVALID_SHAPE" };
+  const value = settings as Record<string, unknown>;
+  const registration = value.selfRegistration;
+  const phone = value.phone;
+  if (
+    !registration ||
+    typeof registration !== "object" ||
+    Array.isArray(registration) ||
+    typeof (registration as Record<string, unknown>).enabled !== "boolean"
+  )
+    return { valid: false, reason: "INVALID_SELF_REGISTRATION" };
+  if (
+    !phone ||
+    typeof phone !== "object" ||
+    Array.isArray(phone) ||
+    typeof (phone as Record<string, unknown>).enabled !== "boolean"
+  )
+    return { valid: false, reason: "INVALID_PHONE" };
+  return { valid: true };
+}

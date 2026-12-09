@@ -61,3 +61,20 @@ test("validateSlug rejects every reserved slug with RESERVED reason", () => {
 test("responsive breakpoint values are stable", () => {
   assert.deepEqual(BREAKPOINTS, { sm: 640, md: 768, lg: 1024, xl: 1280, "2xl": 1536 });
 });
+
+test("platform settings validator accepts well-shaped settings and rejects malformed settings", async () => {
+  const { DEFAULT_PLATFORM_SETTINGS, validatePlatformSettings } = await import("../src/index.js");
+  assert.deepEqual(DEFAULT_PLATFORM_SETTINGS, {
+    selfRegistration: { enabled: false },
+    phone: { enabled: true },
+  });
+  assert.deepEqual(validatePlatformSettings(DEFAULT_PLATFORM_SETTINGS), { valid: true });
+  assert.deepEqual(
+    validatePlatformSettings({ ...DEFAULT_PLATFORM_SETTINGS, phone: { enabled: "yes" } }),
+    {
+      valid: false,
+      reason: "INVALID_PHONE",
+    },
+  );
+  assert.equal(validatePlatformSettings(null).valid, false);
+});

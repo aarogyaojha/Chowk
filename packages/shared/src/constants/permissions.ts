@@ -28,6 +28,7 @@ export const PERMISSIONS = {
     scope: "BOTH",
     description: "Assign direct permissions to users within actor scope",
   },
+  "users:approve": { scope: "PLATFORM", description: "Approve or reject self-registered users" },
   "roles:read": { scope: "PLATFORM", description: "Read roles" },
   "roles:create": { scope: "PLATFORM", description: "Create roles" },
   "roles:update": { scope: "PLATFORM", description: "Update roles" },

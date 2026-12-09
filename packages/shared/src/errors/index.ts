@@ -52,6 +52,17 @@ export const ERROR_CODES = {
     status: 403,
     message: "Account is pending activation",
   },
+  AUTH_REGISTRATION_DISABLED: {
+    code: "AUTH_REGISTRATION_DISABLED",
+    status: 403,
+    message: "Self registration is disabled",
+  },
+  PHONE_DISABLED: { code: "PHONE_DISABLED", status: 409, message: "Phone numbers are disabled" },
+  USER_NOT_PENDING: {
+    code: "USER_NOT_PENDING",
+    status: 409,
+    message: "User is not pending approval",
+  },
   USER_NOT_FOUND: { code: "USER_NOT_FOUND", status: 404, message: "User does not exist" },
   USER_EMAIL_TAKEN: { code: "USER_EMAIL_TAKEN", status: 409, message: "Email is already in use" },
   USER_PHONE_TAKEN: {
