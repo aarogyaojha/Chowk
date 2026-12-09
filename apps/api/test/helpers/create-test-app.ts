@@ -6,6 +6,7 @@ import type { Connection } from "mongoose";
 import { API_PREFIX, API_VERSION } from "@chowk/shared";
 import { configureApp } from "../../src/bootstrap";
 import { validateEnv } from "../../src/config";
+import { assertSafeTestDatabaseUri } from "./test-db-guard";
 
 export const TEST_ACCESS_SECRET = "e2e-access-secret-at-least-32-chars-long";
 export const TEST_REFRESH_SECRET = "e2e-refresh-secret-at-least-32-chars-long";
@@ -56,7 +57,7 @@ export interface TestAppContext {
 
 export async function createTestApp(options: CreateTestAppOptions = {}): Promise<TestAppContext> {
   const { throttleLimit = 1000, useRealThrottle = false, dropDatabase = true } = options;
-  const mongoUri = process.env.MONGODB_URI_TEST ?? "mongodb://localhost:27017/chowk_test";
+  const mongoUri = assertSafeTestDatabaseUri(process.env.MONGODB_URI_TEST);
 
   process.env.NODE_ENV = "test";
   process.env.PORT = "3001";
@@ -90,6 +91,7 @@ export async function createTestApp(options: CreateTestAppOptions = {}): Promise
 
   const connection = moduleRef.get<Connection>(getConnectionToken());
   if (dropDatabase) {
+    assertSafeTestDatabaseUri(mongoUri);
     await connection.dropDatabase();
   }
 

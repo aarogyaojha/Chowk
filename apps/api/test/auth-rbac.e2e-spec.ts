@@ -1,8 +1,10 @@
+import { Logger } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import * as jwt from "jsonwebtoken";
-import { Types } from "mongoose";
+import { type Connection, Types } from "mongoose";
 import request from "supertest";
-import { RoleScope, UserStatus } from "@chowk/shared";
+import { JWT_ALGORITHM, JWT_AUDIENCE, JWT_ISSUER, RoleScope, UserStatus } from "@chowk/shared";
+import { SeedService } from "../src/seed/seed.service";
 import {
   createTestApp,
   TEST_ACCESS_SECRET,
@@ -14,6 +16,7 @@ jest.setTimeout(30_000);
 
 describe("Auth & RBAC (e2e)", () => {
   let app: NestExpressApplication | undefined;
+  let connection: Connection;
   let apiPath: string;
   let superToken: string;
   let superUserId: string;
@@ -29,6 +32,7 @@ describe("Auth & RBAC (e2e)", () => {
   beforeAll(async () => {
     const ctx = await createTestApp();
     app = ctx.app;
+    connection = ctx.connection;
     apiPath = ctx.apiPath;
 
     const superLogin = await request(app.getHttpServer())
@@ -455,6 +459,338 @@ describe("Auth & RBAC (e2e)", () => {
       .expect(403);
     expect(stripRes.body.error.code).toBe("AUTH_FORBIDDEN");
     expect(stripRes.body.success).toBe(false);
+  });
+
+  it("rejects JWT signed with HS384, alg none, or wrong issuer/audience as AUTH_UNAUTHENTICATED", async () => {
+    const server = app!.getHttpServer();
+    const basePayload = { sub: superUserId, shopId: null, jti: "bad-jwt" };
+
+    const hs384Token = jwt.sign(basePayload, TEST_ACCESS_SECRET, {
+      algorithm: "HS384",
+      issuer: JWT_ISSUER,
+      audience: JWT_AUDIENCE,
+      expiresIn: "5m",
+    });
+    const hs384Res = await request(server)
+      .get(`${apiPath}/auth/me`)
+      .set("Authorization", `Bearer ${hs384Token}`)
+      .expect(401);
+    expect(hs384Res.body.error.code).toBe("AUTH_UNAUTHENTICATED");
+
+    const noneHeader = Buffer.from(JSON.stringify({ alg: "none", typ: "JWT" })).toString(
+      "base64url",
+    );
+    const nonePayload = Buffer.from(
+      JSON.stringify({ ...basePayload, iss: JWT_ISSUER, aud: JWT_AUDIENCE }),
+    ).toString("base64url");
+    const noneToken = `${noneHeader}.${nonePayload}.`;
+    const noneRes = await request(server)
+      .get(`${apiPath}/auth/me`)
+      .set("Authorization", `Bearer ${noneToken}`)
+      .expect(401);
+    expect(noneRes.body.error.code).toBe("AUTH_UNAUTHENTICATED");
+
+    const wrongIssToken = jwt.sign(basePayload, TEST_ACCESS_SECRET, {
+      algorithm: JWT_ALGORITHM,
+      issuer: "wrong-issuer",
+      audience: JWT_AUDIENCE,
+      expiresIn: "5m",
+    });
+    const wrongIssRes = await request(server)
+      .get(`${apiPath}/auth/me`)
+      .set("Authorization", `Bearer ${wrongIssToken}`)
+      .expect(401);
+    expect(wrongIssRes.body.error.code).toBe("AUTH_UNAUTHENTICATED");
+  });
+
+  it("blocks non-superadmin actor from adding unheld permissions on role create and update", async () => {
+    const server = app!.getHttpServer();
+
+    const roleMgrRoleRes = await request(server)
+      .post(`${apiPath}/roles`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({
+        name: "Role Manager",
+        slug: "role_manager_test",
+        scope: RoleScope.PLATFORM,
+        permissions: ["roles:read", "roles:create", "roles:update"],
+      })
+      .expect(201);
+    const roleMgrRoleId = roleMgrRoleRes.body.data.id as string;
+
+    const actorEmail = "role-mgr@chowk.test";
+    const actorPassword = "RoleMgrPassword123!";
+    await request(server)
+      .post(`${apiPath}/users`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({
+        email: actorEmail,
+        password: actorPassword,
+        name: "Role Manager User",
+        shopId: null,
+        roleIds: [roleMgrRoleId],
+      })
+      .expect(201);
+
+    const loginRes = await request(server)
+      .post(`${apiPath}/auth/login`)
+      .send({ identifier: actorEmail, password: actorPassword })
+      .expect(200);
+    const actorToken = loginRes.body.data.accessToken as string;
+
+    const createEscRes = await request(server)
+      .post(`${apiPath}/roles`)
+      .set("Authorization", `Bearer ${actorToken}`)
+      .send({
+        name: "Escalated Role",
+        slug: "escalated_role_test",
+        scope: RoleScope.PLATFORM,
+        permissions: ["roles:read", "users:delete"],
+      })
+      .expect(403);
+    expect(createEscRes.body.error.code).toBe("AUTH_FORBIDDEN");
+
+    const updateSelfRoleRes = await request(server)
+      .patch(`${apiPath}/roles/${roleMgrRoleId}`)
+      .set("Authorization", `Bearer ${actorToken}`)
+      .send({ permissions: ["roles:read", "roles:create", "roles:update", "users:delete"] })
+      .expect(403);
+    expect(updateSelfRoleRes.body.error.code).toBe("AUTH_FORBIDDEN");
+  });
+
+  it("prevents a user from disabling, soft-deleting, or stripping all roles from their own account", async () => {
+    const server = app!.getHttpServer();
+
+    const selfMgrRoleRes = await request(server)
+      .post(`${apiPath}/roles`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({
+        name: "Self Manager",
+        slug: "self_manager_test",
+        scope: RoleScope.SHOP,
+        permissions: ["users:read", "users:update", "users:delete", "users:assign-roles"],
+      })
+      .expect(201);
+    const selfMgrRoleId = selfMgrRoleRes.body.data.id as string;
+
+    const email = "self-lockout@chowk.test";
+    const password = "SelfLockoutPassword123!";
+    const createRes = await request(server)
+      .post(`${apiPath}/users`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({
+        email,
+        password,
+        name: "Self Lockout User",
+        shopId: shopAId,
+        roleIds: [selfMgrRoleId],
+      })
+      .expect(201);
+    const userId = createRes.body.data.id as string;
+
+    const loginRes = await request(server)
+      .post(`${apiPath}/auth/login`)
+      .send({ identifier: email, password })
+      .expect(200);
+    const token = loginRes.body.data.accessToken as string;
+
+    const disableSelf = await request(server)
+      .patch(`${apiPath}/users/${userId}`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ status: UserStatus.DISABLED })
+      .expect(403);
+    expect(disableSelf.body.error.code).toBe("AUTH_FORBIDDEN");
+
+    const deleteSelf = await request(server)
+      .delete(`${apiPath}/users/${userId}`)
+      .set("Authorization", `Bearer ${token}`)
+      .expect(403);
+    expect(deleteSelf.body.error.code).toBe("AUTH_FORBIDDEN");
+
+    const stripSelf = await request(server)
+      .put(`${apiPath}/users/${userId}/roles`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ roleIds: [] })
+      .expect(403);
+    expect(stripSelf.body.error.code).toBe("AUTH_FORBIDDEN");
+  });
+
+  it("revokes all refresh tokens on password change, role change, disable, and soft delete", async () => {
+    const server = app!.getHttpServer();
+    const email = "revoke-target@chowk.test";
+    const initialPassword = "RevokePassword123!";
+    const nextPassword = "RevokePassword456!";
+
+    const createRes = await request(server)
+      .post(`${apiPath}/users`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({
+        email,
+        password: initialPassword,
+        name: "Revoke Target",
+        shopId: shopAId,
+        roleIds: [shopStaffAdminRoleId],
+      })
+      .expect(201);
+    const userId = createRes.body.data.id as string;
+
+    const loginAndGetCookie = async (pw: string): Promise<string[]> => {
+      const res = await request(server)
+        .post(`${apiPath}/auth/login`)
+        .send({ identifier: email, password: pw })
+        .expect(200);
+      return res.headers["set-cookie"] as unknown as string[];
+    };
+
+    const cookieAfterPw = await loginAndGetCookie(initialPassword);
+    await request(server)
+      .patch(`${apiPath}/users/${userId}`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({ password: nextPassword })
+      .expect(200);
+    const pwRefreshRes = await request(server)
+      .post(`${apiPath}/auth/refresh`)
+      .set("Cookie", cookieAfterPw)
+      .expect(401);
+    expect(pwRefreshRes.body.error.code).toBe("AUTH_REFRESH_INVALID");
+
+    const cookieAfterRole = await loginAndGetCookie(nextPassword);
+    await request(server)
+      .put(`${apiPath}/users/${userId}/roles`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({ roleIds: [] })
+      .expect(200);
+    const roleRefreshRes = await request(server)
+      .post(`${apiPath}/auth/refresh`)
+      .set("Cookie", cookieAfterRole)
+      .expect(401);
+    expect(roleRefreshRes.body.error.code).toBe("AUTH_REFRESH_INVALID");
+
+    const cookieBeforeDisable = await loginAndGetCookie(nextPassword);
+    await request(server)
+      .patch(`${apiPath}/users/${userId}`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({ status: UserStatus.DISABLED })
+      .expect(200);
+    const disableRefreshRes = await request(server)
+      .post(`${apiPath}/auth/refresh`)
+      .set("Cookie", cookieBeforeDisable)
+      .expect(401);
+    expect(disableRefreshRes.body.error.code).toBe("AUTH_REFRESH_INVALID");
+
+    await request(server)
+      .patch(`${apiPath}/users/${userId}`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({ status: UserStatus.ACTIVE })
+      .expect(200);
+    const cookieBeforeDelete = await loginAndGetCookie(nextPassword);
+    await request(server)
+      .delete(`${apiPath}/users/${userId}`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .expect(200);
+    const deleteRefreshRes = await request(server)
+      .post(`${apiPath}/auth/refresh`)
+      .set("Cookie", cookieBeforeDelete)
+      .expect(401);
+    expect(deleteRefreshRes.body.error.code).toBe("AUTH_REFRESH_INVALID");
+  });
+
+  it("rejects refresh for DISABLED and PENDING users with AUTH_ACCOUNT_DISABLED and AUTH_ACCOUNT_PENDING", async () => {
+    const server = app!.getHttpServer();
+
+    const makeUserAndLogin = async (email: string) => {
+      const password = "StatusCheckPassword123!";
+      const created = await request(server)
+        .post(`${apiPath}/users`)
+        .set("Authorization", `Bearer ${superToken}`)
+        .send({ email, password, name: "Status User", shopId: shopAId, roleIds: [] })
+        .expect(201);
+      const loginRes = await request(server)
+        .post(`${apiPath}/auth/login`)
+        .send({ identifier: email, password })
+        .expect(200);
+      return {
+        userId: created.body.data.id as string,
+        cookie: loginRes.headers["set-cookie"] as unknown as string[],
+      };
+    };
+
+    const disabledUser = await makeUserAndLogin("refresh-disabled@chowk.test");
+    await connection
+      .collection("users")
+      .updateOne(
+        { _id: new Types.ObjectId(disabledUser.userId) },
+        { $set: { status: UserStatus.DISABLED } },
+      );
+    const disabledRefresh = await request(server)
+      .post(`${apiPath}/auth/refresh`)
+      .set("Cookie", disabledUser.cookie)
+      .expect(403);
+    expect(disabledRefresh.body.error.code).toBe("AUTH_ACCOUNT_DISABLED");
+
+    const pendingUser = await makeUserAndLogin("refresh-pending@chowk.test");
+    await connection
+      .collection("users")
+      .updateOne(
+        { _id: new Types.ObjectId(pendingUser.userId) },
+        { $set: { status: UserStatus.PENDING } },
+      );
+    const pendingRefresh = await request(server)
+      .post(`${apiPath}/auth/refresh`)
+      .set("Cookie", pendingUser.cookie)
+      .expect(403);
+    expect(pendingRefresh.body.error.code).toBe("AUTH_ACCOUNT_PENDING");
+  });
+
+  it("audit logs for user create, role create, and password change never contain passwords, hashes, or tokens", async () => {
+    const logs = await connection
+      .collection("auditLogs")
+      .find({ action: { $in: ["USER_CREATE", "ROLE_CREATE", "USER_UPDATE"] } })
+      .toArray();
+    expect(logs.length).toBeGreaterThan(0);
+
+    for (const entry of logs) {
+      const serialized = JSON.stringify(entry);
+      expect(serialized).not.toContain("passwordHash");
+      expect(serialized).not.toContain("tokenHash");
+      expect(serialized).not.toContain("RevokePassword123!");
+      expect(serialized).not.toContain("RevokePassword456!");
+      expect(serialized).not.toContain("$argon2");
+      expect(Object.keys((entry.changes as Record<string, unknown>) ?? {})).not.toContain(
+        "password",
+      );
+      expect(Object.keys((entry.changes as Record<string, unknown>) ?? {})).not.toContain("token");
+    }
+  });
+
+  it("SeedService.seed() is idempotent, preserves existing superadmin password, and never logs the password", async () => {
+    const seedService = app!.get(SeedService);
+    const logSpy = jest.spyOn(Logger.prototype, "log").mockImplementation(() => undefined);
+
+    try {
+      await seedService.seed();
+      await seedService.seed();
+
+      const superadminRole = await connection.collection("roles").findOne({ slug: "superadmin" });
+      expect(superadminRole).not.toBeNull();
+
+      const superadminUsers = await connection
+        .collection("users")
+        .find({ roleIds: superadminRole!._id, deletedAt: null })
+        .toArray();
+      expect(superadminUsers).toHaveLength(1);
+
+      await request(app!.getHttpServer())
+        .post(`${apiPath}/auth/login`)
+        .send({ identifier: TEST_SUPERADMIN_EMAIL, password: TEST_SUPERADMIN_PASSWORD })
+        .expect(200);
+
+      for (const call of logSpy.mock.calls) {
+        expect(JSON.stringify(call)).not.toContain(TEST_SUPERADMIN_PASSWORD);
+      }
+    } finally {
+      logSpy.mockRestore();
+    }
   });
 });
 
