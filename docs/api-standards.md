@@ -29,7 +29,7 @@
 ```http
 GET /api/v1/shops?page=1&limit=20&sort=name&order=asc
 Authorization: Bearer <access-token>
-X-Request-Id: 2a55b5ee-3c99-4c47-8356-a8a8eb1f
+X-Request-Id: 2a55b5ee-3c99-4c47-8356-a8a8eb1f4d12
 ```
 
 ```json
