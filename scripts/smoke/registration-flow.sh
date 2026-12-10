@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+echo "Restart the API before each run: the throttle is in memory"
+
 BASE_URL="${BASE_URL:-http://localhost:3001/api/v1}"
 : "${SUPERADMIN_EMAIL:?SUPERADMIN_EMAIL is required}"
 : "${SUPERADMIN_PASSWORD:?SUPERADMIN_PASSWORD is required}"
@@ -10,12 +12,12 @@ SHOP_ID="$(node -e 'console.log(require("node:crypto").randomBytes(12).toString(
 PASSWORD="SmokePassword123!"
 EMAIL_1="smoke-user1-${TS}@chowk.test"
 EMAIL_2="smoke-user2-${TS}@chowk.test"
-EMAIL_3="smoke-user3-${TS}@chowk.test"
 
 CURRENT_STEP="init"
 ORIG_SELF_REG=""
 ADMIN_TOKEN=""
 LAST_STATUS=""
+LAST_HEADERS=""
 LAST_BODY=""
 
 cleanup() {
@@ -71,7 +73,12 @@ do_request() {
   raw="$(curl "${args[@]}")"
   redact_and_print "$raw"
   LAST_STATUS="$(node -e 'const m = process.argv[1].match(/^HTTP\/\S+\s+(\d+)/m); console.log(m ? m[1] : "");' "$raw")"
+  LAST_HEADERS="$(node -e 'const r = process.argv[1]; const i = r.indexOf("\r\n\r\n") !== -1 ? r.indexOf("\r\n\r\n") : r.indexOf("\n\n"); console.log(i === -1 ? r : r.slice(0, i));' "$raw")"
   LAST_BODY="$(node -e 'const r = process.argv[1]; const i = r.indexOf("\r\n\r\n") !== -1 ? r.indexOf("\r\n\r\n") + 4 : r.indexOf("\n\n") + 2; console.log(i > 1 ? r.slice(i) : "");' "$raw")"
+  if [[ "$LAST_STATUS" == "429" ]]; then
+    echo "Hint: received 429 — restart the API before each run: the throttle is in memory" >&2
+    exit 1
+  fi
 }
 
 assert_status() {
@@ -113,6 +120,10 @@ step 2 "POST /auth/register with selfRegistration OFF (expect 403 AUTH_REGISTRAT
 do_request POST "${BASE_URL}/auth/register" "{\"name\":\"Smoke One\",\"email\":\"${EMAIL_1}\",\"password\":\"${PASSWORD}\"}"
 assert_status 403
 assert_error_code "AUTH_REGISTRATION_DISABLED"
+node -e '
+  const line = process.argv[1].split(/\r?\n/).find((l) => /^x-ratelimit-remaining:/i.test(l));
+  console.log(line ?? "X-RateLimit-Remaining: (missing)");
+' "$LAST_HEADERS"
 
 step 3 "POST /auth/login as superadmin"
 do_request POST "${BASE_URL}/auth/login" "{\"identifier\":\"${SUPERADMIN_EMAIL}\",\"password\":\"${SUPERADMIN_PASSWORD}\"}"
@@ -178,7 +189,12 @@ step 12 "GET /auth/me as approved user"
 do_request GET "${BASE_URL}/auth/me" "" "$SHOP_TOKEN"
 assert_status 200
 
-step 13 "POST /auth/register second user and reject (expect 202 then 200)"
+step 13 "PATCH /settings as approved shop admin (expect 403 AUTH_FORBIDDEN)"
+do_request PATCH "${BASE_URL}/settings" '{"phone":{"enabled":false}}' "$SHOP_TOKEN"
+assert_status 403
+assert_error_code "AUTH_FORBIDDEN"
+
+step 14 "Register second user, reject (200), then register again with same email (expect 202 and new PENDING user)"
 do_request POST "${BASE_URL}/auth/register" "{\"name\":\"Smoke Two\",\"email\":\"${EMAIL_2}\",\"password\":\"${PASSWORD}\"}"
 assert_status 202
 do_request GET "${BASE_URL}/users?status=PENDING" "" "$ADMIN_TOKEN"
@@ -191,34 +207,15 @@ USER_2_ID="$(node -e '
 ' "$LAST_BODY" "$EMAIL_2")"
 do_request POST "${BASE_URL}/users/${USER_2_ID}/reject" '{"reason":"Smoke reject"}' "$ADMIN_TOKEN"
 assert_status 200
-
-step 14 "PATCH /settings as approved shop admin (expect 403 AUTH_FORBIDDEN)"
-do_request PATCH "${BASE_URL}/settings" '{"phone":{"enabled":false}}' "$SHOP_TOKEN"
-assert_status 403
-assert_error_code "AUTH_FORBIDDEN"
-
-step 15 "Register third applicant, reject (200), then register again with same email (expect 202 and new PENDING user)"
-do_request POST "${BASE_URL}/auth/register" "{\"name\":\"Smoke Three\",\"email\":\"${EMAIL_3}\",\"password\":\"${PASSWORD}\"}"
+do_request POST "${BASE_URL}/auth/register" "{\"name\":\"Smoke Two Retry\",\"email\":\"${EMAIL_2}\",\"password\":\"${PASSWORD}\"}"
 assert_status 202
 do_request GET "${BASE_URL}/users?status=PENDING" "" "$ADMIN_TOKEN"
 assert_status 200
-USER_3_ID="$(node -e '
-  const list = JSON.parse(process.argv[1]).data;
-  const u = list.find((x) => x.email === process.argv[2]);
-  if (!u) process.exit(1);
-  console.log(u.id);
-' "$LAST_BODY" "$EMAIL_3")"
-do_request POST "${BASE_URL}/users/${USER_3_ID}/reject" '{"reason":"Smoke reject reuse"}' "$ADMIN_TOKEN"
-assert_status 200
-do_request POST "${BASE_URL}/auth/register" "{\"name\":\"Smoke Three Retry\",\"email\":\"${EMAIL_3}\",\"password\":\"${PASSWORD}\"}"
-assert_status 202
-do_request GET "${BASE_URL}/users?status=PENDING" "" "$ADMIN_TOKEN"
-assert_status 200
-USER_3_NEW_ID="$(node -e '
+USER_2_NEW_ID="$(node -e '
   const list = JSON.parse(process.argv[1]).data;
   const u = list.find((x) => x.email === process.argv[2]);
   if (!u || u.id === process.argv[3]) process.exit(1);
   console.log(u.id);
-' "$LAST_BODY" "$EMAIL_3" "$USER_3_ID")"
-echo "New pending user ID: ${USER_3_NEW_ID} (replaced rejected ${USER_3_ID})"
+' "$LAST_BODY" "$EMAIL_2" "$USER_2_ID")"
+echo "New pending user ID: ${USER_2_NEW_ID} (replaced rejected ${USER_2_ID})"
 echo "ALL SMOKE STEPS PASSED"

@@ -50,13 +50,14 @@ export class SettingsService {
     const before = await this.get();
     const after = mergePlatformSettings(before, dto);
     if (!validatePlatformSettings(after).valid) throw new AppException("COMMON_VALIDATION_FAILED");
-    await this.model
-      .updateOne(
-        { _id: "platform" },
-        { $set: { ...after, updatedBy: new Types.ObjectId(actor.id) }, $setOnInsert: {} },
-        { upsert: true },
-      )
-      .exec();
+    const setFields: Record<string, unknown> = { updatedBy: new Types.ObjectId(actor.id) };
+    if (dto.selfRegistration?.enabled !== undefined) {
+      setFields["selfRegistration.enabled"] = dto.selfRegistration.enabled;
+    }
+    if (dto.phone?.enabled !== undefined) {
+      setFields["phone.enabled"] = dto.phone.enabled;
+    }
+    await this.model.updateOne({ _id: "platform" }, { $set: setFields }, { upsert: true }).exec();
     await this.audit.log({
       actorId: actor.id,
       action: "PLATFORM_SETTINGS_UPDATE",

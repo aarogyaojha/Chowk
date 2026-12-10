@@ -33,7 +33,7 @@ Run against a running API server (`BASE_URL` defaults to `http://localhost:3001/
 SUPERADMIN_EMAIL=superadmin@chowk.example SUPERADMIN_PASSWORD=your-password pnpm smoke:registration
 ```
 
-The script prints raw HTTP responses (redacting `Set-Cookie` and `accessToken` values to their first 8 characters), uses timestamped emails and a random 24-hex `shopId`, and restores the original `selfRegistration` setting on exit. Note: `POST /auth/register` is rate-limited to 5 requests per IP per hour, so running all 6 registrations from a single IP against a default-throttled server will hit `429 COMMON_RATE_LIMITED` on the final step.
+The script prints raw HTTP responses (redacting `Set-Cookie` and `accessToken` values to their first 8 characters), uses timestamped emails and a random 24-hex `shopId`, and restores the original `selfRegistration` setting on exit. **Restart the API before each run: the throttle is in memory** (`POST /auth/register` allows 5 requests per IP per hour, and the script executes 5 registration requests).
 
 ## Coverage thresholds and ratchet rule
 

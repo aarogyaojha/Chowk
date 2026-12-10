@@ -428,6 +428,45 @@ describe("platform settings and registration (e2e)", () => {
       .expect(200);
     expect(fetched.body.data.phone).toBe(phone);
   });
+
+  it("allows clearing a phone number with null or empty even when phone.enabled is false", async () => {
+    await setSwitches({ phone: { enabled: true } });
+    const first = await request(app.getHttpServer())
+      .post(`${api}/users`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({
+        email: uniqueEmail("phone-clear-null"),
+        password: "PhonePassword123!",
+        name: "Clear Null",
+        phone: "+9779800000061",
+      })
+      .expect(201);
+    const second = await request(app.getHttpServer())
+      .post(`${api}/users`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({
+        email: uniqueEmail("phone-clear-empty"),
+        password: "PhonePassword123!",
+        name: "Clear Empty",
+        phone: "+9779800000062",
+      })
+      .expect(201);
+
+    await setSwitches({ phone: { enabled: false } });
+    const clearedNull = await request(app.getHttpServer())
+      .patch(`${api}/users/${first.body.data.id}`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({ phone: null })
+      .expect(200);
+    expect(clearedNull.body.data.phone).toBeNull();
+
+    const clearedEmpty = await request(app.getHttpServer())
+      .patch(`${api}/users/${second.body.data.id}`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({ phone: "" })
+      .expect(200);
+    expect(clearedEmpty.body.data.phone).toBeNull();
+  });
 });
 
 describe("registration throttle (e2e)", () => {

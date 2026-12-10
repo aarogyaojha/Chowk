@@ -281,9 +281,6 @@ export class UsersService {
     }
 
     if (dto.phone !== undefined) {
-      const requestedPhone = dto.phone && dto.phone.trim() ? normalizePhone(dto.phone) : undefined;
-      if (!(await this.settingsService.get()).phone.enabled && requestedPhone !== user.phone)
-        throw new AppException("PHONE_DISABLED");
       if (dto.phone === null || dto.phone.trim() === "") {
         if (user.phone) user.phoneVerifiedAt = null;
         user.phone = undefined;
@@ -293,6 +290,9 @@ export class UsersService {
           throw new AppException("COMMON_VALIDATION_FAILED", [
             { field: "phone", message: "Invalid phone number" },
           ]);
+        }
+        if (!(await this.settingsService.get()).phone.enabled && phone !== user.phone) {
+          throw new AppException("PHONE_DISABLED");
         }
         const duplicate = await this.userModel
           .findOne({ phone, deletedAt: null, _id: { $ne: user._id } })
