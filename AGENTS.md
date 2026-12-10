@@ -37,7 +37,7 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 
 ## Status log
 
-- Step 3B.1 — 2026-12-10: Added platform settings, self-registration approval workflow, and phone switch; tests and 0.4.0 release preparation in progress.
+- Step 3B.1 — 2026-12-10: Added platform settings, self-registration approval workflow, phone switch, tests, docs, and release v0.4.0.
 
 - Step 3A.3 - 2026-12-09: Fixed OpenAPI drift/hooks and CI artifact handling, upgraded Mongoose/MongoDB/Zod, aligned Swagger version and warnings, proved negative contract validation, tuned Dependabot, and prepared release v0.3.1.
 - Step 3A.2 — 2026-12-09: Added Swagger/OpenAPI docs and export, split unit/integration/e2e/contract suites with coverage thresholds, fixed fresh-clone root scripts, added CI audit/CodeQL/Dependabot, and prepared release v0.3.0.
