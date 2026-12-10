@@ -1,0 +1,80 @@
+import { UserStatus } from "@chowk/shared";
+import { RegistrationService } from "./registration.service";
+
+const query = (value: unknown) => ({ lean: () => ({ exec: async () => value }) });
+
+describe("RegistrationService", () => {
+  const settings = { get: jest.fn() };
+  const audit = { log: jest.fn() };
+  const users = { findOne: jest.fn(), create: jest.fn() };
+  const service = new RegistrationService(users as never, settings as never, audit as never);
+  const dto = { name: "Test User", email: "TEST@example.com", password: "Password123!" };
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it("rejects when self registration is disabled", async () => {
+    settings.get.mockResolvedValue({
+      selfRegistration: { enabled: false },
+      phone: { enabled: true },
+    });
+    await expect(service.register(dto, "req")).rejects.toMatchObject({
+      errorCode: "AUTH_REGISTRATION_DISABLED",
+    });
+    expect(users.create).not.toHaveBeenCalled();
+  });
+
+  it("creates a pending self-registered user", async () => {
+    settings.get.mockResolvedValue({
+      selfRegistration: { enabled: true },
+      phone: { enabled: true },
+    });
+    users.findOne.mockReturnValue(query(null));
+    users.create.mockResolvedValue({});
+    await expect(service.register(dto, "req")).resolves.toEqual({ message: expect.any(String) });
+    expect(users.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: "test@example.com",
+        status: UserStatus.PENDING,
+        registeredVia: "SELF",
+        roleIds: [],
+      }),
+    );
+  });
+
+  it("blocks phone input when the phone switch is disabled", async () => {
+    settings.get.mockResolvedValue({
+      selfRegistration: { enabled: true },
+      phone: { enabled: false },
+    });
+    await expect(
+      service.register({ ...dto, phone: "+9779800000000" }, "req"),
+    ).rejects.toMatchObject({ errorCode: "PHONE_DISABLED" });
+  });
+
+  it("rejects invalid phone input", async () => {
+    settings.get.mockResolvedValue({
+      selfRegistration: { enabled: true },
+      phone: { enabled: true },
+    });
+    await expect(service.register({ ...dto, phone: "invalid" }, "req")).rejects.toMatchObject({
+      errorCode: "COMMON_VALIDATION_FAILED",
+    });
+  });
+
+  it("hashes duplicate registration passwords, audits without exposing them, and acknowledges", async () => {
+    const duplicate = { _id: { toString: () => "65f1a2b3c4d5e6f7a8b9c0d0" } };
+    settings.get.mockResolvedValue({
+      selfRegistration: { enabled: true },
+      phone: { enabled: true },
+    });
+    users.findOne.mockReturnValue(query(duplicate));
+    await expect(service.register(dto, "req")).resolves.toEqual({ message: expect.any(String) });
+    expect(users.create).not.toHaveBeenCalled();
+    expect(audit.log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "REGISTER_DUPLICATE_IGNORED",
+        changes: expect.not.objectContaining({ password: dto.password }),
+      }),
+    );
+  });
+});

@@ -91,7 +91,7 @@ describe("OpenAPI contract tests (e2e)", () => {
 
   function assertMatchesContract(
     pathKey: string,
-    method: "get" | "post",
+    method: "get" | "post" | "patch",
     status: number,
     body: unknown,
   ): void {
@@ -177,6 +177,67 @@ describe("OpenAPI contract tests (e2e)", () => {
     assertMatchesContract("/health", "get", 200, res.body);
   });
 
+  it("validates settings, registration, approval, rejection, and their public shapes", async () => {
+    const publicSettings = await request(app.getHttpServer())
+      .get(`${apiPath}/settings/public`)
+      .expect(200);
+    assertMatchesContract("/settings/public", "get", 200, publicSettings.body);
+    const settings = await request(app.getHttpServer())
+      .get(`${apiPath}/settings`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .expect(200);
+    assertMatchesContract("/settings", "get", 200, settings.body);
+    const updated = await request(app.getHttpServer())
+      .patch(`${apiPath}/settings`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({ selfRegistration: { enabled: true } })
+      .expect(200);
+    assertMatchesContract("/settings", "patch", 200, updated.body);
+    const registered = await request(app.getHttpServer())
+      .post(`${apiPath}/auth/register`)
+      .send({
+        name: "Contract Merchant",
+        email: "contract-merchant@chowk.test",
+        password: "ContractPassword123!",
+      })
+      .expect(202);
+    assertMatchesContract("/auth/register", "post", 202, registered.body);
+    const pendingList = await request(app.getHttpServer())
+      .get(`${apiPath}/users?status=PENDING`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .expect(200);
+    const pendingId = (pendingList.body.data as Array<{ id: string; email: string }>).find(
+      (user) => user.email === "contract-merchant@chowk.test",
+    )!.id;
+    const approved = await request(app.getHttpServer())
+      .post(`${apiPath}/users/${pendingId}/approve`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({ shopId: "65f1a2b3c4d5e6f7a8b9c0d2" })
+      .expect(201);
+    assertMatchesContract("/users/{id}/approve", "post", 201, approved.body);
+    await request(app.getHttpServer())
+      .post(`${apiPath}/auth/register`)
+      .send({
+        name: "Contract Reject",
+        email: "contract-reject@chowk.test",
+        password: "ContractPassword123!",
+      })
+      .expect(202);
+    const rejectionList = await request(app.getHttpServer())
+      .get(`${apiPath}/users?status=PENDING`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .expect(200);
+    const rejectionId = (rejectionList.body.data as Array<{ id: string; email: string }>).find(
+      (user) => user.email === "contract-reject@chowk.test",
+    )!.id;
+    const rejected = await request(app.getHttpServer())
+      .post(`${apiPath}/users/${rejectionId}/reject`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({})
+      .expect(201);
+    assertMatchesContract("/users/{id}/reject", "post", 201, rejected.body);
+  });
+
   it("validates 401 error response on GET /auth/me", async () => {
     const res = await request(app.getHttpServer()).get(`${apiPath}/auth/me`).expect(401);
     assertMatchesContract("/auth/me", "get", 401, res.body);
@@ -193,6 +254,13 @@ describe("OpenAPI contract tests (e2e)", () => {
   it("rejects missing required fields in the POST /auth/login 200 response", () => {
     assertFailsContract("/auth/login", "post", 200, {
       effectivePermissions: [],
+    });
+  });
+
+  it("rejects incomplete public settings response shapes", () => {
+    assertFailsContract("/settings/public", "get", 200, {
+      success: true,
+      data: { selfRegistrationEnabled: true },
     });
   });
 

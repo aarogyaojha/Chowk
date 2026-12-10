@@ -45,6 +45,14 @@ module.exports = {
       lines: 90,
       branches: 90,
     },
+    "./src/settings/settings.service.ts": {
+      lines: 90,
+      branches: 90,
+    },
+    "./src/auth/registration.service.ts": {
+      lines: 90,
+      branches: 90,
+    },
   },
   projects: [
     {

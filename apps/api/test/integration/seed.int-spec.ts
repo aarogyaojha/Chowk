@@ -38,5 +38,14 @@ describe("SeedService (integration)", () => {
       .find({ email: TEST_SUPERADMIN_EMAIL })
       .toArray();
     expect(superadmins).toHaveLength(1);
+    const settings = await connection
+      .collection("platformSettings")
+      .find({ _id: "platform" as never })
+      .toArray();
+    expect(settings).toHaveLength(1);
+    expect(settings[0]).toMatchObject({
+      selfRegistration: { enabled: false },
+      phone: { enabled: true },
+    });
   });
 });

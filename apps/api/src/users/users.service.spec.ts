@@ -55,7 +55,13 @@ describe("Scope helpers and escalation prevention", () => {
   });
 
   it("assertCanAssign blocks privilege escalation", () => {
-    const service = new UsersService({} as never, {} as never, {} as never, {} as never);
+    const service = new UsersService(
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
 
     const limitedActor = makeActor({
       shopId: new Types.ObjectId().toString(),

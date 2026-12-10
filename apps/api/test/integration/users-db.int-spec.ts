@@ -1,6 +1,6 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { getConnectionToken } from "@nestjs/mongoose";
-import type { Connection } from "mongoose";
+import { Types, type Connection } from "mongoose";
 import { PERMISSIONS, UserStatus } from "@chowk/shared";
 import type { AuthenticatedUser } from "../../src/auth/auth.types";
 import { AppException } from "../../src/common/app-exception";
@@ -114,5 +114,19 @@ describe("Users DB constraints & indexes (integration)", () => {
     const err = rejected[0]!.reason;
     expect(err).toBeInstanceOf(AppException);
     expect((err as AppException).errorCode).toBe("USER_EMAIL_TAKEN");
+  });
+
+  it("clears phoneVerifiedAt when a user's phone changes", async () => {
+    const user = await usersService.create(
+      buildUserPayload({ phone: "+9779801111122" }),
+      superActor,
+      "req-phone-create",
+    );
+    await connection
+      .collection("users")
+      .updateOne({ _id: new Types.ObjectId(user.id) }, { $set: { phoneVerifiedAt: new Date() } });
+    await usersService.update(user.id, { phone: "+9779801111123" }, superActor, "req-phone-update");
+    const stored = await connection.collection("users").findOne({ email: user.email });
+    expect(stored?.phoneVerifiedAt).toBeNull();
   });
 });
