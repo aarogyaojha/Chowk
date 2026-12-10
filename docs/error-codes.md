@@ -29,6 +29,9 @@ Format: `DOMAIN_REASON`. Add every new code here and in `@chowk/shared` (`packag
 | `SHOP_SLUG_TAKEN`            |    409 | Shop slug is already assigned             |
 | `SHOP_SLUG_RESERVED`         |    422 | Shop slug is reserved                     |
 | `SHOP_NOT_FOUND`             |    404 | Shop does not exist                       |
+| `SHOP_ADMIN_NOT_ALLOWED`     |    422 | Shop admins are not allowed for this shop |
+| `CATALOG_CATEGORY_NOT_FOUND` |    404 | Catalog category does not exist           |
+| `CATALOG_ITEM_NOT_FOUND`     |    404 | Catalog item does not exist               |
 | `SHOP_TEMPLATE_INVALID`      |    422 | Template is unsupported                   |
 | `TRACKING_NOT_FOUND`         |    404 | Tracking record does not exist            |
 | `AUTH_REGISTRATION_DISABLED` |    403 | Self-registration is disabled             |

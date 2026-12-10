@@ -40,5 +40,7 @@ docs/           Architecture and engineering standards
 - [Auth & RBAC](docs/auth-rbac.md)
 - [Testing](docs/testing.md)
 - [Templates](docs/templates.md)
+- [Shops and catalog](docs/shops-and-catalog.md)
+- [Deferred backlog](docs/backlog.md)
 - [ADRs](docs/adr/README.md)
 - [Contributing](CONTRIBUTING.md)

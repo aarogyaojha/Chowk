@@ -1,5 +1,7 @@
 # Chowk templates
 
+Shop profile and catalog management API behavior is documented in [shops-and-catalog.md](shops-and-catalog.md).
+
 | Feature        | `GENERAL`                                 | `TRACKING`                                              | `MENU_QR`                   |
 | -------------- | ----------------------------------------- | ------------------------------------------------------- | --------------------------- |
 | Shop admin     | None; superadmin manages static item list | Manages workflow and jobs                               | Manages menu                |

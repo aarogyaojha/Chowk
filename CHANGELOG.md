@@ -4,6 +4,9 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 
 ## [Unreleased]
 
+- Added shop onboarding and profiles, tenant-scoped catalog management, and whitelisted public shop/catalog APIs with shared contracts.
+- Added idempotent demo shops and admin accounts, user shop-existence checks, regression coverage, and shops/catalog documentation.
+
 ## [0.5.0] - 2026-12-10
 
 ### Added

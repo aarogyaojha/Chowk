@@ -1,5 +1,7 @@
 # Chowk Authentication and RBAC
 
+Catalog permissions are BOTH scoped. `shop-profile:read` and `shop-profile:update` are SHOP scoped. The seeded `shop_admin` role receives these six defaults; seeding merges missing defaults without removing administrator-added permissions.
+
 ## Data model
 
 - **Permissions (`@chowk/shared`)**: Defined in code (`PERMISSIONS`), keyed as `resource:action`, each with `scope` (`PLATFORM`, `SHOP`, or `BOTH`) and `description`.
@@ -88,3 +90,5 @@ sequenceDiagram
 - `users:approve` is PLATFORM scope and authorizes platform administrators to approve or reject pending self-registrations. Shop-scoped users cannot hold it.
 
 Self-registration is disabled by default and requires administrator approval. Valid credentials for a PENDING account return `AUTH_ACCOUNT_PENDING`; invalid credentials remain generic. The `phone.enabled` switch governs new phone values, registration with a phone, and phone login. Turning it off leaves stored numbers unchanged and phone login returns generic invalid credentials.
+
+# Catalog permissions are BOTH scoped. `shop-profile:read` and `shop-profile:update` are SHOP scoped. The seeded `shop_admin` role receives these six defaults; seeding merges missing defaults without removing administrator-added permissions.

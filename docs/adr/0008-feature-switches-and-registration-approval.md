@@ -15,4 +15,4 @@ Keep self-registration disabled by default. Accepted registrations create rolele
 
 ## Consequences
 
-Feature changes apply immediately across API instances. Duplicate registrations do not disclose account existence. Phone support can be disabled without changing stored numbers. Shop ID existence validation waits for the shops collection; phone verification and SMS are deferred.
+Feature changes apply immediately across API instances. Duplicate registrations do not disclose account existence. Phone support can be disabled without changing stored numbers. User shop assignments require a live non-`GENERAL` shop. Phone verification and SMS remain separate features.
