@@ -6,6 +6,8 @@ import { Model } from "mongoose";
 import { RoleScope, SYSTEM_ROLE_SLUGS, UserStatus, WILDCARD_PERMISSION } from "@chowk/shared";
 import { Role, type RoleDocument } from "../roles/role.schema";
 import { User, type UserDocument } from "../users/user.schema";
+import { PlatformSetting, type PlatformSettingDocument } from "../settings/platform-setting.schema";
+import { DEFAULT_PLATFORM_SETTINGS } from "@chowk/shared";
 
 @Injectable()
 export class SeedService implements OnApplicationBootstrap {
@@ -14,6 +16,8 @@ export class SeedService implements OnApplicationBootstrap {
   constructor(
     @InjectModel(Role.name) private readonly roleModel: Model<RoleDocument>,
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
+    @InjectModel(PlatformSetting.name)
+    private readonly settingsModel: Model<PlatformSettingDocument>,
     private readonly configService: ConfigService,
   ) {}
 
@@ -22,6 +26,13 @@ export class SeedService implements OnApplicationBootstrap {
   }
 
   async seed(): Promise<void> {
+    await this.settingsModel
+      .updateOne(
+        { _id: "platform" },
+        { $setOnInsert: { ...DEFAULT_PLATFORM_SETTINGS, updatedBy: null } },
+        { upsert: true },
+      )
+      .exec();
     const superadminRole = await this.ensureSystemRole({
       name: "Superadmin",
       slug: SYSTEM_ROLE_SLUGS.SUPERADMIN,

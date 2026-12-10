@@ -15,6 +15,7 @@ import { THROTTLE_LIMIT, THROTTLE_TTL_MS } from "./rate-limit.constants";
 import { RolesModule } from "./roles/roles.module";
 import { SeedModule } from "./seed/seed.module";
 import { UsersModule } from "./users/users.module";
+import { SettingsModule } from "./settings/settings.module";
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { UsersModule } from "./users/users.module";
     AuditModule,
     AuthModule,
     UsersModule,
+    SettingsModule,
     RolesModule,
     PermissionsModule,
     SeedModule,
