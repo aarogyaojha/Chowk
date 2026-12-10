@@ -1,0 +1,50 @@
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { ShopStatus, TemplateType } from "@chowk/shared";
+
+export class ShopResponseDto {
+  @ApiProperty() _id!: string;
+  @ApiProperty() slug!: string;
+  @ApiProperty({ type: Object }) name!: Record<string, string>;
+  @ApiPropertyOptional({ type: Object }) shortDescription?: Record<string, string>;
+  @ApiPropertyOptional({ type: Object }) welcome?: Record<string, string>;
+  @ApiPropertyOptional({ type: Object }) about?: Record<string, string>;
+  @ApiPropertyOptional({ type: Object }) whatWeDo?: Record<string, string>;
+  @ApiPropertyOptional({ type: Object }) story?: Record<string, string>;
+  @ApiPropertyOptional() logoUrl?: string;
+  @ApiPropertyOptional() heroImageUrl?: string;
+  @ApiProperty({ enum: TemplateType }) templateType!: TemplateType;
+  @ApiProperty() businessType!: string;
+  @ApiProperty({ enum: ShopStatus }) status!: ShopStatus;
+  @ApiPropertyOptional({ type: Object }) contact?: Record<string, unknown>;
+  @ApiPropertyOptional({ type: Object }) location?: Record<string, unknown>;
+  @ApiPropertyOptional({ type: [Object] }) openingHours?: Record<string, unknown>[];
+  @ApiPropertyOptional({ type: Object }) social?: Record<string, string>;
+  @ApiPropertyOptional() googleReviewUrl?: string;
+  @ApiProperty() defaultLanguage!: string;
+  @ApiProperty({ type: [String] }) enabledLanguages!: string[];
+  @ApiProperty({ format: "date-time" }) createdAt!: string;
+  @ApiProperty({ format: "date-time" }) updatedAt!: string;
+}
+export class CatalogCategoryResponseDto {
+  @ApiProperty() _id!: string;
+  @ApiProperty() shopId!: string;
+  @ApiProperty({ type: Object }) name!: Record<string, string>;
+  @ApiProperty() sortOrder!: number;
+  @ApiProperty({ format: "date-time" }) createdAt!: string;
+  @ApiProperty({ format: "date-time" }) updatedAt!: string;
+}
+export class CatalogItemResponseDto {
+  @ApiProperty() _id!: string;
+  @ApiProperty() shopId!: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) categoryId?: string | null;
+  @ApiProperty({ type: Object }) name!: Record<string, string>;
+  @ApiPropertyOptional({ type: Object }) description?: Record<string, string>;
+  @ApiPropertyOptional() price?: number;
+  @ApiPropertyOptional() imageUrl?: string;
+  @ApiProperty() available!: boolean;
+  @ApiProperty() featured!: boolean;
+  @ApiProperty() sortOrder!: number;
+  @ApiProperty({ type: [String] }) tags!: string[];
+  @ApiProperty({ format: "date-time" }) createdAt!: string;
+  @ApiProperty({ format: "date-time" }) updatedAt!: string;
+}

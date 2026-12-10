@@ -16,6 +16,7 @@ import { RolesModule } from "./roles/roles.module";
 import { SeedModule } from "./seed/seed.module";
 import { UsersModule } from "./users/users.module";
 import { SettingsModule } from "./settings/settings.module";
+import { ShopsModule } from "./shops/shops.module";
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { SettingsModule } from "./settings/settings.module";
     AuthModule,
     UsersModule,
     SettingsModule,
+    ShopsModule,
     RolesModule,
     PermissionsModule,
     SeedModule,

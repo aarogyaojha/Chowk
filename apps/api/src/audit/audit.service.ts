@@ -6,7 +6,7 @@ import { AuditLog, type AuditLogDocument } from "./audit-log.schema";
 export interface AuditLogInput {
   actorId: string | null;
   action: string;
-  targetType: "USER" | "ROLE" | "PLATFORM_SETTINGS";
+  targetType: "USER" | "ROLE" | "SHOP" | "PLATFORM_SETTINGS";
   targetId: string;
   shopId: string | null;
   changes: Record<string, unknown>;

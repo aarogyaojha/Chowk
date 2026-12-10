@@ -1,0 +1,575 @@
+import { Injectable } from "@nestjs/common";
+import { AuditService } from "../audit/audit.service";
+import { assertShopAccess } from "../common/helpers/shop-access.helper";
+import { isValidHttpUrl, isValidPrice } from "./validators";
+import { InjectModel } from "@nestjs/mongoose";
+import { Model, Types } from "mongoose";
+import {
+  BUSINESS_TYPES,
+  ShopStatus,
+  SYSTEM_ROLE_SLUGS,
+  UserStatus,
+  TemplateType,
+  validateSlug,
+  normalizePhone,
+  SHOP_LIMITS,
+  LANGUAGES,
+} from "@chowk/shared";
+import { AppException } from "../common/app-exception";
+import { paginated } from "../common/interceptors/response.interceptor";
+import { PAGINATION } from "@chowk/shared";
+import { Shop, ShopDocument } from "./shop.schema";
+import { CatalogCategory, CategoryDocument, CatalogItem, ItemDocument } from "./catalog.schema";
+import { AuthenticatedUser } from "../auth/auth.types";
+import * as argon2 from "argon2";
+import { User, UserDocument } from "../users/user.schema";
+import { Role, RoleDocument } from "../roles/role.schema";
+import { RefreshToken, RefreshTokenDocument } from "../auth/refresh-token.schema";
+import { SettingsService } from "../settings/settings.service";
+@Injectable()
+export class ShopsService {
+  constructor(
+    @InjectModel(Shop.name) private shops: Model<ShopDocument>,
+    @InjectModel(CatalogCategory.name) private cats: Model<CategoryDocument>,
+    @InjectModel(CatalogItem.name) private items: Model<ItemDocument>,
+    @InjectModel(User.name) private users: Model<UserDocument>,
+    @InjectModel(Role.name) private roles: Model<RoleDocument>,
+    @InjectModel(RefreshToken.name) private tokens: Model<RefreshTokenDocument>,
+    private audit: AuditService,
+    private settings: SettingsService,
+  ) {}
+  private validateShopData(data: any) {
+    if (data.name !== undefined) this.validateI18n(data.name, SHOP_LIMITS.NAME);
+    for (const key of ["shortDescription", "welcome", "about", "whatWeDo", "story"]) {
+      const value = data[key];
+      if (value !== undefined) this.validateI18n(value, SHOP_LIMITS.TEXT);
+    }
+    if (data.openingHours && data.openingHours.length > SHOP_LIMITS.HOURS_ENTRIES)
+      throw new AppException("COMMON_VALIDATION_FAILED");
+    if (data.defaultLanguage && !LANGUAGES.some((lang) => lang === data.defaultLanguage))
+      throw new AppException("COMMON_VALIDATION_FAILED");
+    if (
+      data.enabledLanguages &&
+      (data.enabledLanguages.length > LANGUAGES.length ||
+        data.enabledLanguages.some((l: string) => !LANGUAGES.some((lang) => lang === l)))
+    )
+      throw new AppException("COMMON_VALIDATION_FAILED");
+    if (
+      data.social &&
+      (Object.keys(data.social).length > SHOP_LIMITS.SOCIAL_FIELDS ||
+        Object.keys(data.social).some(
+          (k) => !["facebook", "instagram", "tiktok", "website"].includes(k),
+        ))
+    )
+      throw new AppException("COMMON_VALIDATION_FAILED");
+    for (const key of ["logoUrl", "heroImageUrl", "googleReviewUrl"]) {
+      if (data[key] && !isValidHttpUrl(data[key]))
+        throw new AppException("COMMON_VALIDATION_FAILED");
+    }
+    if (data.location?.mapUrl && !isValidHttpUrl(data.location.mapUrl))
+      throw new AppException("COMMON_VALIDATION_FAILED");
+    if (data.location?.address !== undefined)
+      this.validateI18n(data.location.address, SHOP_LIMITS.TEXT);
+    for (const key of ["facebook", "instagram", "tiktok", "website"]) {
+      if (data.social?.[key] && !isValidHttpUrl(data.social[key]))
+        throw new AppException("COMMON_VALIDATION_FAILED");
+    }
+    if (data.contact?.phone) {
+      const phone = normalizePhone(data.contact.phone);
+      if (!phone) throw new AppException("COMMON_VALIDATION_FAILED");
+      data.contact.phone = phone;
+    }
+    if (data.contact?.whatsapp) {
+      const phone = normalizePhone(data.contact.whatsapp);
+      if (!phone) throw new AppException("COMMON_VALIDATION_FAILED");
+      data.contact.whatsapp = phone;
+    }
+    if (data.contact?.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contact.email))
+      throw new AppException("COMMON_VALIDATION_FAILED");
+  }
+  private validateI18n(value: any, max: number, required = false) {
+    if (value === undefined && !required) return;
+    if (
+      !value ||
+      typeof value !== "object" ||
+      Array.isArray(value) ||
+      LANGUAGES.some((lang) => typeof value[lang] !== "string" || value[lang].length > max) ||
+      Object.keys(value).some((k) => !LANGUAGES.includes(k as any))
+    )
+      throw new AppException("COMMON_VALIDATION_FAILED");
+  }
+  private async shop(id: string) {
+    const s = Types.ObjectId.isValid(id)
+      ? await this.shops.findOne({ _id: id, deletedAt: null }).exec()
+      : null;
+    if (!s) throw new AppException("SHOP_NOT_FOUND");
+    return s;
+  }
+  async access(shopId: string, actor: AuthenticatedUser) {
+    await this.shop(shopId);
+    assertShopAccess(shopId, actor);
+  }
+  async create(data: any, actor: AuthenticatedUser | null = null) {
+    if (
+      !data?.slug ||
+      !data?.name ||
+      !data?.templateType ||
+      !BUSINESS_TYPES.includes(data.businessType)
+    )
+      throw new AppException("COMMON_VALIDATION_FAILED");
+    const slugCheck = validateSlug(data.slug);
+    if (!slugCheck.valid)
+      throw new AppException(
+        slugCheck.reason === "RESERVED" ? "SHOP_SLUG_RESERVED" : "COMMON_VALIDATION_FAILED",
+      );
+    this.validateShopData(data);
+    this.validateI18n(data.name, SHOP_LIMITS.NAME, true);
+    let shop: ShopDocument | undefined;
+    try {
+      shop = await this.shops.create({ ...data, createdBy: actor?.id ?? null });
+      if (data.admin) {
+        if (data.templateType === TemplateType.GENERAL)
+          throw new AppException("SHOP_ADMIN_NOT_ALLOWED");
+        const role = await this.roles.findOne({ slug: SYSTEM_ROLE_SLUGS.SHOP_ADMIN }).exec();
+        if (!role) throw new AppException("ROLE_NOT_FOUND");
+        if (data.admin.phone && !(await this.settings.get()).phone.enabled)
+          throw new AppException("PHONE_DISABLED");
+        const adminPhone = data.admin.phone ? normalizePhone(data.admin.phone) : undefined;
+        if (data.admin.phone && !adminPhone) throw new AppException("COMMON_VALIDATION_FAILED");
+        await this.users.create({
+          email: data.admin.email.toLowerCase(),
+          name: data.admin.name,
+          passwordHash: await argon2.hash(data.admin.password),
+          ...(adminPhone ? { phone: adminPhone } : {}),
+          status: UserStatus.ACTIVE,
+          shopId: shop._id,
+          roleIds: [role._id],
+          grantedPermissions: [],
+          deniedPermissions: [],
+        });
+      }
+      return shop.toObject();
+    } catch (e) {
+      if (shop) await this.shops.deleteOne({ _id: shop._id }).exec();
+      if (e instanceof AppException) throw e;
+      if ((e as { code?: number }).code === 11000) {
+        const key = (e as { keyPattern?: Record<string, number> }).keyPattern;
+        throw new AppException(
+          key?.email ? "USER_EMAIL_TAKEN" : key?.phone ? "USER_PHONE_TAKEN" : "SHOP_SLUG_TAKEN",
+        );
+      }
+      throw e;
+    }
+  }
+  async list(query: any = {}) {
+    const page = Math.max(1, Number(query.page) || PAGINATION.DEFAULT_PAGE),
+      limit = Math.min(
+        PAGINATION.MAX_LIMIT,
+        Math.max(1, Number(query.limit) || PAGINATION.DEFAULT_LIMIT),
+      );
+    const filter: any = { deletedAt: null };
+    for (const field of ["status", "templateType", "businessType"])
+      if (query[field]) filter[field] = query[field];
+    if (query.q)
+      filter.$or = [
+        { "name.en": new RegExp(String(query.q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") },
+        { slug: new RegExp(String(query.q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") },
+      ];
+    const [data, total] = await Promise.all([
+      this.shops
+        .find(filter)
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean()
+        .exec(),
+      this.shops.countDocuments(filter),
+    ]);
+    return paginated(data, { page, limit, total, totalPages: Math.ceil(total / limit) });
+  }
+  async get(id: string) {
+    return (await this.shop(id)).toObject();
+  }
+  async update(id: string, data: any) {
+    const s = await this.shop(id);
+    if (Object.hasOwn(data, "admin")) throw new AppException("COMMON_VALIDATION_FAILED");
+    this.validateShopData(data);
+    if (data.templateType && data.templateType !== s.templateType)
+      throw new AppException("COMMON_VALIDATION_FAILED");
+    if (data.slug) {
+      const check = validateSlug(data.slug);
+      if (!check.valid)
+        throw new AppException(
+          check.reason === "RESERVED" ? "SHOP_SLUG_RESERVED" : "COMMON_VALIDATION_FAILED",
+        );
+    }
+    Object.assign(s, data);
+    try {
+      await s.save();
+    } catch (e) {
+      if ((e as { code?: number }).code === 11000) throw new AppException("SHOP_SLUG_TAKEN");
+      throw e;
+    }
+    return s.toObject();
+  }
+  async remove(id: string, actorId: string | null = null, requestId = "system") {
+    const s = await this.shop(id),
+      now = new Date();
+    s.deletedAt = now;
+    await s.save();
+    const u = await this.users.find({ shopId: s._id, deletedAt: null }).select("_id").lean().exec();
+    const ids = u.map((x) => x._id);
+    await this.users
+      .updateMany({ shopId: s._id, deletedAt: null }, { $set: { status: UserStatus.DISABLED } })
+      .exec();
+    await this.tokens
+      .updateMany({ userId: { $in: ids }, revokedAt: null }, { $set: { revokedAt: now } })
+      .exec();
+    await this.audit.log({
+      actorId,
+      action: "SHOP_DELETE",
+      targetType: "SHOP",
+      targetId: id,
+      shopId: id,
+      changes: { deletedAt: now.toISOString(), disabledUsers: ids.length },
+      requestId,
+    });
+    return { deleted: true };
+  }
+  async profile(actor: AuthenticatedUser) {
+    if (!actor.shopId) throw new AppException("SHOP_NOT_FOUND");
+    return this.get(actor.shopId);
+  }
+  async patchProfile(actor: AuthenticatedUser, data: any) {
+    if (!actor.shopId) throw new AppException("SHOP_NOT_FOUND");
+    const allowed = new Set([
+      "shortDescription",
+      "welcome",
+      "about",
+      "whatWeDo",
+      "story",
+      "logoUrl",
+      "heroImageUrl",
+      "contact",
+      "location",
+      "openingHours",
+      "social",
+      "googleReviewUrl",
+      "defaultLanguage",
+      "enabledLanguages",
+    ]);
+    if (Object.keys(data).some((k) => !allowed.has(k)))
+      throw new AppException("COMMON_VALIDATION_FAILED");
+    if (data.contact?.phone) {
+      const phone = normalizePhone(data.contact.phone);
+      if (!phone) throw new AppException("COMMON_VALIDATION_FAILED");
+      data.contact.phone = phone;
+    }
+    if (data.contact?.whatsapp) {
+      const phone = normalizePhone(data.contact.whatsapp);
+      if (!phone) throw new AppException("COMMON_VALIDATION_FAILED");
+      data.contact.whatsapp = phone;
+    }
+    for (const k of ["logoUrl", "heroImageUrl", "googleReviewUrl"]) {
+      if (data[k] && !/^https?:\/\//i.test(data[k]))
+        throw new AppException("COMMON_VALIDATION_FAILED");
+    }
+    return this.update(actor.shopId, data);
+  }
+  async categories(
+    shopId: string,
+    actor: AuthenticatedUser,
+    body?: any,
+    id?: string,
+    method = "GET",
+  ) {
+    await this.access(shopId, actor);
+    if (body && Object.hasOwn(body, "shopId")) throw new AppException("COMMON_VALIDATION_FAILED");
+    const sid = new Types.ObjectId(shopId);
+    if (method === "GET") {
+      const page = Math.max(1, Number(body?.page) || 1),
+        limit = Math.min(
+          PAGINATION.MAX_LIMIT,
+          Math.max(1, Number(body?.limit) || PAGINATION.DEFAULT_LIMIT),
+        );
+      const [data, total] = await Promise.all([
+        this.cats
+          .find({ shopId: sid })
+          .sort({ sortOrder: 1 })
+          .skip((page - 1) * limit)
+          .limit(limit)
+          .lean()
+          .exec(),
+        this.cats.countDocuments({ shopId: sid }),
+      ]);
+      return paginated(data, { page, limit, total, totalPages: Math.ceil(total / limit) });
+    }
+    if (method === "POST") {
+      if ((await this.cats.countDocuments({ shopId: sid })) >= SHOP_LIMITS.CATEGORIES)
+        throw new AppException("COMMON_CONFLICT");
+      this.validateI18n(body?.name, SHOP_LIMITS.NAME, true);
+      return this.cats.create({ ...body, shopId: sid });
+    }
+    if (!id || !Types.ObjectId.isValid(id)) throw new AppException("CATALOG_CATEGORY_NOT_FOUND");
+    const cat = await this.cats.findOne({ _id: new Types.ObjectId(id!), shopId: sid }).exec();
+    if (!cat) throw new AppException("CATALOG_CATEGORY_NOT_FOUND");
+    if (method === "PATCH") {
+      if (body?.name !== undefined) this.validateI18n(body.name, SHOP_LIMITS.NAME, true);
+      Object.assign(cat, body);
+      return cat.save();
+    }
+    const assignedItem = await this.items
+      .findOne({ shopId: sid, categoryId: { $in: [cat._id, cat._id.toString()] } })
+      .lean()
+      .exec();
+    if (assignedItem) throw new AppException("COMMON_CONFLICT");
+    await cat.deleteOne();
+    return { deleted: true };
+  }
+  async catalog(
+    shopId: string,
+    actor: AuthenticatedUser,
+    query: any,
+    body?: any,
+    id?: string,
+    method = "GET",
+  ) {
+    await this.access(shopId, actor);
+    if (
+      body &&
+      (Array.isArray(body)
+        ? body.some((x) => Object.hasOwn(x, "shopId"))
+        : Object.hasOwn(body, "shopId"))
+    )
+      throw new AppException("COMMON_VALIDATION_FAILED");
+    const sid = new Types.ObjectId(shopId);
+    if (method === "GET") {
+      const page = Math.max(1, Number(query.page) || 1),
+        limit = Math.min(
+          PAGINATION.MAX_LIMIT,
+          Math.max(1, Number(query.limit) || PAGINATION.DEFAULT_LIMIT),
+        );
+      if (query.category && !Types.ObjectId.isValid(query.category))
+        throw new AppException("CATALOG_CATEGORY_NOT_FOUND");
+      const filter: any = {
+        shopId: sid,
+        ...(query.category ? { categoryId: new Types.ObjectId(query.category) } : {}),
+        ...(query.featured !== undefined ? { featured: query.featured } : {}),
+        ...(query.available !== undefined ? { available: query.available } : {}),
+        ...(query.q
+          ? {
+              $or: [
+                {
+                  "name.en": new RegExp(
+                    String(query.q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+                    "i",
+                  ),
+                },
+                {
+                  "description.en": new RegExp(
+                    String(query.q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+                    "i",
+                  ),
+                },
+              ],
+            }
+          : {}),
+      };
+      const [data, total] = await Promise.all([
+        this.items
+          .find(filter)
+          .sort({ sortOrder: 1 })
+          .skip((page - 1) * limit)
+          .limit(limit)
+          .lean()
+          .exec(),
+        this.items.countDocuments(filter),
+      ]);
+      return paginated(data, { page, limit, total, totalPages: Math.ceil(total / limit) });
+    }
+    if (method === "POST") {
+      const n = await this.items.countDocuments({ shopId: sid });
+      if (n + (Array.isArray(body) ? body.length : 1) > SHOP_LIMITS.ITEMS)
+        throw new AppException("COMMON_CONFLICT");
+      if (Array.isArray(body)) {
+        if (body.length > SHOP_LIMITS.BULK_CREATE)
+          throw new AppException("COMMON_VALIDATION_FAILED");
+        for (const x of body) {
+          this.validateI18n(x.name, SHOP_LIMITS.NAME, true);
+          if (x.description !== undefined) this.validateI18n(x.description, SHOP_LIMITS.TEXT);
+          if ((x.price !== undefined && !isValidPrice(x.price)) || (x.tags?.length ?? 0) > 10)
+            throw new AppException("COMMON_VALIDATION_FAILED");
+          if (x.categoryId) {
+            if (!Types.ObjectId.isValid(x.categoryId))
+              throw new AppException("CATALOG_CATEGORY_NOT_FOUND");
+            if (!(await this.cats.exists({ _id: x.categoryId, shopId: sid })))
+              throw new AppException("CATALOG_CATEGORY_NOT_FOUND");
+          }
+          if (x.imageUrl && !isValidHttpUrl(x.imageUrl))
+            throw new AppException("COMMON_VALIDATION_FAILED");
+        }
+        return this.items.insertMany(
+          body.map((x) => ({
+            ...x,
+            categoryId: x.categoryId ? new Types.ObjectId(x.categoryId) : null,
+            shopId: sid,
+          })),
+          { ordered: true },
+        );
+      }
+      this.validateI18n(body.name, SHOP_LIMITS.NAME, true);
+      if (body.description !== undefined) this.validateI18n(body.description, SHOP_LIMITS.TEXT);
+      if (body.categoryId) {
+        if (!Types.ObjectId.isValid(body.categoryId))
+          throw new AppException("CATALOG_CATEGORY_NOT_FOUND");
+        if (!(await this.cats.exists({ _id: body.categoryId, shopId: sid })))
+          throw new AppException("CATALOG_CATEGORY_NOT_FOUND");
+      }
+      if (body.price !== undefined && !isValidPrice(body.price))
+        throw new AppException("COMMON_VALIDATION_FAILED");
+      if (body.imageUrl && !isValidHttpUrl(body.imageUrl))
+        throw new AppException("COMMON_VALIDATION_FAILED");
+      return this.items.create({
+        ...body,
+        categoryId: body.categoryId ? new Types.ObjectId(body.categoryId) : null,
+        shopId: sid,
+      });
+    }
+    if (!id || !Types.ObjectId.isValid(id)) throw new AppException("CATALOG_ITEM_NOT_FOUND");
+    const item = await this.items.findOne({ _id: new Types.ObjectId(id!), shopId: sid }).exec();
+    if (!item) throw new AppException("CATALOG_ITEM_NOT_FOUND");
+    if (method === "PATCH") {
+      if (body.categoryId) {
+        if (!Types.ObjectId.isValid(body.categoryId))
+          throw new AppException("CATALOG_CATEGORY_NOT_FOUND");
+        if (!(await this.cats.exists({ _id: body.categoryId, shopId: sid })))
+          throw new AppException("CATALOG_CATEGORY_NOT_FOUND");
+      }
+      if (body.price !== undefined && !isValidPrice(body.price))
+        throw new AppException("COMMON_VALIDATION_FAILED");
+      if (body.imageUrl && !isValidHttpUrl(body.imageUrl))
+        throw new AppException("COMMON_VALIDATION_FAILED");
+      Object.assign(item, {
+        ...body,
+        ...(body.categoryId !== undefined
+          ? { categoryId: body.categoryId ? new Types.ObjectId(body.categoryId) : null }
+          : {}),
+      });
+      return item.save();
+    }
+    await item.deleteOne();
+    return { deleted: true };
+  }
+  async publicShop(slug: string) {
+    const s = await this.shops
+      .findOne({ slug, deletedAt: null, status: ShopStatus.ACTIVE })
+      .lean()
+      .exec();
+    if (!s) throw new AppException("SHOP_NOT_FOUND");
+    const fields = [
+      "slug",
+      "name",
+      "shortDescription",
+      "welcome",
+      "about",
+      "whatWeDo",
+      "story",
+      "logoUrl",
+      "heroImageUrl",
+      "templateType",
+      "businessType",
+      "contact",
+      "location",
+      "openingHours",
+      "social",
+      "googleReviewUrl",
+      "defaultLanguage",
+      "enabledLanguages",
+    ];
+    const featuredItems = await this.items
+      .find({ shopId: s._id, featured: true, available: true })
+      .limit(8)
+      .select("name description price imageUrl featured tags sortOrder")
+      .lean()
+      .exec();
+    const result: any = Object.fromEntries(
+      fields.filter((k) => (s as any)[k] !== undefined).map((k) => [k, (s as any)[k]]),
+    );
+    if (result.contact)
+      result.contact = Object.fromEntries(
+        ["phone", "whatsapp", "email"]
+          .filter((k) => result.contact[k] !== undefined)
+          .map((k) => [k, result.contact[k]]),
+      );
+    if (result.location)
+      result.location = Object.fromEntries(
+        ["address", "mapUrl", "lat", "lng"]
+          .filter((k) => result.location[k] !== undefined)
+          .map((k) => [k, result.location[k]]),
+      );
+    if (result.social)
+      result.social = Object.fromEntries(
+        ["facebook", "instagram", "tiktok", "website"]
+          .filter((k) => result.social[k] !== undefined)
+          .map((k) => [k, result.social[k]]),
+      );
+    if (result.openingHours)
+      result.openingHours = result.openingHours.map((h: any) =>
+        Object.fromEntries(
+          ["day", "open", "close", "closed"]
+            .filter((k) => h[k] !== undefined)
+            .map((k) => [k, h[k]]),
+        ),
+      );
+    return {
+      ...result,
+      featuredItems: featuredItems.map((i) => ({
+        name: i.name,
+        ...(i.description ? { description: i.description } : {}),
+        ...(i.price !== undefined ? { price: i.price } : {}),
+        ...(i.imageUrl ? { imageUrl: i.imageUrl } : {}),
+        featured: i.featured,
+        tags: i.tags,
+        sortOrder: i.sortOrder,
+      })),
+    };
+  }
+  async publicCatalog(slug: string) {
+    const s = await this.shops
+      .findOne({ slug, deletedAt: null, status: ShopStatus.ACTIVE })
+      .lean()
+      .exec();
+    if (!s) throw new AppException("SHOP_NOT_FOUND");
+    const categories = await this.cats
+      .find({ shopId: s._id })
+      .sort({ sortOrder: 1 })
+      .select("name sortOrder")
+      .lean()
+      .exec();
+    const items = await this.items
+      .find({ shopId: s._id, available: true })
+      .sort({ sortOrder: 1 })
+      .select("categoryId name description price imageUrl available featured sortOrder tags")
+      .lean()
+      .exec();
+    return {
+      categories: categories.map((c) => ({
+        id: String(c._id),
+        name: c.name,
+        sortOrder: c.sortOrder,
+      })),
+      items: items.map((i) => ({
+        id: String(i._id),
+        categoryId: i.categoryId ? String(i.categoryId) : null,
+        name: i.name,
+        ...(i.description ? { description: i.description } : {}),
+        ...(i.price !== undefined ? { price: i.price } : {}),
+        ...(i.imageUrl ? { imageUrl: i.imageUrl } : {}),
+        available: i.available,
+        featured: i.featured,
+        sortOrder: i.sortOrder,
+        tags: i.tags,
+      })),
+    };
+  }
+}

@@ -1,0 +1,52 @@
+import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
+import { HydratedDocument, Types } from "mongoose";
+import { BUSINESS_TYPES, DEFAULT_LANGUAGE, ShopStatus, TemplateType } from "@chowk/shared";
+import { isValidHttpUrl } from "./validators";
+export type ShopDocument = HydratedDocument<Shop>;
+@Schema({ _id: false })
+export class ShopContact {
+  @Prop() phone?: string;
+  @Prop() whatsapp?: string;
+  @Prop() email?: string;
+}
+@Schema({ _id: false })
+export class ShopHours {
+  @Prop({ min: 0, max: 6, required: true }) day!: number;
+  @Prop({ match: /^([01]\d|2[0-3]):[0-5]\d/, required: true }) open!: string;
+  @Prop({ match: /^([01]\d|2[0-3]):[0-5]\d/, required: true }) close!: string;
+  @Prop({ default: false }) closed!: boolean;
+}
+@Schema({ collection: "shops", timestamps: true, strict: true })
+export class Shop {
+  @Prop({ required: true, trim: true, lowercase: true }) slug!: string;
+  @Prop({ type: Object, required: true }) name!: Record<string, string>;
+  @Prop({ type: Object }) shortDescription?: Record<string, string>;
+  @Prop({ type: Object }) welcome?: Record<string, string>;
+  @Prop({ type: Object }) about?: Record<string, string>;
+  @Prop({ type: Object }) whatWeDo?: Record<string, string>;
+  @Prop({ type: Object }) story?: Record<string, string>;
+  @Prop({ maxlength: 500, validate: (v: string) => v == null || isValidHttpUrl(v) })
+  logoUrl?: string;
+  @Prop({ maxlength: 500, validate: (v: string) => v == null || isValidHttpUrl(v) })
+  heroImageUrl?: string;
+  @Prop({ required: true, enum: Object.values(TemplateType), immutable: true })
+  templateType!: TemplateType;
+  @Prop({ required: true, enum: BUSINESS_TYPES }) businessType!: string;
+  @Prop({ enum: Object.values(ShopStatus), default: ShopStatus.ACTIVE, index: true })
+  status!: ShopStatus;
+  @Prop({ type: ShopContact }) contact?: ShopContact;
+  @Prop({ type: Object }) location?: Record<string, unknown>;
+  @Prop({ type: [ShopHours], default: [] }) openingHours!: ShopHours[];
+  @Prop({ type: Object }) social?: Record<string, string>;
+  @Prop({ maxlength: 500, validate: (v: string) => v == null || isValidHttpUrl(v) })
+  googleReviewUrl?: string;
+  @Prop({ default: DEFAULT_LANGUAGE }) defaultLanguage!: string;
+  @Prop({ type: [String], default: ["en"] }) enabledLanguages!: string[];
+  @Prop({ type: Types.ObjectId, default: null }) createdBy!: Types.ObjectId | null;
+  @Prop({ type: Date, default: null, index: true }) deletedAt!: Date | null;
+}
+export const ShopSchema = SchemaFactory.createForClass(Shop);
+ShopSchema.index(
+  { slug: 1 },
+  { unique: true, partialFilterExpression: { deletedAt: { $type: "null" } } },
+);
