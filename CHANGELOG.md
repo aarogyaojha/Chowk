@@ -4,6 +4,21 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-10
+
+### Added
+
+- `pnpm --filter @chowk/api db:sync-indexes` script to drop obsolete indexes and sync Mongoose schema indexes across all models.
+- `pnpm smoke:registration` (`scripts/smoke/registration-flow.sh`) live HTTP smoke test for settings, registration, approval, rejection, and identity reuse, documented in `docs/testing.md`.
+- Unit, integration, and E2E tests covering concurrent approval, non-pending transitions, phone switch behavior, shop-admin `AUTH_FORBIDDEN` checks, registration password-hash timing parity, and deleted-identity reuse.
+
+### Fixed
+
+- Replaced `users` `email` and `phone` unique indexes with partial unique indexes (`deletedAt: { $type: "null" }`, plus `phone: { $type: "string" }`) and scoped duplicate checks to `deletedAt: null` so soft-deleted/rejected identities can re-register or be re-created. **Upgrade step:** run `pnpm --filter @chowk/api db:sync-indexes` against existing databases to drop the old unique indexes.
+- Changed `POST /users/:id/approve` and `POST /users/:id/reject` to return HTTP `200` instead of `201`, and regenerated `docs/openapi.json`.
+
+## [0.4.0] - 2026-12-10
+
 ### Added
 
 - Database-backed platform feature switches, public settings, self-registration, and administrator approval/rejection.

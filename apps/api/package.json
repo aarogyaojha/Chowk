@@ -1,6 +1,6 @@
 {
   "name": "@chowk/api",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "scripts": {
     "dev": "nest start --watch",
@@ -13,7 +13,8 @@
     "test:int": "jest --selectProjects integration --runInBand",
     "test:e2e": "jest --selectProjects e2e --runInBand",
     "test:cov": "jest --coverage --runInBand",
-    "openapi:export": "ts-node src/scripts/export-openapi.ts"
+    "openapi:export": "ts-node src/scripts/export-openapi.ts",
+    "db:sync-indexes": "ts-node src/scripts/sync-indexes.ts"
   },
   "dependencies": {
     "@chowk/shared": "workspace:*",

@@ -1,6 +1,6 @@
 {
   "name": "chowk",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "packageManager": "pnpm@10.12.1",
   "engines": {
@@ -22,7 +22,8 @@
     "dev": "pnpm build:shared && pnpm --parallel --filter @chowk/shared --filter @chowk/api --filter @chowk/web dev",
     "build": "pnpm build:shared && pnpm --filter @chowk/api build && pnpm --filter @chowk/web build",
     "openapi:export": "pnpm build:shared && pnpm --filter @chowk/api openapi:export",
-    "check:openapi": "pnpm openapi:export && git diff --exit-code docs/openapi.json || (echo \"OpenAPI spec is out of date, run pnpm openapi:export and commit\" && exit 1)"
+    "check:openapi": "pnpm openapi:export && git diff --exit-code docs/openapi.json || (echo \"OpenAPI spec is out of date, run pnpm openapi:export and commit\" && exit 1)",
+    "smoke:registration": "bash scripts/smoke/registration-flow.sh"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
