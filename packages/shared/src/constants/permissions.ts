@@ -15,6 +15,12 @@ export const SYSTEM_ROLE_SLUGS = {
 } as const;
 
 export const PERMISSIONS = {
+  "catalog:read": { scope: "BOTH", description: "Read shop catalog" },
+  "catalog:create": { scope: "BOTH", description: "Create catalog entries" },
+  "catalog:update": { scope: "BOTH", description: "Update catalog entries" },
+  "catalog:delete": { scope: "BOTH", description: "Delete catalog entries" },
+  "shop-profile:read": { scope: "SHOP", description: "Read shop profile" },
+  "shop-profile:update": { scope: "SHOP", description: "Update shop profile" },
   "shops:read": { scope: "PLATFORM", description: "Read shops" },
   "shops:create": { scope: "PLATFORM", description: "Create shops" },
   "shops:update": { scope: "PLATFORM", description: "Update shops" },

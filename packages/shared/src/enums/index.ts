@@ -3,6 +3,11 @@ export enum TemplateType {
   TRACKING = "TRACKING",
   MENU_QR = "MENU_QR",
 }
+export enum ShopStatus {
+  DRAFT = "DRAFT",
+  ACTIVE = "ACTIVE",
+  SUSPENDED = "SUSPENDED",
+}
 export enum Role {
   SUPERADMIN = "SUPERADMIN",
   SHOP_ADMIN = "SHOP_ADMIN",

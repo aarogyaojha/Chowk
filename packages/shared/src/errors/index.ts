@@ -121,6 +121,21 @@ export const ERROR_CODES = {
   },
   SHOP_SLUG_RESERVED: { code: "SHOP_SLUG_RESERVED", status: 422, message: "Shop slug is reserved" },
   SHOP_NOT_FOUND: { code: "SHOP_NOT_FOUND", status: 404, message: "Shop does not exist" },
+  SHOP_ADMIN_NOT_ALLOWED: {
+    code: "SHOP_ADMIN_NOT_ALLOWED",
+    status: 422,
+    message: "Shop admins are not allowed for this shop",
+  },
+  CATALOG_CATEGORY_NOT_FOUND: {
+    code: "CATALOG_CATEGORY_NOT_FOUND",
+    status: 404,
+    message: "Catalog category does not exist",
+  },
+  CATALOG_ITEM_NOT_FOUND: {
+    code: "CATALOG_ITEM_NOT_FOUND",
+    status: 404,
+    message: "Catalog item does not exist",
+  },
   SHOP_TEMPLATE_INVALID: {
     code: "SHOP_TEMPLATE_INVALID",
     status: 422,
