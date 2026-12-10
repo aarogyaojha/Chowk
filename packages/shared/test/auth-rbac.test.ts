@@ -13,7 +13,7 @@ test("PERMISSIONS keys are unique, format-valid, and have scope and description"
   const keys = Object.keys(PERMISSIONS);
   assert.equal(new Set(keys).size, keys.length);
   for (const key of keys) {
-    assert.match(key, /^[a-z]+:[a-z-]+$/);
+    assert.match(key, /^[a-z-]+:[a-z-]+$/);
     const entry = PERMISSIONS[key as keyof typeof PERMISSIONS];
     assert.ok(["PLATFORM", "SHOP", "BOTH"].includes(entry.scope), key);
     assert.ok(entry.description.trim().length > 0, key);

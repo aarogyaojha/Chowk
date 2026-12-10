@@ -61,6 +61,7 @@ describe("Scope helpers and escalation prevention", () => {
       {} as never,
       {} as never,
       {} as never,
+      {} as never,
     );
 
     const limitedActor = makeActor({

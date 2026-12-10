@@ -7,7 +7,7 @@ import {
   TEST_SUPERADMIN_EMAIL,
   TEST_SUPERADMIN_PASSWORD,
 } from "../helpers/create-test-app";
-import { buildRolePayload, loginAs, makeShopId } from "../helpers/factories";
+import { buildRolePayload, loginAs } from "../helpers/factories";
 
 jest.setTimeout(60_000);
 
@@ -27,6 +27,22 @@ describe("platform settings and registration (e2e)", () => {
     password: "MerchantPassword123!",
     ...(phone ? { phone } : {}),
   });
+
+  let shopSequence = 0;
+  const createTestShop = async (): Promise<string> => {
+    shopSequence += 1;
+    const response = await request(app.getHttpServer())
+      .post(`${api}/shops`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({
+        slug: `switch-shop-${shopSequence}`,
+        name: { en: "Switch shop", ne: "पसल" },
+        templateType: "TRACKING",
+        businessType: "GARAGE",
+      })
+      .expect(201);
+    return response.body.data._id as string;
+  };
 
   const setSwitches = async (switches: {
     selfRegistration?: { enabled: boolean };
@@ -67,7 +83,7 @@ describe("platform settings and registration (e2e)", () => {
         email: "switch-shop-admin@chowk.test",
         password: "ShopPassword123!",
         name: "Shop Admin",
-        shopId: makeShopId(),
+        shopId: await createTestShop(),
         roleIds: [shopRoleId],
       })
       .expect(201);
@@ -199,7 +215,7 @@ describe("platform settings and registration (e2e)", () => {
       .expect(403)
       .expect((r) => expect(r.body.error.code).toBe("AUTH_ACCOUNT_PENDING"));
 
-    const approvePayload = { shopId: makeShopId(), roleIds: [shopRoleId] };
+    const approvePayload = { shopId: await createTestShop(), roleIds: [shopRoleId] };
     const approvals = await Promise.all(
       [1, 2].map(() =>
         request(app.getHttpServer())
@@ -258,7 +274,7 @@ describe("platform settings and registration (e2e)", () => {
     await request(app.getHttpServer())
       .post(`${api}/users/000000000000000000000001/approve`)
       .set("Authorization", `Bearer ${shopToken}`)
-      .send({ shopId: makeShopId() })
+      .send({ shopId: await createTestShop() })
       .expect(403)
       .expect((r) => expect(r.body.error.code).toBe("AUTH_FORBIDDEN"));
   });
@@ -297,7 +313,7 @@ describe("platform settings and registration (e2e)", () => {
     await request(app.getHttpServer())
       .post(`${api}/users/${pending!._id}/approve`)
       .set("Authorization", `Bearer ${superToken}`)
-      .send({ shopId: makeShopId(), roleIds: [platformRole.body.data.id] })
+      .send({ shopId: await createTestShop(), roleIds: [platformRole.body.data.id] })
       .expect(422)
       .expect((r) => expect(r.body.error.code).toBe("USER_SCOPE_INVALID"));
 
@@ -328,7 +344,7 @@ describe("platform settings and registration (e2e)", () => {
     await request(app.getHttpServer())
       .post(`${api}/users/${pending!._id}/approve`)
       .set("Authorization", `Bearer ${token}`)
-      .send({ shopId: makeShopId(), roleIds: [shopRoleId] })
+      .send({ shopId: await createTestShop(), roleIds: [shopRoleId] })
       .expect(403)
       .expect((r) => expect(r.body.error.code).toBe("AUTH_FORBIDDEN"));
   });

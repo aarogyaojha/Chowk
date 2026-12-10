@@ -71,8 +71,24 @@ describe("Auth & RBAC (e2e)", () => {
       .expect(201);
     platformViewerRoleId = platformRoleRes.body.data.id as string;
 
-    shopAId = new Types.ObjectId().toString();
-    shopBId = new Types.ObjectId().toString();
+    const shopPayload = (slug: string) => ({
+      slug,
+      name: { en: slug, ne: slug },
+      templateType: "TRACKING",
+      businessType: "GARAGE",
+    });
+    const shopARes = await request(app.getHttpServer())
+      .post(`${apiPath}/shops`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send(shopPayload("rbac-shop-a"))
+      .expect(201);
+    const shopBRes = await request(app.getHttpServer())
+      .post(`${apiPath}/shops`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send(shopPayload("rbac-shop-b"))
+      .expect(201);
+    shopAId = shopARes.body.data._id as string;
+    shopBId = shopBRes.body.data._id as string;
 
     const shopAdminARes = await request(app.getHttpServer())
       .post(`${apiPath}/users`)

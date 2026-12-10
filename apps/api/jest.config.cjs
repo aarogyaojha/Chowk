@@ -61,6 +61,14 @@ module.exports = {
       lines: 90,
       branches: 90,
     },
+    "./src/shops/shops.service.ts": {
+      lines: 85,
+      branches: 85,
+    },
+    "./src/shops/": {
+      lines: 85,
+      branches: 85,
+    },
   },
   projects: [
     {

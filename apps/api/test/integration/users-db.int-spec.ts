@@ -192,21 +192,35 @@ describe("Users DB constraints & indexes (integration)", () => {
       superActor,
       "req-conc-create",
     );
-    const shopIdA = new Types.ObjectId().toString();
-    const shopIdB = new Types.ObjectId().toString();
+    const shopIdA = new Types.ObjectId();
+    const shopIdB = new Types.ObjectId();
+    const shopBase = (slug: string, _id: Types.ObjectId) => ({
+      _id,
+      slug,
+      name: { en: slug, ne: "पसल" },
+      templateType: "TRACKING",
+      businessType: "GARAGE",
+      status: "ACTIVE",
+      deletedAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    await connection
+      .collection("shops")
+      .insertMany([shopBase("concurrent-shop-a", shopIdA), shopBase("concurrent-shop-b", shopIdB)]);
     const roleIdA = shopAdminRole!._id.toString();
     const roleIdB = altRoleRes.insertedId.toString();
 
     const results = await Promise.allSettled([
       usersService.approve(
         pending.id,
-        { shopId: shopIdA, roleIds: [roleIdA] },
+        { shopId: shopIdA.toString(), roleIds: [roleIdA] },
         superActor,
         "req-conc-a",
       ),
       usersService.approve(
         pending.id,
-        { shopId: shopIdB, roleIds: [roleIdB] },
+        { shopId: shopIdB.toString(), roleIds: [roleIdB] },
         superActor,
         "req-conc-b",
       ),

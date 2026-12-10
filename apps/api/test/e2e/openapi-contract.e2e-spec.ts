@@ -93,7 +93,7 @@ describe("OpenAPI contract tests (e2e)", () => {
 
   function assertMatchesContract(
     pathKey: string,
-    method: "get" | "post" | "patch",
+    method: "get" | "post" | "patch" | "delete",
     status: number,
     body: unknown,
   ): void {
@@ -211,10 +211,20 @@ describe("OpenAPI contract tests (e2e)", () => {
     const pendingId = (pendingList.body.data as Array<{ id: string; email: string }>).find(
       (user) => user.email === "contract-merchant@chowk.test",
     )!.id;
+    const contractShop = await request(app.getHttpServer())
+      .post(`${apiPath}/shops`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({
+        slug: "contract-shop",
+        name: { en: "Contract", ne: "सम्झौता" },
+        templateType: "TRACKING",
+        businessType: "GARAGE",
+      })
+      .expect(201);
     const approved = await request(app.getHttpServer())
       .post(`${apiPath}/users/${pendingId}/approve`)
       .set("Authorization", `Bearer ${accessToken}`)
-      .send({ shopId: "65f1a2b3c4d5e6f7a8b9c0d2" })
+      .send({ shopId: contractShop.body.data._id })
       .expect(200);
     assertMatchesContract("/users/{id}/approve", "post", 200, approved.body);
     await request(app.getHttpServer())
@@ -322,6 +332,132 @@ describe("OpenAPI contract tests (e2e)", () => {
       status: "ok",
       uptime: 12.345,
       mongo: "unknown",
+    });
+  });
+
+  it("validates shop, profile, catalog, and public endpoint response contracts", async () => {
+    const createdShop = await request(app.getHttpServer())
+      .post(`${apiPath}/shops`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({
+        slug: "contract-catalog-shop",
+        name: { en: "Contract shop", ne: "सम्झौता पसल" },
+        templateType: "MENU_QR",
+        businessType: "RESTAURANT",
+        admin: {
+          name: "Contract admin",
+          email: "contract-shop-admin@chowk.test",
+          password: "ContractPassword123!",
+        },
+      })
+      .expect(201);
+    assertMatchesContract("/shops", "post", 201, createdShop.body);
+    const shopId = createdShop.body.data._id as string;
+    const shopLogin = await loginAs(
+      app,
+      apiPath,
+      "contract-shop-admin@chowk.test",
+      "ContractPassword123!",
+    );
+    const shopToken = shopLogin.accessToken;
+    const listedShops = await request(app.getHttpServer())
+      .get(`${apiPath}/shops`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .expect(200);
+    assertMatchesContract("/shops", "get", 200, listedShops.body);
+    const readShop = await request(app.getHttpServer())
+      .get(`${apiPath}/shops/${shopId}`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .expect(200);
+    assertMatchesContract("/shops/{id}", "get", 200, readShop.body);
+    const updatedShop = await request(app.getHttpServer())
+      .patch(`${apiPath}/shops/${shopId}`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({ about: { en: "About", ne: "बारेमा" } })
+      .expect(200);
+    assertMatchesContract("/shops/{id}", "patch", 200, updatedShop.body);
+    const profile = await request(app.getHttpServer())
+      .get(`${apiPath}/shop`)
+      .set("Authorization", `Bearer ${shopToken}`)
+      .expect(200);
+    assertMatchesContract("/shop", "get", 200, profile.body);
+    const profileUpdate = await request(app.getHttpServer())
+      .patch(`${apiPath}/shop`)
+      .set("Authorization", `Bearer ${shopToken}`)
+      .send({ welcome: { en: "Welcome", ne: "स्वागत" } })
+      .expect(200);
+    assertMatchesContract("/shop", "patch", 200, profileUpdate.body);
+    const category = await request(app.getHttpServer())
+      .post(`${apiPath}/shops/${shopId}/categories`)
+      .set("Authorization", `Bearer ${shopToken}`)
+      .send({ name: { en: "Momo", ne: "मोमो" } })
+      .expect(201);
+    assertMatchesContract("/shops/{shopId}/categories", "post", 201, category.body);
+    const categoryId = category.body.data._id as string;
+    const categoryList = await request(app.getHttpServer())
+      .get(`${apiPath}/shops/${shopId}/categories`)
+      .set("Authorization", `Bearer ${shopToken}`)
+      .expect(200);
+    assertMatchesContract("/shops/{shopId}/categories", "get", 200, categoryList.body);
+    const categoryPatch = await request(app.getHttpServer())
+      .patch(`${apiPath}/shops/${shopId}/categories/${categoryId}`)
+      .set("Authorization", `Bearer ${shopToken}`)
+      .send({ sortOrder: 2 })
+      .expect(200);
+    assertMatchesContract("/shops/{shopId}/categories/{id}", "patch", 200, categoryPatch.body);
+    const item = await request(app.getHttpServer())
+      .post(`${apiPath}/shops/${shopId}/items`)
+      .set("Authorization", `Bearer ${shopToken}`)
+      .send({ categoryId, name: { en: "Veg Momo", ne: "तरकारी मोमो" }, price: 250 })
+      .expect(201);
+    assertMatchesContract("/shops/{shopId}/items", "post", 201, item.body);
+    const itemId = item.body.data._id as string;
+    const itemList = await request(app.getHttpServer())
+      .get(`${apiPath}/shops/${shopId}/items`)
+      .set("Authorization", `Bearer ${shopToken}`)
+      .expect(200);
+    assertMatchesContract("/shops/{shopId}/items", "get", 200, itemList.body);
+    const bulk = await request(app.getHttpServer())
+      .post(`${apiPath}/shops/${shopId}/items/bulk`)
+      .set("Authorization", `Bearer ${shopToken}`)
+      .send([{ name: { en: "Chicken Momo", ne: "कुखुराको मोमो" } }])
+      .expect(201);
+    assertMatchesContract("/shops/{shopId}/items/bulk", "post", 201, bulk.body);
+    const itemPatch = await request(app.getHttpServer())
+      .patch(`${apiPath}/shops/${shopId}/items/${itemId}`)
+      .set("Authorization", `Bearer ${shopToken}`)
+      .send({ featured: true })
+      .expect(200);
+    assertMatchesContract("/shops/{shopId}/items/{id}", "patch", 200, itemPatch.body);
+    const publicProfile = await request(app.getHttpServer())
+      .get(`${apiPath}/public/shops/contract-catalog-shop`)
+      .expect(200);
+    assertMatchesContract("/public/shops/{slug}", "get", 200, publicProfile.body);
+    const publicCatalog = await request(app.getHttpServer())
+      .get(`${apiPath}/public/shops/contract-catalog-shop/catalog`)
+      .expect(200);
+    assertMatchesContract("/public/shops/{slug}/catalog", "get", 200, publicCatalog.body);
+    const itemDelete = await request(app.getHttpServer())
+      .delete(`${apiPath}/shops/${shopId}/items/${itemId}`)
+      .set("Authorization", `Bearer ${shopToken}`)
+      .expect(200);
+    assertMatchesContract("/shops/{shopId}/items/{id}", "delete", 200, itemDelete.body);
+    const categoryDelete = await request(app.getHttpServer())
+      .delete(`${apiPath}/shops/${shopId}/categories/${categoryId}`)
+      .set("Authorization", `Bearer ${shopToken}`)
+      .expect(200);
+    assertMatchesContract("/shops/{shopId}/categories/{id}", "delete", 200, categoryDelete.body);
+    const deleteShop = await request(app.getHttpServer())
+      .delete(`${apiPath}/shops/${shopId}`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .expect(200);
+    assertMatchesContract("/shops/{id}", "delete", 200, deleteShop.body);
+  });
+
+  it("rejects incomplete public shop contract shapes", () => {
+    assertFailsContract("/public/shops/{slug}", "get", 200, {
+      success: true,
+      data: { businessType: "OTHER" },
     });
   });
 });
