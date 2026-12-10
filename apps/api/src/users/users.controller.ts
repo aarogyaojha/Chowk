@@ -32,7 +32,7 @@ export class UsersController {
   @Post(":id/approve")
   @RequirePermissions("users:approve")
   @ApiOperation({ summary: "Approve a pending registration" })
-  @ApiEnvelopeResponse(UserResponseDto)
+  @ApiEnvelopeResponse(UserResponseDto, { status: 201 })
   @ApiErrorResponses(
     "AUTH_FORBIDDEN",
     "COMMON_VALIDATION_FAILED",
@@ -53,7 +53,7 @@ export class UsersController {
   @Post(":id/reject")
   @RequirePermissions("users:approve")
   @ApiOperation({ summary: "Reject a pending registration" })
-  @ApiEnvelopeResponse(DeletedResponseDto)
+  @ApiEnvelopeResponse(DeletedResponseDto, { status: 201 })
   @ApiErrorResponses("AUTH_FORBIDDEN", "USER_NOT_FOUND", "USER_NOT_PENDING")
   reject(
     @Param("id") id: string,
