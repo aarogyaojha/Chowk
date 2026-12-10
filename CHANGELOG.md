@@ -4,6 +4,21 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-10
+
+### Added
+
+- `SmsProvider` abstraction (`disabled`, `console`, `memory`) with `NODE_ENV` config validation, `OTP_SECRET`, and SMS/OTP rate-limit env variables.
+- `otpChallenges` collection with TTL and `userId`/`createdAt` indexes, `OtpService`, `POST /auth/phone/verification/send`, `POST /auth/phone/verification/confirm`, and `phoneVerified` on `GET /auth/me`.
+- `sms.enabled` and `phone.verificationRequired` platform settings with cross-field validation (`validatePlatformSettings`) and phone-login verification enforcement.
+- `docs/sms-and-otp.md` and `docs/adr/0009-sms-provider-and-phone-verification.md`.
+
+### Fixed
+
+- Atomic dotted-key updates in `PATCH /settings` so concurrent patches to different keys preserve each other.
+- Allowed clearing a user's phone number (`null` or empty) even when `phone.enabled` is `false`.
+- Reduced `scripts/smoke/registration-flow.sh` to 5 registration requests to stay within the 5/hour throttle.
+
 ## [0.4.1] - 2026-12-10
 
 ### Added

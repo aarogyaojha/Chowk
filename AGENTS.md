@@ -37,6 +37,7 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 
 ## Status log
 
+- Step 3B.2 — 2026-12-10: Added SMS provider abstraction, OTP phone verification (`otpChallenges`, send/confirm endpoints, login rule, `/auth/me` `phoneVerified`), `sms`/`verificationRequired` switches, atomic `PATCH /settings`, phone-clear fix, 5-call smoke script, docs/ADR 0009, and release v0.5.0.
 - Step 3B.1.1 — 2026-12-10: Fixed partial unique indexes for email/phone reuse after soft delete, added `db:sync-indexes`, returned 200 on approve/reject, split/added unit, integration, and e2e tests, added `smoke:registration`, and prepared release v0.4.1.
 - Step 3B.1 — 2026-12-10: Added platform settings, self-registration approval workflow, phone switch, tests, docs, and release v0.4.0.
 
