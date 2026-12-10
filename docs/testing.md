@@ -23,6 +23,17 @@
 | `pnpm --filter @chowk/api test:int` | API integration tests against MongoDB                    |
 | `pnpm --filter @chowk/api test:e2e` | API E2E and contract tests against MongoDB               |
 | `pnpm --filter @chowk/api test:cov` | All API suites with text + lcov coverage enforcement     |
+| `pnpm smoke:registration`           | Live HTTP smoke test for settings/registration/approval  |
+
+### Live registration smoke script
+
+Run against a running API server (`BASE_URL` defaults to `http://localhost:3001/api/v1`):
+
+```sh
+SUPERADMIN_EMAIL=superadmin@chowk.example SUPERADMIN_PASSWORD=your-password pnpm smoke:registration
+```
+
+The script prints raw HTTP responses (redacting `Set-Cookie` and `accessToken` values to their first 8 characters), uses timestamped emails and a random 24-hex `shopId`, and restores the original `selfRegistration` setting on exit. Note: `POST /auth/register` is rate-limited to 5 requests per IP per hour, so running all 6 registrations from a single IP against a default-throttled server will hit `429 COMMON_RATE_LIMITED` on the final step.
 
 ## Coverage thresholds and ratchet rule
 
