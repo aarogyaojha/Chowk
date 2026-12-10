@@ -36,6 +36,20 @@ export function shouldLookupPhoneLogin(
   return phoneEnabled && normalizedPhone !== null;
 }
 
+export function canCompletePhoneLogin(params: {
+  phoneEnabled: boolean;
+  verificationRequired: boolean;
+  phoneVerifiedAt: Date | null;
+}): boolean {
+  if (!params.phoneEnabled) {
+    return false;
+  }
+  if (params.verificationRequired && params.phoneVerifiedAt === null) {
+    return false;
+  }
+  return true;
+}
+
 export function toUserDto(doc: UserDocument): UserDto {
   return {
     id: doc._id.toString(),
@@ -155,6 +169,7 @@ export class AuthService {
         updatedAt: actor.updatedAt.toISOString(),
       },
       effectivePermissions: actor.effectivePermissions,
+      phoneVerified: Boolean(actor.phoneVerifiedAt),
     };
   }
 
@@ -164,12 +179,22 @@ export class AuthService {
       return this.userModel.findOne({ email: trimmed.toLowerCase(), deletedAt: null }).exec();
     }
     const normalizedPhone = normalizePhone(trimmed);
+    const settings = await this.settingsService.get();
+    if (!shouldLookupPhoneLogin(settings.phone.enabled, normalizedPhone)) {
+      return null;
+    }
+    const user = await this.userModel.findOne({ phone: normalizedPhone, deletedAt: null }).exec();
     if (
-      !shouldLookupPhoneLogin((await this.settingsService.get()).phone.enabled, normalizedPhone)
+      !user ||
+      !canCompletePhoneLogin({
+        phoneEnabled: settings.phone.enabled,
+        verificationRequired: settings.phone.verificationRequired,
+        phoneVerifiedAt: user.phoneVerifiedAt,
+      })
     ) {
       return null;
     }
-    return this.userModel.findOne({ phone: normalizedPhone, deletedAt: null }).exec();
+    return user;
   }
 
   private assertActiveStatus(status: UserStatus): void {

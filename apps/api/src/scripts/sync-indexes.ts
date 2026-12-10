@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import mongoose from "mongoose";
 import { AuditLog, AuditLogSchema } from "../audit/audit-log.schema";
+import { OtpChallenge, OtpChallengeSchema } from "../auth/otp-challenge.schema";
 import { RefreshToken, RefreshTokenSchema } from "../auth/refresh-token.schema";
 import { Role, RoleSchema } from "../roles/role.schema";
 import { PlatformSetting, PlatformSettingSchema } from "../settings/platform-setting.schema";
@@ -24,6 +25,7 @@ async function main(): Promise<void> {
       connection.model(User.name, UserSchema),
       connection.model(Role.name, RoleSchema),
       connection.model(RefreshToken.name, RefreshTokenSchema),
+      connection.model(OtpChallenge.name, OtpChallengeSchema),
       connection.model(AuditLog.name, AuditLogSchema),
       connection.model(PlatformSetting.name, PlatformSettingSchema),
     ];

@@ -20,11 +20,22 @@ import {
   AuthLogoutResponseDto,
   AuthMeResponseDto,
   AuthRefreshResponseDto,
+  ConfirmPhoneVerificationDto,
   LoginDto,
+  PhoneVerificationConfirmedResponseDto,
+  PhoneVerificationSentResponseDto,
   RegisterDto,
   RegistrationResponseDto,
 } from "./dto/auth.dto";
-import { REGISTER_THROTTLE_LIMIT, REGISTER_THROTTLE_TTL_MS } from "../rate-limit.constants";
+import {
+  OTP_CONFIRM_THROTTLE_LIMIT,
+  OTP_CONFIRM_THROTTLE_TTL_MS,
+  OTP_SEND_THROTTLE_LIMIT,
+  OTP_SEND_THROTTLE_TTL_MS,
+  REGISTER_THROTTLE_LIMIT,
+  REGISTER_THROTTLE_TTL_MS,
+} from "../rate-limit.constants";
+import { OtpService } from "./otp.service";
 import { RefreshTokenService } from "./refresh-token.service";
 
 export const REFRESH_COOKIE_NAME = "chowk_refresh";
@@ -37,6 +48,7 @@ export class AuthController {
 
   constructor(
     private readonly authService: AuthService,
+    private readonly otpService: OtpService,
     private readonly refreshTokenService: RefreshTokenService,
     configService: ConfigService,
   ) {
@@ -153,6 +165,58 @@ export class AuthController {
   )
   me(@CurrentUser() actor: AuthenticatedUser): AuthMeDto {
     return this.authService.me(actor);
+  }
+
+  @Post("phone/verification/send")
+  @HttpCode(200)
+  @Throttle({ default: { limit: OTP_SEND_THROTTLE_LIMIT, ttl: OTP_SEND_THROTTLE_TTL_MS } })
+  @ApiOperation({
+    summary: "Send phone verification OTP",
+    description:
+      "Requires an authenticated active user with a phone number. Sends a 6-digit verification code via SMS.",
+  })
+  @ApiEnvelopeResponse(PhoneVerificationSentResponseDto, {
+    description: "Verification code sent",
+  })
+  @ApiErrorResponses(
+    "AUTH_UNAUTHENTICATED",
+    "PHONE_DISABLED",
+    "SMS_DISABLED",
+    "PHONE_NOT_SET",
+    "PHONE_ALREADY_VERIFIED",
+    "COMMON_RATE_LIMITED",
+    "SMS_PROVIDER_UNAVAILABLE",
+    "SMS_SEND_FAILED",
+  )
+  sendPhoneVerification(
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request & { id?: string },
+  ) {
+    return this.otpService.sendPhoneVerification(user, req.id ?? "unknown");
+  }
+
+  @Post("phone/verification/confirm")
+  @HttpCode(200)
+  @Throttle({ default: { limit: OTP_CONFIRM_THROTTLE_LIMIT, ttl: OTP_CONFIRM_THROTTLE_TTL_MS } })
+  @ApiOperation({
+    summary: "Confirm phone verification OTP",
+    description: "Verifies the 6-digit OTP code and marks the authenticated user's phone verified.",
+  })
+  @ApiEnvelopeResponse(PhoneVerificationConfirmedResponseDto, {
+    description: "Phone verified successfully",
+  })
+  @ApiErrorResponses(
+    "AUTH_UNAUTHENTICATED",
+    "COMMON_VALIDATION_FAILED",
+    "AUTH_OTP_INVALID",
+    "COMMON_RATE_LIMITED",
+  )
+  confirmPhoneVerification(
+    @Body() dto: ConfirmPhoneVerificationDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request & { id?: string },
+  ) {
+    return this.otpService.confirmPhoneVerification(dto.code, user, req.id ?? "unknown");
   }
 
   private refreshCookieOptions(): CookieOptions {

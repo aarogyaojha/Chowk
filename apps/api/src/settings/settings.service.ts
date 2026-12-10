@@ -17,8 +17,17 @@ export function mergePlatformSettings(
   patch: PatchPlatformSettingsDto,
 ): PlatformSettings {
   return {
-    selfRegistration: patch.selfRegistration ?? current.selfRegistration,
-    phone: patch.phone ?? current.phone,
+    selfRegistration: patch.selfRegistration
+      ? { enabled: patch.selfRegistration.enabled ?? current.selfRegistration.enabled }
+      : current.selfRegistration,
+    phone: patch.phone
+      ? {
+          enabled: patch.phone.enabled ?? current.phone.enabled,
+          verificationRequired:
+            patch.phone.verificationRequired ?? current.phone.verificationRequired,
+        }
+      : current.phone,
+    sms: patch.sms ? { enabled: patch.sms.enabled ?? current.sms.enabled } : current.sms,
   };
 }
 
@@ -28,20 +37,36 @@ export class SettingsService {
     @InjectModel(PlatformSetting.name) private readonly model: Model<PlatformSettingDocument>,
     private readonly audit: AuditService,
   ) {}
+
   async get(): Promise<PlatformSettings> {
     const current = await this.model.findById("platform").lean().exec();
     return {
-      selfRegistration: current?.selfRegistration ?? DEFAULT_PLATFORM_SETTINGS.selfRegistration,
-      phone: current?.phone ?? DEFAULT_PLATFORM_SETTINGS.phone,
+      selfRegistration: {
+        enabled:
+          current?.selfRegistration?.enabled ?? DEFAULT_PLATFORM_SETTINGS.selfRegistration.enabled,
+      },
+      phone: {
+        enabled: current?.phone?.enabled ?? DEFAULT_PLATFORM_SETTINGS.phone.enabled,
+        verificationRequired:
+          current?.phone?.verificationRequired ??
+          DEFAULT_PLATFORM_SETTINGS.phone.verificationRequired,
+      },
+      sms: {
+        enabled: current?.sms?.enabled ?? DEFAULT_PLATFORM_SETTINGS.sms.enabled,
+      },
     };
   }
+
   async getPublic() {
     const settings = await this.get();
     return {
       selfRegistrationEnabled: settings.selfRegistration.enabled,
       phoneEnabled: settings.phone.enabled,
+      smsEnabled: settings.sms.enabled,
+      phoneVerificationRequired: settings.phone.verificationRequired,
     };
   }
+
   async patch(
     dto: PatchPlatformSettingsDto,
     actor: AuthenticatedUser,
@@ -49,7 +74,11 @@ export class SettingsService {
   ): Promise<PlatformSettings> {
     const before = await this.get();
     const after = mergePlatformSettings(before, dto);
-    if (!validatePlatformSettings(after).valid) throw new AppException("COMMON_VALIDATION_FAILED");
+    const validation = validatePlatformSettings(after);
+    if (!validation.valid) {
+      throw new AppException("COMMON_VALIDATION_FAILED", validation.details);
+    }
+
     const setFields: Record<string, unknown> = { updatedBy: new Types.ObjectId(actor.id) };
     if (dto.selfRegistration?.enabled !== undefined) {
       setFields["selfRegistration.enabled"] = dto.selfRegistration.enabled;
@@ -57,6 +86,13 @@ export class SettingsService {
     if (dto.phone?.enabled !== undefined) {
       setFields["phone.enabled"] = dto.phone.enabled;
     }
+    if (dto.phone?.verificationRequired !== undefined) {
+      setFields["phone.verificationRequired"] = dto.phone.verificationRequired;
+    }
+    if (dto.sms?.enabled !== undefined) {
+      setFields["sms.enabled"] = dto.sms.enabled;
+    }
+
     await this.model.updateOne({ _id: "platform" }, { $set: setFields }, { upsert: true }).exec();
     await this.audit.log({
       actorId: actor.id,

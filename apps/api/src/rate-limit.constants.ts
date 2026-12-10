@@ -2,3 +2,7 @@ export const THROTTLE_LIMIT = 60;
 export const THROTTLE_TTL_MS = 60_000;
 export const REGISTER_THROTTLE_LIMIT = 5;
 export const REGISTER_THROTTLE_TTL_MS = 60 * 60_000;
+export const OTP_SEND_THROTTLE_LIMIT = 10;
+export const OTP_SEND_THROTTLE_TTL_MS = 60 * 60_000;
+export const OTP_CONFIRM_THROTTLE_LIMIT = 15;
+export const OTP_CONFIRM_THROTTLE_TTL_MS = 15 * 60_000;

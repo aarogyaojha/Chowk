@@ -1,5 +1,13 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsEmail, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from "class-validator";
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  MinLength,
+} from "class-validator";
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import type { AuthLoginDto, AuthMeDto, AuthRefreshDto } from "@chowk/shared";
 import { UserResponseDto } from "../../users/dto/user.dto";
@@ -67,4 +75,33 @@ export class AuthMeResponseDto implements AuthMeDto {
 
   @ApiProperty({ type: [String], example: ["users:read", "roles:read"] })
   effectivePermissions!: string[];
+
+  @ApiProperty({ example: false })
+  phoneVerified!: boolean;
+}
+
+export class ConfirmPhoneVerificationDto {
+  @ApiProperty({ example: "123456" })
+  @IsString()
+  @Matches(/^\d{6}$/)
+  code!: string;
+}
+
+export class PhoneVerificationSentResponseDto {
+  @ApiProperty({ example: true })
+  sent!: boolean;
+
+  @ApiProperty({ format: "date-time" })
+  resendAvailableAt!: string;
+
+  @ApiProperty({ format: "date-time" })
+  expiresAt!: string;
+}
+
+export class PhoneVerificationConfirmedResponseDto {
+  @ApiProperty({ example: true })
+  phoneVerified!: boolean;
+
+  @ApiProperty({ format: "date-time" })
+  phoneVerifiedAt!: string;
 }

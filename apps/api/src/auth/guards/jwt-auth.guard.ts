@@ -89,6 +89,7 @@ export class JwtAuthGuard implements CanActivate {
       grantedPermissions: user.grantedPermissions,
       deniedPermissions: user.deniedPermissions,
       effectivePermissions,
+      phoneVerifiedAt: user.phoneVerifiedAt ?? null,
       lastLoginAt: user.lastLoginAt,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,

@@ -18,6 +18,7 @@ export interface AuthenticatedUser {
   grantedPermissions: string[];
   deniedPermissions: string[];
   effectivePermissions: string[];
+  phoneVerifiedAt?: Date | null;
   lastLoginAt: Date | null;
   createdAt: Date;
   updatedAt: Date;

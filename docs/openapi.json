@@ -20,6 +20,12 @@
               "AUTH_ACCOUNT_PENDING",
               "AUTH_REGISTRATION_DISABLED",
               "PHONE_DISABLED",
+              "PHONE_NOT_SET",
+              "PHONE_ALREADY_VERIFIED",
+              "SMS_DISABLED",
+              "SMS_PROVIDER_UNAVAILABLE",
+              "SMS_SEND_FAILED",
+              "AUTH_OTP_INVALID",
               "USER_NOT_PENDING",
               "USER_NOT_FOUND",
               "USER_EMAIL_TAKEN",
@@ -245,13 +251,18 @@
             },
             "type": "array"
           },
+          "phoneVerified": {
+            "example": false,
+            "type": "boolean"
+          },
           "user": {
             "$ref": "#/components/schemas/UserResponseDto"
           }
         },
         "required": [
           "user",
-          "effectivePermissions"
+          "effectivePermissions",
+          "phoneVerified"
         ],
         "type": "object"
       },
@@ -264,6 +275,18 @@
         },
         "required": [
           "accessToken"
+        ],
+        "type": "object"
+      },
+      "ConfirmPhoneVerificationDto": {
+        "properties": {
+          "code": {
+            "example": "123456",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
         ],
         "type": "object"
       },
@@ -481,9 +504,12 @@
       "PatchPlatformSettingsDto": {
         "properties": {
           "phone": {
-            "$ref": "#/components/schemas/ToggleDto"
+            "$ref": "#/components/schemas/PhoneSettingsPatchDto"
           },
           "selfRegistration": {
+            "$ref": "#/components/schemas/ToggleDto"
+          },
+          "sms": {
             "$ref": "#/components/schemas/ToggleDto"
           }
         },
@@ -516,18 +542,87 @@
         ],
         "type": "object"
       },
+      "PhoneSettingsDto": {
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "verificationRequired": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "verificationRequired"
+        ],
+        "type": "object"
+      },
+      "PhoneSettingsPatchDto": {
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "verificationRequired": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "PhoneVerificationConfirmedResponseDto": {
+        "properties": {
+          "phoneVerified": {
+            "example": true,
+            "type": "boolean"
+          },
+          "phoneVerifiedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phoneVerified",
+          "phoneVerifiedAt"
+        ],
+        "type": "object"
+      },
+      "PhoneVerificationSentResponseDto": {
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "resendAvailableAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sent": {
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sent",
+          "resendAvailableAt",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
       "PlatformSettingsResponseDto": {
         "properties": {
           "phone": {
-            "$ref": "#/components/schemas/ToggleDto"
+            "$ref": "#/components/schemas/PhoneSettingsDto"
           },
           "selfRegistration": {
+            "$ref": "#/components/schemas/ToggleDto"
+          },
+          "sms": {
             "$ref": "#/components/schemas/ToggleDto"
           }
         },
         "required": [
           "selfRegistration",
-          "phone"
+          "phone",
+          "sms"
         ],
         "type": "object"
       },
@@ -536,13 +631,21 @@
           "phoneEnabled": {
             "type": "boolean"
           },
+          "phoneVerificationRequired": {
+            "type": "boolean"
+          },
           "selfRegistrationEnabled": {
+            "type": "boolean"
+          },
+          "smsEnabled": {
             "type": "boolean"
           }
         },
         "required": [
           "selfRegistrationEnabled",
-          "phoneEnabled"
+          "phoneEnabled",
+          "smsEnabled",
+          "phoneVerificationRequired"
         ],
         "type": "object"
       },
@@ -1206,6 +1309,326 @@
           }
         },
         "summary": "Get current authenticated user",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/phone/verification/confirm": {
+      "post": {
+        "description": "Verifies the 6-digit OTP code and marks the authenticated user's phone verified.",
+        "operationId": "auth_confirm_phone_verification",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPhoneVerificationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PhoneVerificationConfirmedResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Phone verified successfully"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_OTP_INVALID": {
+                    "summary": "Verification code is invalid or expired",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_OTP_INVALID",
+                        "message": "Verification code is invalid or expired",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed; AUTH_OTP_INVALID: Verification code is invalid or expired"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_RATE_LIMITED": {
+                    "summary": "Request rate exceeded",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_RATE_LIMITED",
+                        "message": "Request rate exceeded",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_RATE_LIMITED: Request rate exceeded"
+          }
+        },
+        "summary": "Confirm phone verification OTP",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/phone/verification/send": {
+      "post": {
+        "description": "Requires an authenticated active user with a phone number. Sends a 6-digit verification code via SMS.",
+        "operationId": "auth_send_phone_verification",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PhoneVerificationSentResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Verification code sent"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "PHONE_ALREADY_VERIFIED": {
+                    "summary": "Phone number is already verified",
+                    "value": {
+                      "error": {
+                        "code": "PHONE_ALREADY_VERIFIED",
+                        "message": "Phone number is already verified",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "PHONE_DISABLED": {
+                    "summary": "Phone numbers are disabled",
+                    "value": {
+                      "error": {
+                        "code": "PHONE_DISABLED",
+                        "message": "Phone numbers are disabled",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "PHONE_NOT_SET": {
+                    "summary": "Phone number is not set",
+                    "value": {
+                      "error": {
+                        "code": "PHONE_NOT_SET",
+                        "message": "Phone number is not set",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "SMS_DISABLED": {
+                    "summary": "SMS notifications are disabled",
+                    "value": {
+                      "error": {
+                        "code": "SMS_DISABLED",
+                        "message": "SMS notifications are disabled",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "PHONE_DISABLED: Phone numbers are disabled; SMS_DISABLED: SMS notifications are disabled; PHONE_NOT_SET: Phone number is not set; PHONE_ALREADY_VERIFIED: Phone number is already verified"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_RATE_LIMITED": {
+                    "summary": "Request rate exceeded",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_RATE_LIMITED",
+                        "message": "Request rate exceeded",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_RATE_LIMITED: Request rate exceeded"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SMS_SEND_FAILED": {
+                    "summary": "Failed to send SMS message",
+                    "value": {
+                      "error": {
+                        "code": "SMS_SEND_FAILED",
+                        "message": "Failed to send SMS message",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SMS_SEND_FAILED: Failed to send SMS message"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SMS_PROVIDER_UNAVAILABLE": {
+                    "summary": "SMS provider is unavailable",
+                    "value": {
+                      "error": {
+                        "code": "SMS_PROVIDER_UNAVAILABLE",
+                        "message": "SMS provider is unavailable",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SMS_PROVIDER_UNAVAILABLE: SMS provider is unavailable"
+          }
+        },
+        "summary": "Send phone verification OTP",
         "tags": [
           "Auth"
         ]
