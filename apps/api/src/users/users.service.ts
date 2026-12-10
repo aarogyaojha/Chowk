@@ -187,7 +187,7 @@ export class UsersService {
     }
 
     const email = dto.email.trim().toLowerCase();
-    const existingEmail = await this.userModel.findOne({ email }).lean().exec();
+    const existingEmail = await this.userModel.findOne({ email, deletedAt: null }).lean().exec();
     if (existingEmail) {
       throw new AppException("USER_EMAIL_TAKEN");
     }
@@ -202,7 +202,7 @@ export class UsersService {
           { field: "phone", message: "Invalid phone number" },
         ]);
       }
-      const existingPhone = await this.userModel.findOne({ phone }).lean().exec();
+      const existingPhone = await this.userModel.findOne({ phone, deletedAt: null }).lean().exec();
       if (existingPhone) {
         throw new AppException("USER_PHONE_TAKEN");
       }
@@ -270,7 +270,7 @@ export class UsersService {
       const email = dto.email.trim().toLowerCase();
       if (email !== user.email) {
         const duplicate = await this.userModel
-          .findOne({ email, _id: { $ne: user._id } })
+          .findOne({ email, deletedAt: null, _id: { $ne: user._id } })
           .lean()
           .exec();
         if (duplicate) {
@@ -295,7 +295,7 @@ export class UsersService {
           ]);
         }
         const duplicate = await this.userModel
-          .findOne({ phone, _id: { $ne: user._id } })
+          .findOne({ phone, deletedAt: null, _id: { $ne: user._id } })
           .lean()
           .exec();
         if (duplicate) {

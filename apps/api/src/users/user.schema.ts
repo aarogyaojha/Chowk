@@ -6,10 +6,10 @@ export type UserDocument = HydratedDocument<User>;
 
 @Schema({ collection: "users", timestamps: true })
 export class User {
-  @Prop({ type: String, required: true, unique: true, lowercase: true, trim: true })
+  @Prop({ type: String, required: true, lowercase: true, trim: true })
   email!: string;
 
-  @Prop({ type: String, unique: true, sparse: true, trim: true })
+  @Prop({ type: String, trim: true })
   phone?: string | undefined;
 
   @Prop({ type: String, enum: ["ADMIN", "SELF"], default: "ADMIN" })
@@ -58,3 +58,19 @@ export class User {
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
+
+UserSchema.index(
+  { email: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { deletedAt: { $type: "null" } },
+  },
+);
+
+UserSchema.index(
+  { phone: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { deletedAt: { $type: "null" }, phone: { $type: "string" } },
+  },
+);

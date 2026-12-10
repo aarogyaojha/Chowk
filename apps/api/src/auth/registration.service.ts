@@ -42,7 +42,10 @@ export class RegistrationService {
 
     const passwordHash = await argon2.hash(dto.password, { type: argon2.argon2id });
     const duplicate = await this.userModel
-      .findOne({ $or: [{ email }, ...(normalizedPhone ? [{ phone: normalizedPhone }] : [])] })
+      .findOne({
+        deletedAt: null,
+        $or: [{ email }, ...(normalizedPhone ? [{ phone: normalizedPhone }] : [])],
+      })
       .lean()
       .exec();
     if (duplicate) {
@@ -74,7 +77,10 @@ export class RegistrationService {
     } catch (error) {
       if (!isDuplicateKeyError(error)) throw error;
       const conflict = await this.userModel
-        .findOne({ $or: [{ email }, ...(normalizedPhone ? [{ phone: normalizedPhone }] : [])] })
+        .findOne({
+          deletedAt: null,
+          $or: [{ email }, ...(normalizedPhone ? [{ phone: normalizedPhone }] : [])],
+        })
         .lean()
         .exec();
       if (conflict)
