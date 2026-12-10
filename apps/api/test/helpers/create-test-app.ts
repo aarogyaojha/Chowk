@@ -11,6 +11,7 @@ import { assertSafeTestDatabaseUri } from "./test-db-guard";
 
 export const TEST_ACCESS_SECRET = "e2e-access-secret-at-least-32-chars-long";
 export const TEST_REFRESH_SECRET = "e2e-refresh-secret-at-least-32-chars-long";
+export const TEST_OTP_SECRET = "e2e-otp-secret-at-least-32-chars-long-01";
 export const TEST_SUPERADMIN_EMAIL = "superadmin@chowk.test";
 export const TEST_SUPERADMIN_PASSWORD = "SuperadminPassword123!";
 
@@ -49,6 +50,9 @@ export interface CreateTestAppOptions {
   useRealThrottle?: boolean;
   dropDatabase?: boolean;
   enableSwagger?: boolean;
+  otpResendCooldown?: string;
+  otpMaxSendsPerHour?: number;
+  smsDailyLimit?: number;
 }
 
 export interface TestAppContext {
@@ -80,6 +84,13 @@ export async function createTestApp(options: CreateTestAppOptions = {}): Promise
   process.env.SUPERADMIN_PASSWORD = TEST_SUPERADMIN_PASSWORD;
   process.env.COOKIE_SECURE = "false";
   process.env.SWAGGER_ENABLED = enableSwagger ? "true" : "false";
+  process.env.SMS_PROVIDER = "memory";
+  process.env.OTP_SECRET = TEST_OTP_SECRET;
+  process.env.OTP_TTL = "10m";
+  process.env.OTP_MAX_ATTEMPTS = "5";
+  process.env.OTP_RESEND_COOLDOWN = options.otpResendCooldown ?? "60s";
+  process.env.OTP_MAX_SENDS_PER_HOUR = String(options.otpMaxSendsPerHour ?? 5);
+  process.env.SMS_DAILY_LIMIT = String(options.smsDailyLimit ?? 200);
 
   const { AppModule } = await import("../../src/app.module");
   const builder = Test.createTestingModule({

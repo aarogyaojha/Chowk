@@ -30,7 +30,8 @@ describe("platform settings and registration (e2e)", () => {
 
   const setSwitches = async (switches: {
     selfRegistration?: { enabled: boolean };
-    phone?: { enabled: boolean };
+    phone?: { enabled?: boolean; verificationRequired?: boolean };
+    sms?: { enabled?: boolean };
   }) => {
     await request(app.getHttpServer())
       .patch(`${api}/settings`)
@@ -79,18 +80,28 @@ describe("platform settings and registration (e2e)", () => {
   });
 
   it("serves public feature switches", async () => {
-    await setSwitches({ selfRegistration: { enabled: false }, phone: { enabled: true } });
+    await setSwitches({
+      selfRegistration: { enabled: false },
+      phone: { enabled: true, verificationRequired: false },
+      sms: { enabled: false },
+    });
     const publicSettings = await request(app.getHttpServer())
       .get(`${api}/settings/public`)
       .expect(200);
     expect(publicSettings.body.data).toEqual({
       selfRegistrationEnabled: false,
       phoneEnabled: true,
+      smsEnabled: false,
+      phoneVerificationRequired: false,
     });
   });
 
   it("enables self-registration via PATCH /settings", async () => {
-    await setSwitches({ selfRegistration: { enabled: false }, phone: { enabled: true } });
+    await setSwitches({
+      selfRegistration: { enabled: false },
+      phone: { enabled: true, verificationRequired: false },
+      sms: { enabled: false },
+    });
     const updated = await request(app.getHttpServer())
       .patch(`${api}/settings`)
       .set("Authorization", `Bearer ${superToken}`)
@@ -98,7 +109,8 @@ describe("platform settings and registration (e2e)", () => {
       .expect(200);
     expect(updated.body.data).toEqual({
       selfRegistration: { enabled: true },
-      phone: { enabled: true },
+      phone: { enabled: true, verificationRequired: false },
+      sms: { enabled: false },
     });
   });
 
@@ -329,6 +341,42 @@ describe("platform settings and registration (e2e)", () => {
       .expect(422);
   });
 
+  it("rejects invalid cross-field settings combinations with field details", async () => {
+    await setSwitches({
+      phone: { enabled: true, verificationRequired: false },
+      sms: { enabled: false },
+    });
+    await request(app.getHttpServer())
+      .patch(`${api}/settings`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({ sms: { enabled: true }, phone: { enabled: false } })
+      .expect(422)
+      .expect((r) => {
+        expect(r.body.error.code).toBe("COMMON_VALIDATION_FAILED");
+        expect(r.body.error.details).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ field: "sms.enabled" }),
+            expect.objectContaining({ field: "phone.enabled" }),
+          ]),
+        );
+      });
+
+    await request(app.getHttpServer())
+      .patch(`${api}/settings`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({ phone: { verificationRequired: true }, sms: { enabled: false } })
+      .expect(422)
+      .expect((r) => {
+        expect(r.body.error.code).toBe("COMMON_VALIDATION_FAILED");
+        expect(r.body.error.details).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ field: "phone.verificationRequired" }),
+            expect.objectContaining({ field: "sms.enabled" }),
+          ]),
+        );
+      });
+  });
+
   it("blocks a new phone on admin user create when phone.enabled is false", async () => {
     await setSwitches({ phone: { enabled: false } });
     await request(app.getHttpServer())
@@ -345,7 +393,10 @@ describe("platform settings and registration (e2e)", () => {
   });
 
   it("blocks a new phone on admin user update when phone.enabled is false", async () => {
-    await setSwitches({ phone: { enabled: true } });
+    await setSwitches({
+      phone: { enabled: true, verificationRequired: false },
+      sms: { enabled: false },
+    });
     const created = await request(app.getHttpServer())
       .post(`${api}/users`)
       .set("Authorization", `Bearer ${superToken}`)
@@ -375,7 +426,10 @@ describe("platform settings and registration (e2e)", () => {
   });
 
   it("returns generic AUTH_INVALID_CREDENTIALS for phone login when phone.enabled is false, identical to wrong password", async () => {
-    await setSwitches({ phone: { enabled: true } });
+    await setSwitches({
+      phone: { enabled: true, verificationRequired: false },
+      sms: { enabled: false },
+    });
     const phone = "+9779800000055";
     const email = uniqueEmail("phone-login-off");
     await request(app.getHttpServer())
@@ -408,7 +462,10 @@ describe("platform settings and registration (e2e)", () => {
   });
 
   it("leaves existing stored phone numbers untouched when phone.enabled is turned off", async () => {
-    await setSwitches({ phone: { enabled: true } });
+    await setSwitches({
+      phone: { enabled: true, verificationRequired: false },
+      sms: { enabled: false },
+    });
     const phone = "+9779800000022";
     const withPhone = await request(app.getHttpServer())
       .post(`${api}/users`)
@@ -430,7 +487,10 @@ describe("platform settings and registration (e2e)", () => {
   });
 
   it("allows clearing a phone number with null or empty even when phone.enabled is false", async () => {
-    await setSwitches({ phone: { enabled: true } });
+    await setSwitches({
+      phone: { enabled: true, verificationRequired: false },
+      sms: { enabled: false },
+    });
     const first = await request(app.getHttpServer())
       .post(`${api}/users`)
       .set("Authorization", `Bearer ${superToken}`)

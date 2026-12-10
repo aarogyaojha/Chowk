@@ -4,6 +4,8 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import request from "supertest";
+import { MemorySmsProvider } from "../../src/sms/drivers/memory-sms.provider";
+import { SMS_PROVIDER } from "../../src/sms/sms-provider.interface";
 import {
   createTestApp,
   TEST_SUPERADMIN_EMAIL,
@@ -236,6 +238,50 @@ describe("OpenAPI contract tests (e2e)", () => {
       .send({})
       .expect(200);
     assertMatchesContract("/users/{id}/reject", "post", 200, rejected.body);
+  });
+
+  it("validates phone verification send and confirm responses (200)", async () => {
+    const smsProvider = app.get<MemorySmsProvider>(SMS_PROVIDER);
+    smsProvider.clear();
+
+    await request(app.getHttpServer())
+      .patch(`${apiPath}/settings`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({ phone: { enabled: true }, sms: { enabled: true } })
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .post(`${apiPath}/users`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({
+        email: "contract-otp@chowk.test",
+        password: "ContractPassword123!",
+        name: "Contract OTP",
+        phone: "+9779806660001",
+      })
+      .expect(201);
+    const login = await loginAs(app, apiPath, "contract-otp@chowk.test", "ContractPassword123!");
+
+    const sendRes = await request(app.getHttpServer())
+      .post(`${apiPath}/auth/phone/verification/send`)
+      .set("Authorization", `Bearer ${login.accessToken}`)
+      .expect(200);
+    assertMatchesContract("/auth/phone/verification/send", "post", 200, sendRes.body);
+
+    const code = smsProvider.sent[0]!.message.match(/\b(\d{6})\b/)![1]!;
+    const confirmRes = await request(app.getHttpServer())
+      .post(`${apiPath}/auth/phone/verification/confirm`)
+      .set("Authorization", `Bearer ${login.accessToken}`)
+      .send({ code })
+      .expect(200);
+    assertMatchesContract("/auth/phone/verification/confirm", "post", 200, confirmRes.body);
+  });
+
+  it("rejects incomplete phone verification send response shapes", () => {
+    assertFailsContract("/auth/phone/verification/send", "post", 200, {
+      success: true,
+      data: { sent: true },
+    });
   });
 
   it("validates 401 error response on GET /auth/me", async () => {

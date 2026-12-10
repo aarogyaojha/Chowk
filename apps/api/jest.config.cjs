@@ -53,6 +53,14 @@ module.exports = {
       lines: 90,
       branches: 90,
     },
+    "./src/auth/otp.service.ts": {
+      lines: 90,
+      branches: 90,
+    },
+    "./src/sms/": {
+      lines: 90,
+      branches: 90,
+    },
   },
   projects: [
     {
