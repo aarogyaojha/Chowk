@@ -18,12 +18,26 @@ describe("platform settings and registration (e2e)", () => {
   let superToken: string;
   let shopToken: string;
   let shopRoleId: string;
+  let seq = 0;
+
+  const uniqueEmail = (prefix: string) => `${prefix}-${++seq}@chowk.test`;
   const registration = (email: string, phone?: string) => ({
     name: "New Merchant",
     email,
     password: "MerchantPassword123!",
     ...(phone ? { phone } : {}),
   });
+
+  const setSwitches = async (switches: {
+    selfRegistration?: { enabled: boolean };
+    phone?: { enabled: boolean };
+  }) => {
+    await request(app.getHttpServer())
+      .patch(`${api}/settings`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send(switches)
+      .expect(200);
+  };
 
   beforeAll(async () => {
     const context = await createTestApp();
@@ -59,11 +73,13 @@ describe("platform settings and registration (e2e)", () => {
     const login = await loginAs(app, api, shop.body.data.email, "ShopPassword123!");
     shopToken = login.accessToken;
   });
+
   afterAll(async () => {
     await app.close();
   });
 
-  it("serves public switches, enables registration, suppresses duplicates, and approves or rejects pending users", async () => {
+  it("serves public feature switches", async () => {
+    await setSwitches({ selfRegistration: { enabled: false }, phone: { enabled: true } });
     const publicSettings = await request(app.getHttpServer())
       .get(`${api}/settings/public`)
       .expect(200);
@@ -71,48 +87,87 @@ describe("platform settings and registration (e2e)", () => {
       selfRegistrationEnabled: false,
       phoneEnabled: true,
     });
-    await request(app.getHttpServer())
-      .post(`${api}/auth/register`)
-      .send(registration("reg-a@chowk.test"))
-      .expect(403)
-      .expect((r) => expect(r.body.error.code).toBe("AUTH_REGISTRATION_DISABLED"));
-    await request(app.getHttpServer())
+  });
+
+  it("enables self-registration via PATCH /settings", async () => {
+    await setSwitches({ selfRegistration: { enabled: false }, phone: { enabled: true } });
+    const updated = await request(app.getHttpServer())
       .patch(`${api}/settings`)
       .set("Authorization", `Bearer ${superToken}`)
       .send({ selfRegistration: { enabled: true } })
       .expect(200);
+    expect(updated.body.data).toEqual({
+      selfRegistration: { enabled: true },
+      phone: { enabled: true },
+    });
+  });
+
+  it("returns 403 when self-registration is disabled and 202 when enabled", async () => {
+    await setSwitches({ selfRegistration: { enabled: false }, phone: { enabled: true } });
+    await request(app.getHttpServer())
+      .post(`${api}/auth/register`)
+      .send(registration(uniqueEmail("reg-disabled")))
+      .expect(403)
+      .expect((r) => expect(r.body.error.code).toBe("AUTH_REGISTRATION_DISABLED"));
+
+    await setSwitches({ selfRegistration: { enabled: true } });
+    await request(app.getHttpServer())
+      .post(`${api}/auth/register`)
+      .send(registration(uniqueEmail("reg-enabled")))
+      .expect(202);
+  });
+
+  it("returns identical 202 body for duplicate email registrations", async () => {
+    await setSwitches({ selfRegistration: { enabled: true }, phone: { enabled: true } });
+    const email = uniqueEmail("dup-email");
     const first = await request(app.getHttpServer())
       .post(`${api}/auth/register`)
-      .send(registration("reg-a@chowk.test"))
+      .send(registration(email))
       .expect(202);
     const duplicate = await request(app.getHttpServer())
       .post(`${api}/auth/register`)
-      .send(registration("REG-A@chowk.test"))
+      .send(registration(email.toUpperCase()))
       .expect(202);
     expect(first.body.data).toEqual(duplicate.body.data);
+
+    const raceEmail = uniqueEmail("dup-email-race");
     const raced = await Promise.all(
       [1, 2].map(() =>
-        request(app.getHttpServer())
-          .post(`${api}/auth/register`)
-          .send(registration("register-race@chowk.test")),
+        request(app.getHttpServer()).post(`${api}/auth/register`).send(registration(raceEmail)),
       ),
     );
     expect(raced.map((response) => response.status)).toEqual([202, 202]);
     expect(raced[0]!.body.data).toEqual(raced[1]!.body.data);
     expect(
-      await connection.collection("users").countDocuments({ email: "register-race@chowk.test" }),
+      await connection.collection("users").countDocuments({ email: raceEmail, deletedAt: null }),
     ).toBe(1);
+  });
+
+  it("returns identical 202 body for duplicate phone registrations", async () => {
+    await setSwitches({ selfRegistration: { enabled: true }, phone: { enabled: true } });
+    const phone = "+9779800000011";
     const phoneFirst = await request(app.getHttpServer())
       .post(`${api}/auth/register`)
-      .send(registration("register-phone-dup1@chowk.test", "+9779800000011"))
+      .send(registration(uniqueEmail("dup-phone-1"), phone))
       .expect(202);
     const phoneDuplicate = await request(app.getHttpServer())
       .post(`${api}/auth/register`)
-      .send(registration("register-phone-dup2@chowk.test", "+9779800000011"))
+      .send(registration(uniqueEmail("dup-phone-2"), phone))
       .expect(202);
     expect(phoneFirst.body.data).toEqual(phoneDuplicate.body.data);
-    const pending = await connection.collection("users").findOne({ email: "reg-a@chowk.test" });
+  });
+
+  it("approves a pending user with 200, blocks pending login, and allows login after approval", async () => {
+    await setSwitches({ selfRegistration: { enabled: true }, phone: { enabled: true } });
+    const email = uniqueEmail("approve-flow");
+    await request(app.getHttpServer())
+      .post(`${api}/auth/register`)
+      .send(registration(email))
+      .expect(202);
+
+    const pending = await connection.collection("users").findOne({ email, deletedAt: null });
     expect(pending).toBeTruthy();
+
     const pendingList = await request(app.getHttpServer())
       .get(`${api}/users?status=PENDING`)
       .set("Authorization", `Bearer ${superToken}`)
@@ -120,16 +175,18 @@ describe("platform settings and registration (e2e)", () => {
     expect(
       pendingList.body.data.some((user: { id: string }) => user.id === pending!._id.toString()),
     ).toBe(true);
+
     await request(app.getHttpServer())
       .post(`${api}/auth/login`)
-      .send({ identifier: "reg-a@chowk.test", password: "wrong-password" })
+      .send({ identifier: email, password: "wrong-password" })
       .expect(401)
       .expect((r) => expect(r.body.error.code).toBe("AUTH_INVALID_CREDENTIALS"));
     await request(app.getHttpServer())
       .post(`${api}/auth/login`)
-      .send({ identifier: "reg-a@chowk.test", password: "MerchantPassword123!" })
+      .send({ identifier: email, password: "MerchantPassword123!" })
       .expect(403)
       .expect((r) => expect(r.body.error.code).toBe("AUTH_ACCOUNT_PENDING"));
+
     const approvePayload = { shopId: makeShopId(), roleIds: [shopRoleId] };
     const approvals = await Promise.all(
       [1, 2].map(() =>
@@ -139,49 +196,72 @@ describe("platform settings and registration (e2e)", () => {
           .send(approvePayload),
       ),
     );
-    expect(approvals.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(approvals.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(approvals.find((r) => r.status === 409)?.body.error.code).toBe("USER_NOT_PENDING");
-    const login = await loginAs(app, api, "reg-a@chowk.test", "MerchantPassword123!");
+
+    const login = await loginAs(app, api, email, "MerchantPassword123!");
     const me = await request(app.getHttpServer())
       .get(`${api}/auth/me`)
       .set("Authorization", `Bearer ${login.accessToken}`)
       .expect(200);
     expect(me.body.data.user.shopId).toBe(approvePayload.shopId);
     expect(me.body.data.user.roleIds).toEqual([shopRoleId]);
+  });
+
+  it("rejects a pending user with 200 and sets deletedAt", async () => {
+    await setSwitches({ selfRegistration: { enabled: true }, phone: { enabled: true } });
+    const email = uniqueEmail("reject-flow");
     await request(app.getHttpServer())
       .post(`${api}/auth/register`)
-      .send(registration("reg-b@chowk.test"))
+      .send(registration(email))
       .expect(202);
-    const pendingB = await connection.collection("users").findOne({ email: "reg-b@chowk.test" });
+    const pending = await connection.collection("users").findOne({ email, deletedAt: null });
     await request(app.getHttpServer())
-      .post(`${api}/users/${pendingB!._id}/reject`)
+      .post(`${api}/users/${pending!._id}/reject`)
       .set("Authorization", `Bearer ${superToken}`)
       .send({ reason: "Not eligible" })
-      .expect(201);
-    const rejected = await connection.collection("users").findOne({ _id: pendingB!._id });
+      .expect(200);
+    const rejected = await connection.collection("users").findOne({ _id: pending!._id });
     expect(rejected?.deletedAt).toBeTruthy();
   });
 
-  it("blocks platform settings and approval actions for a shop administrator", async () => {
-    for (const call of [
-      request(app.getHttpServer()).get(`${api}/settings`),
-      request(app.getHttpServer())
-        .patch(`${api}/settings`)
-        .send({ phone: { enabled: false } }),
-      request(app.getHttpServer())
-        .post(`${api}/users/${"000000000000000000000001"}/approve`)
-        .send({ shopId: makeShopId() }),
-      request(app.getHttpServer())
-        .post(`${api}/users/${"000000000000000000000001"}/reject`)
-        .send({}),
-    ])
-      await call
-        .set("Authorization", `Bearer ${shopToken}`)
-        .expect(403)
-        .expect((r) => expect(r.body.error.code).toBe("AUTH_FORBIDDEN"));
+  it("denies shop admin on GET /settings with AUTH_FORBIDDEN", async () => {
+    await request(app.getHttpServer())
+      .get(`${api}/settings`)
+      .set("Authorization", `Bearer ${shopToken}`)
+      .expect(403)
+      .expect((r) => expect(r.body.error.code).toBe("AUTH_FORBIDDEN"));
+  });
+
+  it("denies shop admin on PATCH /settings with AUTH_FORBIDDEN", async () => {
+    await request(app.getHttpServer())
+      .patch(`${api}/settings`)
+      .set("Authorization", `Bearer ${shopToken}`)
+      .send({ phone: { enabled: false } })
+      .expect(403)
+      .expect((r) => expect(r.body.error.code).toBe("AUTH_FORBIDDEN"));
+  });
+
+  it("denies shop admin on POST /users/:id/approve with AUTH_FORBIDDEN", async () => {
+    await request(app.getHttpServer())
+      .post(`${api}/users/000000000000000000000001/approve`)
+      .set("Authorization", `Bearer ${shopToken}`)
+      .send({ shopId: makeShopId() })
+      .expect(403)
+      .expect((r) => expect(r.body.error.code).toBe("AUTH_FORBIDDEN"));
+  });
+
+  it("denies shop admin on POST /users/:id/reject with AUTH_FORBIDDEN", async () => {
+    await request(app.getHttpServer())
+      .post(`${api}/users/000000000000000000000001/reject`)
+      .set("Authorization", `Bearer ${shopToken}`)
+      .send({})
+      .expect(403)
+      .expect((r) => expect(r.body.error.code).toBe("AUTH_FORBIDDEN"));
   });
 
   it("rejects PLATFORM roles and approval privilege escalation", async () => {
+    await setSwitches({ selfRegistration: { enabled: true }, phone: { enabled: true } });
     const platformRole = await request(app.getHttpServer())
       .post(`${api}/roles`)
       .set("Authorization", `Bearer ${superToken}`)
@@ -194,13 +274,14 @@ describe("platform settings and registration (e2e)", () => {
         }),
       )
       .expect(201);
+    const targetEmail = uniqueEmail("platform-role-target");
     await request(app.getHttpServer())
       .post(`${api}/auth/register`)
-      .send(registration("platform-role-target@chowk.test"))
+      .send(registration(targetEmail))
       .expect(202);
     const pending = await connection
       .collection("users")
-      .findOne({ email: "platform-role-target@chowk.test" });
+      .findOne({ email: targetEmail, deletedAt: null });
     await request(app.getHttpServer())
       .post(`${api}/users/${pending!._id}/approve`)
       .set("Authorization", `Bearer ${superToken}`)
@@ -224,7 +305,7 @@ describe("platform settings and registration (e2e)", () => {
       .post(`${api}/users`)
       .set("Authorization", `Bearer ${superToken}`)
       .send({
-        email: "narrow-approver@chowk.test",
+        email: uniqueEmail("narrow-approver"),
         password: "ApproverPassword123!",
         name: "Narrow Approver",
         roleIds: [approverRole.body.data.id],
@@ -240,54 +321,112 @@ describe("platform settings and registration (e2e)", () => {
       .expect((r) => expect(r.body.error.code).toBe("AUTH_FORBIDDEN"));
   });
 
-  it("rejects unknown settings keys and phone registration when disabled", async () => {
+  it("rejects unknown settings keys", async () => {
     await request(app.getHttpServer())
       .patch(`${api}/settings`)
       .set("Authorization", `Bearer ${superToken}`)
       .send({ unknown: true })
       .expect(422);
-    const withPhone = await request(app.getHttpServer())
-      .post(`${api}/users`)
-      .set("Authorization", `Bearer ${superToken}`)
-      .send({
-        email: "phone-switch-admin@chowk.test",
-        password: "PhonePassword123!",
-        name: "Phone User",
-        phone: "+9779800000022",
-      })
-      .expect(201);
-    await request(app.getHttpServer())
-      .patch(`${api}/settings`)
-      .set("Authorization", `Bearer ${superToken}`)
-      .send({ phone: { enabled: false } })
-      .expect(200);
-    await request(app.getHttpServer())
-      .post(`${api}/auth/register`)
-      .send(registration("reg-phone@chowk.test", "+9779800000099"))
-      .expect(409)
-      .expect((r) => expect(r.body.error.code).toBe("PHONE_DISABLED"));
+  });
+
+  it("blocks a new phone on admin user create when phone.enabled is false", async () => {
+    await setSwitches({ phone: { enabled: false } });
     await request(app.getHttpServer())
       .post(`${api}/users`)
       .set("Authorization", `Bearer ${superToken}`)
       .send({
-        email: "phone-switch-blocked@chowk.test",
+        email: uniqueEmail("phone-create-blocked"),
         password: "PhonePassword123!",
         name: "Blocked Phone",
         phone: "+9779800000033",
       })
       .expect(409)
       .expect((r) => expect(r.body.error.code).toBe("PHONE_DISABLED"));
+  });
+
+  it("blocks a new phone on admin user update when phone.enabled is false", async () => {
+    await setSwitches({ phone: { enabled: true } });
+    const created = await request(app.getHttpServer())
+      .post(`${api}/users`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({
+        email: uniqueEmail("phone-update-target"),
+        password: "PhonePassword123!",
+        name: "Update Target",
+      })
+      .expect(201);
+
+    await setSwitches({ phone: { enabled: false } });
     await request(app.getHttpServer())
-      .patch(`${api}/users/${withPhone.body.data.id}`)
+      .patch(`${api}/users/${created.body.data.id}`)
       .set("Authorization", `Bearer ${superToken}`)
       .send({ phone: "+9779800000044" })
       .expect(409)
       .expect((r) => expect(r.body.error.code).toBe("PHONE_DISABLED"));
+  });
+
+  it("blocks a new phone on registration when phone.enabled is false", async () => {
+    await setSwitches({ selfRegistration: { enabled: true }, phone: { enabled: false } });
     await request(app.getHttpServer())
+      .post(`${api}/auth/register`)
+      .send(registration(uniqueEmail("phone-reg-blocked"), "+9779800000099"))
+      .expect(409)
+      .expect((r) => expect(r.body.error.code).toBe("PHONE_DISABLED"));
+  });
+
+  it("returns generic AUTH_INVALID_CREDENTIALS for phone login when phone.enabled is false, identical to wrong password", async () => {
+    await setSwitches({ phone: { enabled: true } });
+    const phone = "+9779800000055";
+    const email = uniqueEmail("phone-login-off");
+    await request(app.getHttpServer())
+      .post(`${api}/users`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({
+        email,
+        password: "PhonePassword123!",
+        name: "Phone Login User",
+        phone,
+      })
+      .expect(201);
+
+    const wrongPasswordRes = await request(app.getHttpServer())
       .post(`${api}/auth/login`)
-      .send({ identifier: "9841234567", password: "wrong-password" })
-      .expect(401)
-      .expect((r) => expect(r.body.error.code).toBe("AUTH_INVALID_CREDENTIALS"));
+      .send({ identifier: email, password: "wrong-password" })
+      .expect(401);
+
+    await setSwitches({ phone: { enabled: false } });
+    const phoneOffRes = await request(app.getHttpServer())
+      .post(`${api}/auth/login`)
+      .send({ identifier: phone, password: "PhonePassword123!" })
+      .expect(401);
+
+    expect(phoneOffRes.body.error.code).toBe("AUTH_INVALID_CREDENTIALS");
+    expect({ ...phoneOffRes.body.error, requestId: undefined }).toEqual({
+      ...wrongPasswordRes.body.error,
+      requestId: undefined,
+    });
+  });
+
+  it("leaves existing stored phone numbers untouched when phone.enabled is turned off", async () => {
+    await setSwitches({ phone: { enabled: true } });
+    const phone = "+9779800000022";
+    const withPhone = await request(app.getHttpServer())
+      .post(`${api}/users`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .send({
+        email: uniqueEmail("phone-stored-untouched"),
+        password: "PhonePassword123!",
+        name: "Phone User",
+        phone,
+      })
+      .expect(201);
+
+    await setSwitches({ phone: { enabled: false } });
+    const fetched = await request(app.getHttpServer())
+      .get(`${api}/users/${withPhone.body.data.id}`)
+      .set("Authorization", `Bearer ${superToken}`)
+      .expect(200);
+    expect(fetched.body.data.phone).toBe(phone);
   });
 });
 

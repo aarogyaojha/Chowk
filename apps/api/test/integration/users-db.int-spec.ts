@@ -1,7 +1,7 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { getConnectionToken } from "@nestjs/mongoose";
 import { Types, type Connection } from "mongoose";
-import { PERMISSIONS, UserStatus } from "@chowk/shared";
+import { PERMISSIONS, RoleScope, SYSTEM_ROLE_SLUGS, UserStatus } from "@chowk/shared";
 import type { AuthenticatedUser } from "../../src/auth/auth.types";
 import { AppException } from "../../src/common/app-exception";
 import { UsersService } from "../../src/users/users.service";
@@ -53,6 +53,7 @@ describe("Users DB constraints & indexes (integration)", () => {
       key: Record<string, number>;
       unique?: boolean;
       sparse?: boolean;
+      partialFilterExpression?: Record<string, unknown>;
     }>;
     const roleIndexes = (await connection.collection("roles").indexes()) as Array<{
       key: Record<string, number>;
@@ -66,8 +67,16 @@ describe("Users DB constraints & indexes (integration)", () => {
 
     expect(userIndexes).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ key: { email: 1 }, unique: true }),
-        expect.objectContaining({ key: { phone: 1 }, unique: true, sparse: true }),
+        expect.objectContaining({
+          key: { email: 1 },
+          unique: true,
+          partialFilterExpression: { deletedAt: { $type: "null" } },
+        }),
+        expect.objectContaining({
+          key: { phone: 1 },
+          unique: true,
+          partialFilterExpression: { deletedAt: { $type: "null" }, phone: { $type: "string" } },
+        }),
       ]),
     );
     expect(roleIndexes).toEqual(
@@ -128,5 +137,138 @@ describe("Users DB constraints & indexes (integration)", () => {
     await usersService.update(user.id, { phone: "+9779801111123" }, superActor, "req-phone-update");
     const stored = await connection.collection("users").findOne({ email: user.email });
     expect(stored?.phoneVerifiedAt).toBeNull();
+  });
+
+  it("allows creating a user with the same email and phone after soft delete", async () => {
+    const email = "reuse-after-delete@chowk.test";
+    const phone = "+9779802222201";
+    const first = await usersService.create(
+      buildUserPayload({ email, phone }),
+      superActor,
+      "req-reuse-1",
+    );
+    await usersService.remove(first.id, superActor, "req-reuse-del");
+
+    const second = await usersService.create(
+      buildUserPayload({ email, phone }),
+      superActor,
+      "req-reuse-2",
+    );
+    expect(second.id).not.toBe(first.id);
+    expect(second.email).toBe(email);
+    expect(second.phone).toBe(phone);
+  });
+
+  it("allows multiple active users without a phone number", async () => {
+    const first = await usersService.create(
+      buildUserPayload({ email: "no-phone-1@chowk.test" }),
+      superActor,
+      "req-nophone-1",
+    );
+    const second = await usersService.create(
+      buildUserPayload({ email: "no-phone-2@chowk.test" }),
+      superActor,
+      "req-nophone-2",
+    );
+    expect(first.phone).toBeNull();
+    expect(second.phone).toBeNull();
+  });
+
+  it("gives exactly one success and one USER_NOT_PENDING on concurrent approves with winning roles and shopId", async () => {
+    const shopAdminRole = await connection
+      .collection("roles")
+      .findOne({ slug: SYSTEM_ROLE_SLUGS.SHOP_ADMIN, scope: RoleScope.SHOP });
+    const altRoleRes = await connection.collection("roles").insertOne({
+      name: "Concurrent Alt Shop Role",
+      slug: "concurrent-alt-shop-role",
+      scope: RoleScope.SHOP,
+      permissions: ["users:read"],
+      isSystem: false,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    const pending = await usersService.create(
+      buildUserPayload({ email: "concurrent-approve@chowk.test", status: UserStatus.PENDING }),
+      superActor,
+      "req-conc-create",
+    );
+    const shopIdA = new Types.ObjectId().toString();
+    const shopIdB = new Types.ObjectId().toString();
+    const roleIdA = shopAdminRole!._id.toString();
+    const roleIdB = altRoleRes.insertedId.toString();
+
+    const results = await Promise.allSettled([
+      usersService.approve(
+        pending.id,
+        { shopId: shopIdA, roleIds: [roleIdA] },
+        superActor,
+        "req-conc-a",
+      ),
+      usersService.approve(
+        pending.id,
+        { shopId: shopIdB, roleIds: [roleIdB] },
+        superActor,
+        "req-conc-b",
+      ),
+    ]);
+
+    const fulfilled = results.filter((r) => r.status === "fulfilled");
+    const rejected = results.filter((r) => r.status === "rejected");
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0]!.reason).toBeInstanceOf(AppException);
+    expect((rejected[0]!.reason as AppException).errorCode).toBe("USER_NOT_PENDING");
+
+    const winner = (
+      fulfilled[0] as PromiseFulfilledResult<{ shopId: string | null; roleIds: string[] }>
+    ).value;
+    const finalUser = await usersService.findOne(pending.id, superActor);
+    expect(finalUser.status).toBe(UserStatus.ACTIVE);
+    expect(finalUser.shopId).toBe(winner.shopId);
+    expect(finalUser.roleIds).toEqual(winner.roleIds);
+  });
+
+  it("returns USER_NOT_PENDING when approving an ACTIVE user", async () => {
+    const active = await usersService.create(
+      buildUserPayload({ email: "approve-active@chowk.test", status: UserStatus.ACTIVE }),
+      superActor,
+      "req-app-active",
+    );
+    await expect(
+      usersService.approve(
+        active.id,
+        { shopId: new Types.ObjectId().toString() },
+        superActor,
+        "req-app-active-2",
+      ),
+    ).rejects.toMatchObject({ errorCode: "USER_NOT_PENDING" });
+  });
+
+  it("returns USER_NOT_PENDING when rejecting a non-pending user", async () => {
+    const active = await usersService.create(
+      buildUserPayload({ email: "reject-active@chowk.test", status: UserStatus.ACTIVE }),
+      superActor,
+      "req-rej-active",
+    );
+    await expect(
+      usersService.reject(active.id, "Not pending", superActor, "req-rej-active-2"),
+    ).rejects.toMatchObject({ errorCode: "USER_NOT_PENDING" });
+  });
+
+  it("returns USER_NOT_FOUND when approving a rejected (soft-deleted) user", async () => {
+    const pending = await usersService.create(
+      buildUserPayload({ email: "reject-then-approve@chowk.test", status: UserStatus.PENDING }),
+      superActor,
+      "req-rej-app-1",
+    );
+    await usersService.reject(pending.id, "Rejected first", superActor, "req-rej-app-2");
+    await expect(
+      usersService.approve(
+        pending.id,
+        { shopId: new Types.ObjectId().toString() },
+        superActor,
+        "req-rej-app-3",
+      ),
+    ).rejects.toMatchObject({ errorCode: "USER_NOT_FOUND" });
   });
 });

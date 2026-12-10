@@ -1,5 +1,14 @@
+import * as argon2 from "argon2";
 import { UserStatus } from "@chowk/shared";
 import { isDuplicateKeyError, RegistrationService } from "./registration.service";
+
+jest.mock("argon2", () => {
+  const actual = jest.requireActual<typeof import("argon2")>("argon2");
+  return {
+    ...actual,
+    hash: jest.fn((...args: Parameters<typeof actual.hash>) => actual.hash(...args)),
+  };
+});
 
 const query = (value: unknown) => ({ lean: () => ({ exec: async () => value }) });
 
@@ -120,6 +129,24 @@ describe("RegistrationService", () => {
     const error = new Error("database unavailable");
     users.create.mockRejectedValue(error);
     await expect(service.register(dto, "req")).rejects.toBe(error);
+  });
+
+  it("executes password hashing on both fresh and duplicate registrations so timing paths match", async () => {
+    const hashSpy = argon2.hash as jest.Mock;
+    settings.get.mockResolvedValue({
+      selfRegistration: { enabled: true },
+      phone: { enabled: true },
+    });
+    users.findOne.mockReturnValueOnce(query(null));
+    users.create.mockResolvedValue({});
+    await service.register(dto, "req-fresh");
+    expect(hashSpy).toHaveBeenCalledTimes(1);
+
+    hashSpy.mockClear();
+    const duplicate = { _id: { toString: () => "65f1a2b3c4d5e6f7a8b9c0d0" } };
+    users.findOne.mockReturnValueOnce(query(duplicate));
+    await service.register(dto, "req-dup");
+    expect(hashSpy).toHaveBeenCalledTimes(1);
   });
 
   it("recognizes only Mongo duplicate key errors", () => {
