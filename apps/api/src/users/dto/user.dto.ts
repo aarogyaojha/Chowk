@@ -149,6 +149,26 @@ export class AssignUserPermissionsDto {
   deny!: string[];
 }
 
+export class ApproveUserDto {
+  @ApiProperty({ description: "Shop ID to assign to the approved user" })
+  @IsMongoId()
+  shopId!: string;
+  @ApiPropertyOptional({ type: [String] })
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsMongoId({ each: true })
+  roleIds?: string[];
+}
+
+export class RejectUserDto {
+  @ApiPropertyOptional({ maxLength: 300 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  reason?: string;
+}
+
 export class UserResponseDto implements UserDto {
   @ApiProperty({ example: "65f1a2b3c4d5e6f7a8b9c0d0" })
   id!: string;

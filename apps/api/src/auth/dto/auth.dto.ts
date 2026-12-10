@@ -1,5 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsNotEmpty, IsString } from "class-validator";
+import { IsEmail, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from "class-validator";
+import { ApiPropertyOptional } from "@nestjs/swagger";
 import type { AuthLoginDto, AuthMeDto, AuthRefreshDto } from "@chowk/shared";
 import { UserResponseDto } from "../../users/dto/user.dto";
 
@@ -16,6 +17,27 @@ export class LoginDto {
   @IsString()
   @IsNotEmpty()
   password!: string;
+}
+
+export class RegisterDto {
+  @ApiProperty({ minLength: 2, maxLength: 100 })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  name!: string;
+  @ApiProperty({ format: "email" }) @IsEmail() email!: string;
+  @ApiProperty({ minLength: 8, maxLength: 128 })
+  @IsString()
+  @MinLength(8)
+  @MaxLength(128)
+  password!: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() phone?: string;
+  @ApiPropertyOptional({ maxLength: 500 }) @IsOptional() @IsString() @MaxLength(500) note?: string;
+}
+
+export class RegistrationResponseDto {
+  @ApiProperty({ example: "Registration received. An administrator will review your account." })
+  message!: string;
 }
 
 export class AuthLoginResponseDto implements AuthLoginDto {

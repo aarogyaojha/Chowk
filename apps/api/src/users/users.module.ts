@@ -5,10 +5,12 @@ import { Role, RoleSchema } from "../roles/role.schema";
 import { User, UserSchema } from "./user.schema";
 import { UsersController } from "./users.controller";
 import { UsersService } from "./users.service";
+import { SettingsModule } from "../settings/settings.module";
 
 @Module({
   imports: [
     AuthModule,
+    SettingsModule,
     MongooseModule.forFeature([
       { name: User.name, schema: UserSchema },
       { name: Role.name, schema: RoleSchema },

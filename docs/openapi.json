@@ -18,6 +18,9 @@
               "AUTH_FORBIDDEN",
               "AUTH_ACCOUNT_DISABLED",
               "AUTH_ACCOUNT_PENDING",
+              "AUTH_REGISTRATION_DISABLED",
+              "PHONE_DISABLED",
+              "USER_NOT_PENDING",
               "USER_NOT_FOUND",
               "USER_EMAIL_TAKEN",
               "USER_PHONE_TAKEN",
@@ -125,6 +128,24 @@
         },
         "required": [
           "success"
+        ],
+        "type": "object"
+      },
+      "ApproveUserDto": {
+        "properties": {
+          "roleIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "shopId": {
+            "description": "Shop ID to assign to the approved user",
+            "type": "string"
+          }
+        },
+        "required": [
+          "shopId"
         ],
         "type": "object"
       },
@@ -457,6 +478,17 @@
         ],
         "type": "object"
       },
+      "PatchPlatformSettingsDto": {
+        "properties": {
+          "phone": {
+            "$ref": "#/components/schemas/ToggleDto"
+          },
+          "selfRegistration": {
+            "$ref": "#/components/schemas/ToggleDto"
+          }
+        },
+        "type": "object"
+      },
       "PermissionResponseDto": {
         "properties": {
           "description": {
@@ -482,6 +514,88 @@
           "scope",
           "description"
         ],
+        "type": "object"
+      },
+      "PlatformSettingsResponseDto": {
+        "properties": {
+          "phone": {
+            "$ref": "#/components/schemas/ToggleDto"
+          },
+          "selfRegistration": {
+            "$ref": "#/components/schemas/ToggleDto"
+          }
+        },
+        "required": [
+          "selfRegistration",
+          "phone"
+        ],
+        "type": "object"
+      },
+      "PublicSettingsResponseDto": {
+        "properties": {
+          "phoneEnabled": {
+            "type": "boolean"
+          },
+          "selfRegistrationEnabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "selfRegistrationEnabled",
+          "phoneEnabled"
+        ],
+        "type": "object"
+      },
+      "RegisterDto": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 2,
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 8,
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "type": "object"
+      },
+      "RegistrationResponseDto": {
+        "properties": {
+          "message": {
+            "example": "Registration received. An administrator will review your account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "RejectUserDto": {
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "RoleResponseDto": {
@@ -554,6 +668,17 @@
           "SHOP"
         ],
         "type": "string"
+      },
+      "ToggleDto": {
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "type": "object"
       },
       "UpdateRoleDto": {
         "properties": {
@@ -1200,6 +1325,153 @@
         },
         "security": [],
         "summary": "Rotate refresh token and issue new access token",
+        "tags": [
+          "Auth"
+        ],
+        "x-public": true
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "operationId": "auth_register",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/RegistrationResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_REGISTRATION_DISABLED": {
+                    "summary": "Self registration is disabled",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_REGISTRATION_DISABLED",
+                        "message": "Self registration is disabled",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_REGISTRATION_DISABLED: Self registration is disabled"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "PHONE_DISABLED": {
+                    "summary": "Phone numbers are disabled",
+                    "value": {
+                      "error": {
+                        "code": "PHONE_DISABLED",
+                        "message": "Phone numbers are disabled",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "PHONE_DISABLED: Phone numbers are disabled"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_RATE_LIMITED": {
+                    "summary": "Request rate exceeded",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_RATE_LIMITED",
+                        "message": "Request rate exceeded",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_RATE_LIMITED: Request rate exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Submit a self-registration for approval",
         "tags": [
           "Auth"
         ],
@@ -2053,6 +2325,202 @@
         ]
       }
     },
+    "/settings": {
+      "get": {
+        "operationId": "settings_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PlatformSettingsResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          }
+        },
+        "summary": "Read platform settings",
+        "tags": [
+          "Settings"
+        ]
+      },
+      "patch": {
+        "operationId": "settings_patch",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchPlatformSettingsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PlatformSettingsResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed"
+          }
+        },
+        "summary": "Update platform settings",
+        "tags": [
+          "Settings"
+        ]
+      }
+    },
+    "/settings/public": {
+      "get": {
+        "operationId": "settings_get_public",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PublicSettingsResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          }
+        },
+        "security": [],
+        "summary": "Read public feature switches",
+        "tags": [
+          "Settings"
+        ],
+        "x-public": true
+      }
+    },
     "/users": {
       "get": {
         "description": "Requires users:read. Lists users scoped to the authenticated actor's tenant.",
@@ -2882,6 +3350,182 @@
         ]
       }
     },
+    "/users/{id}/approve": {
+      "post": {
+        "operationId": "users_approve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveUserDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/UserResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "ROLE_NOT_FOUND": {
+                    "summary": "Role does not exist",
+                    "value": {
+                      "error": {
+                        "code": "ROLE_NOT_FOUND",
+                        "message": "Role does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "USER_NOT_FOUND": {
+                    "summary": "User does not exist",
+                    "value": {
+                      "error": {
+                        "code": "USER_NOT_FOUND",
+                        "message": "User does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "USER_NOT_FOUND: User does not exist; ROLE_NOT_FOUND: Role does not exist"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "USER_NOT_PENDING": {
+                    "summary": "User is not pending approval",
+                    "value": {
+                      "error": {
+                        "code": "USER_NOT_PENDING",
+                        "message": "User is not pending approval",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "USER_NOT_PENDING: User is not pending approval"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "USER_SCOPE_INVALID": {
+                    "summary": "User scope configuration is invalid",
+                    "value": {
+                      "error": {
+                        "code": "USER_SCOPE_INVALID",
+                        "message": "User scope configuration is invalid",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed; USER_SCOPE_INVALID: User scope configuration is invalid"
+          }
+        },
+        "summary": "Approve a pending registration",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
     "/users/{id}/permissions": {
       "put": {
         "description": "Requires users:assign-permissions. Replaces the user's granted and denied permission overrides.",
@@ -3045,6 +3689,131 @@
           }
         },
         "summary": "Assign permission overrides to user",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/users/{id}/reject": {
+      "post": {
+        "operationId": "users_reject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectUserDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/DeletedResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "USER_NOT_FOUND": {
+                    "summary": "User does not exist",
+                    "value": {
+                      "error": {
+                        "code": "USER_NOT_FOUND",
+                        "message": "User does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "USER_NOT_FOUND: User does not exist"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "USER_NOT_PENDING": {
+                    "summary": "User is not pending approval",
+                    "value": {
+                      "error": {
+                        "code": "USER_NOT_PENDING",
+                        "message": "User is not pending approval",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "USER_NOT_PENDING: User is not pending approval"
+          }
+        },
+        "summary": "Reject a pending registration",
         "tags": [
           "Users"
         ]

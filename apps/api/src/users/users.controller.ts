@@ -19,6 +19,8 @@ import {
   ListUsersQueryDto,
   UpdateUserDto,
   UserResponseDto,
+  ApproveUserDto,
+  RejectUserDto,
 } from "./dto/user.dto";
 import { UsersService } from "./users.service";
 
@@ -26,6 +28,41 @@ import { UsersService } from "./users.service";
 @Controller("users")
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
+
+  @Post(":id/approve")
+  @RequirePermissions("users:approve")
+  @ApiOperation({ summary: "Approve a pending registration" })
+  @ApiEnvelopeResponse(UserResponseDto)
+  @ApiErrorResponses(
+    "AUTH_FORBIDDEN",
+    "COMMON_VALIDATION_FAILED",
+    "USER_NOT_FOUND",
+    "USER_NOT_PENDING",
+    "ROLE_NOT_FOUND",
+    "USER_SCOPE_INVALID",
+  )
+  approve(
+    @Param("id") id: string,
+    @Body() dto: ApproveUserDto,
+    @CurrentUser() actor: AuthenticatedUser,
+    @Req() req: RequestWithId,
+  ) {
+    return this.usersService.approve(id, dto, actor, req.id ?? "unknown");
+  }
+
+  @Post(":id/reject")
+  @RequirePermissions("users:approve")
+  @ApiOperation({ summary: "Reject a pending registration" })
+  @ApiEnvelopeResponse(DeletedResponseDto)
+  @ApiErrorResponses("AUTH_FORBIDDEN", "USER_NOT_FOUND", "USER_NOT_PENDING")
+  reject(
+    @Param("id") id: string,
+    @Body() dto: RejectUserDto,
+    @CurrentUser() actor: AuthenticatedUser,
+    @Req() req: RequestWithId,
+  ) {
+    return this.usersService.reject(id, dto.reason, actor, req.id ?? "unknown");
+  }
 
   @Get()
   @RequirePermissions("users:read")

@@ -21,7 +21,10 @@ import {
   AuthMeResponseDto,
   AuthRefreshResponseDto,
   LoginDto,
+  RegisterDto,
+  RegistrationResponseDto,
 } from "./dto/auth.dto";
+import { REGISTER_THROTTLE_LIMIT, REGISTER_THROTTLE_TTL_MS } from "../rate-limit.constants";
 import { RefreshTokenService } from "./refresh-token.service";
 
 export const REFRESH_COOKIE_NAME = "chowk_refresh";
@@ -38,6 +41,23 @@ export class AuthController {
     configService: ConfigService,
   ) {
     this.cookieSecure = configService.get<boolean>("COOKIE_SECURE") ?? false;
+  }
+
+  @Public()
+  @ApiPublicRoute()
+  @Post("register")
+  @HttpCode(202)
+  @Throttle({ default: { limit: REGISTER_THROTTLE_LIMIT, ttl: REGISTER_THROTTLE_TTL_MS } })
+  @ApiOperation({ summary: "Submit a self-registration for approval" })
+  @ApiEnvelopeResponse(RegistrationResponseDto, { status: 202 })
+  @ApiErrorResponses(
+    "AUTH_REGISTRATION_DISABLED",
+    "PHONE_DISABLED",
+    "COMMON_VALIDATION_FAILED",
+    "COMMON_RATE_LIMITED",
+  )
+  register(@Body() dto: RegisterDto, @Req() req: Request & { id?: string }) {
+    return this.authService.register(dto, req.id ?? "unknown");
   }
 
   @Public()

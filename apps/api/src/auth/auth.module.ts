@@ -8,9 +8,12 @@ import { JwtAuthGuard } from "./guards/jwt-auth.guard";
 import { PermissionsGuard } from "./guards/permissions.guard";
 import { RefreshToken, RefreshTokenSchema } from "./refresh-token.schema";
 import { RefreshTokenService } from "./refresh-token.service";
+import { SettingsModule } from "../settings/settings.module";
+import { RegistrationService } from "./registration.service";
 
 @Module({
   imports: [
+    SettingsModule,
     MongooseModule.forFeature([
       { name: User.name, schema: UserSchema },
       { name: Role.name, schema: RoleSchema },
@@ -18,7 +21,13 @@ import { RefreshTokenService } from "./refresh-token.service";
     ]),
   ],
   controllers: [AuthController],
-  providers: [AuthService, RefreshTokenService, JwtAuthGuard, PermissionsGuard],
+  providers: [
+    AuthService,
+    RegistrationService,
+    RefreshTokenService,
+    JwtAuthGuard,
+    PermissionsGuard,
+  ],
   exports: [AuthService, RefreshTokenService, JwtAuthGuard, PermissionsGuard],
 })
 export class AuthModule {}

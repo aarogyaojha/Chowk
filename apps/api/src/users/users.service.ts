@@ -26,8 +26,10 @@ import type {
   CreateUserDto,
   ListUsersQueryDto,
   UpdateUserDto,
+  ApproveUserDto,
 } from "./dto/user.dto";
 import { User, type UserDocument } from "./user.schema";
+import { SettingsService } from "../settings/settings.service";
 
 @Injectable()
 export class UsersService {
@@ -36,7 +38,83 @@ export class UsersService {
     @InjectModel(Role.name) private readonly roleModel: Model<RoleDocument>,
     private readonly auditService: AuditService,
     private readonly refreshTokenService: RefreshTokenService,
+    private readonly settingsService: SettingsService,
   ) {}
+
+  async approve(
+    id: string,
+    dto: ApproveUserDto,
+    actor: AuthenticatedUser,
+    requestId: string,
+  ): Promise<UserDto> {
+    const user = await this.findByIdOrThrow(id);
+    if (user.status !== UserStatus.PENDING) throw new AppException("USER_NOT_PENDING");
+    if (!Types.ObjectId.isValid(dto.shopId)) throw new AppException("USER_SCOPE_INVALID");
+    const roleIds = dto.roleIds ?? [];
+    const roles = roleIds.length
+      ? await this.loadAndValidateRoles(roleIds, RoleScope.SHOP)
+      : await this.loadAndValidateRoles([await this.defaultShopAdminId()], RoleScope.SHOP);
+    this.assertCanAssign(actor, roles, []);
+    const result = await this.userModel
+      .updateOne(
+        { _id: user._id, status: UserStatus.PENDING, deletedAt: null },
+        {
+          $set: {
+            status: UserStatus.ACTIVE,
+            shopId: new Types.ObjectId(dto.shopId),
+            roleIds: roles.map((r) => r._id),
+          },
+        },
+      )
+      .exec();
+    if (result.modifiedCount !== 1) throw new AppException("USER_NOT_PENDING");
+    await this.auditService.log({
+      actorId: actor.id,
+      action: "USER_APPROVE",
+      targetType: "USER",
+      targetId: id,
+      shopId: dto.shopId,
+      changes: { status: UserStatus.ACTIVE, shopId: dto.shopId, roleIds },
+      requestId,
+    });
+    return toUserDto(await this.findByIdOrThrow(id));
+  }
+
+  async reject(
+    id: string,
+    reason: string | undefined,
+    actor: AuthenticatedUser,
+    requestId: string,
+  ): Promise<{ deleted: true }> {
+    const user = await this.findByIdOrThrow(id);
+    if (user.status !== UserStatus.PENDING) throw new AppException("USER_NOT_PENDING");
+    const result = await this.userModel
+      .updateOne(
+        { _id: user._id, status: UserStatus.PENDING, deletedAt: null },
+        { $set: { deletedAt: new Date() } },
+      )
+      .exec();
+    if (result.modifiedCount !== 1) throw new AppException("USER_NOT_PENDING");
+    await this.refreshTokenService.revokeAllForUser(user._id);
+    await this.auditService.log({
+      actorId: actor.id,
+      action: "USER_REJECT",
+      targetType: "USER",
+      targetId: id,
+      shopId: null,
+      changes: { reason: reason ?? null, deletedAt: new Date().toISOString() },
+      requestId,
+    });
+    return { deleted: true };
+  }
+
+  private async defaultShopAdminId(): Promise<string> {
+    const role = await this.roleModel
+      .findOne({ slug: SYSTEM_ROLE_SLUGS.SHOP_ADMIN, scope: RoleScope.SHOP })
+      .exec();
+    if (!role) throw new AppException("ROLE_NOT_FOUND");
+    return role._id.toString();
+  }
 
   async findAll(
     query: ListUsersQueryDto,
@@ -116,6 +194,8 @@ export class UsersService {
 
     let normalizedPhone: string | undefined;
     if (dto.phone !== undefined && dto.phone.trim() !== "") {
+      if (!(await this.settingsService.get()).phone.enabled)
+        throw new AppException("PHONE_DISABLED");
       const phone = normalizePhone(dto.phone);
       if (!phone) {
         throw new AppException("COMMON_VALIDATION_FAILED", [
@@ -201,7 +281,11 @@ export class UsersService {
     }
 
     if (dto.phone !== undefined) {
+      const requestedPhone = dto.phone && dto.phone.trim() ? normalizePhone(dto.phone) : undefined;
+      if (!(await this.settingsService.get()).phone.enabled && requestedPhone !== user.phone)
+        throw new AppException("PHONE_DISABLED");
       if (dto.phone === null || dto.phone.trim() === "") {
+        if (user.phone) user.phoneVerifiedAt = null;
         user.phone = undefined;
       } else {
         const phone = normalizePhone(dto.phone);
@@ -217,6 +301,7 @@ export class UsersService {
         if (duplicate) {
           throw new AppException("USER_PHONE_TAKEN");
         }
+        if (phone !== user.phone) user.phoneVerifiedAt = null;
         user.phone = phone;
       }
     }

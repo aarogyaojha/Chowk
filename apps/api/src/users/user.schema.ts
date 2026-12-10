@@ -12,6 +12,15 @@ export class User {
   @Prop({ type: String, unique: true, sparse: true, trim: true })
   phone?: string | undefined;
 
+  @Prop({ type: String, enum: ["ADMIN", "SELF"], default: "ADMIN" })
+  registeredVia!: "ADMIN" | "SELF";
+
+  @Prop({ type: String, maxlength: 500 })
+  registrationNote?: string;
+
+  @Prop({ type: Date, default: null })
+  phoneVerifiedAt!: Date | null;
+
   @Prop({ type: String, required: true })
   passwordHash!: string;
 

@@ -20,11 +20,21 @@ import { AppException } from "../common/app-exception";
 import { computeEffectivePermissions } from "../permissions/effective-permissions";
 import { Role, type RoleDocument } from "../roles/role.schema";
 import { User, type UserDocument } from "../users/user.schema";
+import { SettingsService } from "../settings/settings.service";
+import type { RegisterDto } from "./dto/auth.dto";
+import { RegistrationService } from "./registration.service";
 import type { AuthenticatedUser, JwtAccessPayload } from "./auth.types";
 import { parseTtlToMs, RefreshTokenService } from "./refresh-token.service";
 
 const DUMMY_ARGON2_HASH =
   "$argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHRzb21lc2FsdA$RdescudvJCsgt3ub+b+dWRWJTmaaJObG";
+
+export function shouldLookupPhoneLogin(
+  phoneEnabled: boolean,
+  normalizedPhone: string | null,
+): boolean {
+  return phoneEnabled && normalizedPhone !== null;
+}
 
 export function toUserDto(doc: UserDocument): UserDto {
   return {
@@ -53,6 +63,8 @@ export class AuthService {
     @InjectModel(Role.name) private readonly roleModel: Model<RoleDocument>,
     private readonly configService: ConfigService,
     private readonly refreshTokenService: RefreshTokenService,
+    private readonly settingsService: SettingsService,
+    private readonly registrationService: RegistrationService,
   ) {
     this.accessSecret = this.configService.getOrThrow<string>("JWT_ACCESS_SECRET");
     this.accessTtl = this.configService.get<string>("ACCESS_TOKEN_TTL") ?? "15m";
@@ -90,6 +102,10 @@ export class AuthService {
       },
       refreshToken,
     };
+  }
+
+  async register(dto: RegisterDto, requestId: string): Promise<{ message: string }> {
+    return this.registrationService.register(dto, requestId);
   }
 
   async refresh(
@@ -148,7 +164,9 @@ export class AuthService {
       return this.userModel.findOne({ email: trimmed.toLowerCase(), deletedAt: null }).exec();
     }
     const normalizedPhone = normalizePhone(trimmed);
-    if (!normalizedPhone) {
+    if (
+      !shouldLookupPhoneLogin((await this.settingsService.get()).phone.enabled, normalizedPhone)
+    ) {
       return null;
     }
     return this.userModel.findOne({ phone: normalizedPhone, deletedAt: null }).exec();
