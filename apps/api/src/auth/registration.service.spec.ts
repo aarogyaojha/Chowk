@@ -1,5 +1,5 @@
 import { UserStatus } from "@chowk/shared";
-import { RegistrationService } from "./registration.service";
+import { isDuplicateKeyError, RegistrationService } from "./registration.service";
 
 const query = (value: unknown) => ({ lean: () => ({ exec: async () => value }) });
 
@@ -76,5 +76,57 @@ describe("RegistrationService", () => {
         changes: expect.not.objectContaining({ password: dto.password }),
       }),
     );
+  });
+
+  it("accepts valid phone input and stores the optional registration note", async () => {
+    settings.get.mockResolvedValue({
+      selfRegistration: { enabled: true },
+      phone: { enabled: true },
+    });
+    users.findOne.mockReturnValue(query(null));
+    users.create.mockResolvedValue({});
+    await service.register(
+      { ...dto, phone: "+9779800000000", note: "Interested in selling" },
+      "req",
+    );
+    expect(users.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        phone: "+9779800000000",
+        registrationNote: "Interested in selling",
+      }),
+    );
+  });
+
+  it("absorbs a concurrent unique-key conflict and audits the conflicting user", async () => {
+    const conflict = { _id: { toString: () => "65f1a2b3c4d5e6f7a8b9c0d0" } };
+    settings.get.mockResolvedValue({
+      selfRegistration: { enabled: true },
+      phone: { enabled: true },
+    });
+    users.findOne.mockReturnValueOnce(query(null)).mockReturnValueOnce(query(conflict));
+    users.create.mockRejectedValue({ code: 11000 });
+    await expect(service.register(dto, "req")).resolves.toEqual({ message: expect.any(String) });
+    expect(audit.log).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "REGISTER_DUPLICATE_IGNORED" }),
+    );
+  });
+
+  it("propagates non-duplicate create failures", async () => {
+    settings.get.mockResolvedValue({
+      selfRegistration: { enabled: true },
+      phone: { enabled: true },
+    });
+    users.findOne.mockReturnValue(query(null));
+    const error = new Error("database unavailable");
+    users.create.mockRejectedValue(error);
+    await expect(service.register(dto, "req")).rejects.toBe(error);
+  });
+
+  it("recognizes only Mongo duplicate key errors", () => {
+    expect(isDuplicateKeyError({ code: 11000 })).toBe(true);
+    expect(isDuplicateKeyError({ code: 11001 })).toBe(false);
+    expect(isDuplicateKeyError({})).toBe(false);
+    expect(isDuplicateKeyError(null)).toBe(false);
+    expect(isDuplicateKeyError("11000")).toBe(false);
   });
 });

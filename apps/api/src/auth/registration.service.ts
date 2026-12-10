@@ -12,6 +12,15 @@ import type { RegisterDto } from "./dto/auth.dto";
 export const REGISTRATION_MESSAGE =
   "Registration received. An administrator will review your account.";
 
+export function isDuplicateKeyError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code: number }).code === 11000
+  );
+}
+
 @Injectable()
 export class RegistrationService {
   constructor(
@@ -63,13 +72,7 @@ export class RegistrationService {
         ...(dto.note !== undefined ? { registrationNote: dto.note } : {}),
       });
     } catch (error) {
-      if (!(
-        typeof error === "object" &&
-        error !== null &&
-        "code" in error &&
-        (error as { code: number }).code === 11000
-      ))
-        throw error;
+      if (!isDuplicateKeyError(error)) throw error;
       const conflict = await this.userModel
         .findOne({ $or: [{ email }, ...(normalizedPhone ? [{ phone: normalizedPhone }] : [])] })
         .lean()
