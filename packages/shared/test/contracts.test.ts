@@ -66,14 +66,19 @@ test("platform settings validator accepts well-shaped settings and rejects malfo
   const { DEFAULT_PLATFORM_SETTINGS, validatePlatformSettings } = await import("../src/index.js");
   assert.deepEqual(DEFAULT_PLATFORM_SETTINGS, {
     selfRegistration: { enabled: false },
-    phone: { enabled: true },
+    phone: { enabled: true, verificationRequired: false },
+    sms: { enabled: false },
   });
   assert.deepEqual(validatePlatformSettings(DEFAULT_PLATFORM_SETTINGS), { valid: true });
   assert.deepEqual(
-    validatePlatformSettings({ ...DEFAULT_PLATFORM_SETTINGS, phone: { enabled: "yes" } }),
+    validatePlatformSettings({
+      ...DEFAULT_PLATFORM_SETTINGS,
+      phone: { enabled: "yes", verificationRequired: false },
+    }),
     {
       valid: false,
       reason: "INVALID_PHONE",
+      details: [{ field: "phone", message: "enabled and verificationRequired must be booleans" }],
     },
   );
   assert.equal(validatePlatformSettings(null).valid, false);

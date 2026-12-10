@@ -58,6 +58,28 @@ export const ERROR_CODES = {
     message: "Self registration is disabled",
   },
   PHONE_DISABLED: { code: "PHONE_DISABLED", status: 409, message: "Phone numbers are disabled" },
+  PHONE_NOT_SET: { code: "PHONE_NOT_SET", status: 409, message: "Phone number is not set" },
+  PHONE_ALREADY_VERIFIED: {
+    code: "PHONE_ALREADY_VERIFIED",
+    status: 409,
+    message: "Phone number is already verified",
+  },
+  SMS_DISABLED: { code: "SMS_DISABLED", status: 409, message: "SMS notifications are disabled" },
+  SMS_PROVIDER_UNAVAILABLE: {
+    code: "SMS_PROVIDER_UNAVAILABLE",
+    status: 503,
+    message: "SMS provider is unavailable",
+  },
+  SMS_SEND_FAILED: {
+    code: "SMS_SEND_FAILED",
+    status: 502,
+    message: "Failed to send SMS message",
+  },
+  AUTH_OTP_INVALID: {
+    code: "AUTH_OTP_INVALID",
+    status: 422,
+    message: "Verification code is invalid or expired",
+  },
   USER_NOT_PENDING: {
     code: "USER_NOT_PENDING",
     status: 409,

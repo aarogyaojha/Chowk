@@ -32,5 +32,11 @@ Format: `DOMAIN_REASON`. Add every new code here and in `@chowk/shared` (`packag
 | `SHOP_TEMPLATE_INVALID`      |    422 | Template is unsupported                   |
 | `TRACKING_NOT_FOUND`         |    404 | Tracking record does not exist            |
 | `AUTH_REGISTRATION_DISABLED` |    403 | Self-registration is disabled             |
+| `AUTH_OTP_INVALID`           |    422 | Verification code is invalid or expired   |
 | `PHONE_DISABLED`             |    409 | Phone numbers are disabled                |
+| `PHONE_NOT_SET`              |    409 | Phone number is not set                   |
+| `PHONE_ALREADY_VERIFIED`     |    409 | Phone number is already verified          |
+| `SMS_DISABLED`               |    409 | SMS notifications are disabled            |
+| `SMS_PROVIDER_UNAVAILABLE`   |    503 | SMS provider is unavailable               |
+| `SMS_SEND_FAILED`            |    502 | Failed to send SMS message                |
 | `USER_NOT_PENDING`           |    409 | User is not pending approval              |

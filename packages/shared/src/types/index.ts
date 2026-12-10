@@ -62,6 +62,7 @@ export interface UserDto {
 export interface AuthMeDto {
   user: UserDto;
   effectivePermissions: string[];
+  phoneVerified: boolean;
 }
 
 export interface AuthLoginDto {
@@ -76,40 +77,105 @@ export interface AuthRefreshDto {
 
 export interface PlatformSettings {
   selfRegistration: { enabled: boolean };
-  phone: { enabled: boolean };
+  phone: { enabled: boolean; verificationRequired: boolean };
+  sms: { enabled: boolean };
 }
 
 export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
   selfRegistration: { enabled: false },
-  phone: { enabled: true },
+  phone: { enabled: true, verificationRequired: false },
+  sms: { enabled: false },
 };
 
 export interface PublicPlatformSettings {
   selfRegistrationEnabled: boolean;
   phoneEnabled: boolean;
+  smsEnabled: boolean;
+  phoneVerificationRequired: boolean;
 }
 
 export function validatePlatformSettings(
   settings: unknown,
-): { valid: true } | { valid: false; reason: string } {
+): { valid: true } | { valid: false; reason: string; details?: ApiErrorDetail[] } {
   if (!settings || typeof settings !== "object" || Array.isArray(settings))
     return { valid: false, reason: "INVALID_SHAPE" };
   const value = settings as Record<string, unknown>;
   const registration = value.selfRegistration;
   const phone = value.phone;
+  const sms = value.sms;
   if (
     !registration ||
     typeof registration !== "object" ||
     Array.isArray(registration) ||
     typeof (registration as Record<string, unknown>).enabled !== "boolean"
   )
-    return { valid: false, reason: "INVALID_SELF_REGISTRATION" };
+    return {
+      valid: false,
+      reason: "INVALID_SELF_REGISTRATION",
+      details: [{ field: "selfRegistration.enabled", message: "Must be a boolean" }],
+    };
   if (
     !phone ||
     typeof phone !== "object" ||
     Array.isArray(phone) ||
-    typeof (phone as Record<string, unknown>).enabled !== "boolean"
+    typeof (phone as Record<string, unknown>).enabled !== "boolean" ||
+    typeof (phone as Record<string, unknown>).verificationRequired !== "boolean"
   )
-    return { valid: false, reason: "INVALID_PHONE" };
+    return {
+      valid: false,
+      reason: "INVALID_PHONE",
+      details: [{ field: "phone", message: "enabled and verificationRequired must be booleans" }],
+    };
+  if (
+    !sms ||
+    typeof sms !== "object" ||
+    Array.isArray(sms) ||
+    typeof (sms as Record<string, unknown>).enabled !== "boolean"
+  )
+    return {
+      valid: false,
+      reason: "INVALID_SMS",
+      details: [{ field: "sms.enabled", message: "Must be a boolean" }],
+    };
+
+  const phoneEnabled = (phone as { enabled: boolean }).enabled;
+  const verificationRequired = (phone as { verificationRequired: boolean }).verificationRequired;
+  const smsEnabled = (sms as { enabled: boolean }).enabled;
+
+  if (smsEnabled && !phoneEnabled) {
+    return {
+      valid: false,
+      reason: "SMS_REQUIRES_PHONE",
+      details: [
+        { field: "sms.enabled", message: "SMS requires phone.enabled to be true" },
+        { field: "phone.enabled", message: "Turn sms.enabled off before disabling phone.enabled" },
+      ],
+    };
+  }
+  if (verificationRequired && (!phoneEnabled || !smsEnabled)) {
+    const details: ApiErrorDetail[] = [
+      {
+        field: "phone.verificationRequired",
+        message: "Phone verification requires both phone.enabled and sms.enabled to be true",
+      },
+    ];
+    if (!phoneEnabled) {
+      details.push({
+        field: "phone.enabled",
+        message: "Turn phone.verificationRequired off before disabling phone.enabled",
+      });
+    }
+    if (!smsEnabled) {
+      details.push({
+        field: "sms.enabled",
+        message: "Turn phone.verificationRequired off before disabling sms.enabled",
+      });
+    }
+    return {
+      valid: false,
+      reason: "VERIFICATION_REQUIRES_PHONE_AND_SMS",
+      details,
+    };
+  }
   return { valid: true };
 }
