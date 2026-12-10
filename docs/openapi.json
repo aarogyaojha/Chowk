@@ -870,7 +870,7 @@
     "contact": {},
     "description": "Multi-tenant shop site builder API",
     "title": "Chowk API",
-    "version": "0.4.0"
+    "version": "0.4.1"
   },
   "openapi": "3.0.0",
   "paths": {
@@ -3374,7 +3374,7 @@
           "required": true
         },
         "responses": {
-          "201": {
+          "200": {
             "content": {
               "application/json": {
                 "schema": {
@@ -3718,7 +3718,7 @@
           "required": true
         },
         "responses": {
-          "201": {
+          "200": {
             "content": {
               "application/json": {
                 "schema": {

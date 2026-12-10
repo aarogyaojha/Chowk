@@ -1,4 +1,17 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+  Req,
+} from "@nestjs/common";
 import { ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 import type { UserDto } from "@chowk/shared";
 import type { AuthenticatedUser } from "../auth/auth.types";
@@ -30,9 +43,10 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post(":id/approve")
+  @HttpCode(HttpStatus.OK)
   @RequirePermissions("users:approve")
   @ApiOperation({ summary: "Approve a pending registration" })
-  @ApiEnvelopeResponse(UserResponseDto, { status: 201 })
+  @ApiEnvelopeResponse(UserResponseDto)
   @ApiErrorResponses(
     "AUTH_FORBIDDEN",
     "COMMON_VALIDATION_FAILED",
@@ -51,9 +65,10 @@ export class UsersController {
   }
 
   @Post(":id/reject")
+  @HttpCode(HttpStatus.OK)
   @RequirePermissions("users:approve")
   @ApiOperation({ summary: "Reject a pending registration" })
-  @ApiEnvelopeResponse(DeletedResponseDto, { status: 201 })
+  @ApiEnvelopeResponse(DeletedResponseDto)
   @ApiErrorResponses("AUTH_FORBIDDEN", "USER_NOT_FOUND", "USER_NOT_PENDING")
   reject(
     @Param("id") id: string,

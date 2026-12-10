@@ -213,8 +213,8 @@ describe("OpenAPI contract tests (e2e)", () => {
       .post(`${apiPath}/users/${pendingId}/approve`)
       .set("Authorization", `Bearer ${accessToken}`)
       .send({ shopId: "65f1a2b3c4d5e6f7a8b9c0d2" })
-      .expect(201);
-    assertMatchesContract("/users/{id}/approve", "post", 201, approved.body);
+      .expect(200);
+    assertMatchesContract("/users/{id}/approve", "post", 200, approved.body);
     await request(app.getHttpServer())
       .post(`${apiPath}/auth/register`)
       .send({
@@ -234,8 +234,8 @@ describe("OpenAPI contract tests (e2e)", () => {
       .post(`${apiPath}/users/${rejectionId}/reject`)
       .set("Authorization", `Bearer ${accessToken}`)
       .send({})
-      .expect(201);
-    assertMatchesContract("/users/{id}/reject", "post", 201, rejected.body);
+      .expect(200);
+    assertMatchesContract("/users/{id}/reject", "post", 200, rejected.body);
   });
 
   it("validates 401 error response on GET /auth/me", async () => {
