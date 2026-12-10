@@ -46,7 +46,14 @@ export class SeedService implements OnApplicationBootstrap {
       slug: SYSTEM_ROLE_SLUGS.SHOP_ADMIN,
       description: "Shop administrator",
       scope: RoleScope.SHOP,
-      permissions: [],
+      permissions: [
+        "catalog:read",
+        "catalog:create",
+        "catalog:update",
+        "catalog:delete",
+        "shop-profile:read",
+        "shop-profile:update",
+      ],
     });
 
     const existingSuperadmin = await this.userModel
@@ -82,6 +89,10 @@ export class SeedService implements OnApplicationBootstrap {
   }): Promise<RoleDocument> {
     const existing = await this.roleModel.findOne({ slug: input.slug }).exec();
     if (existing) {
+      if (input.slug === SYSTEM_ROLE_SLUGS.SHOP_ADMIN) {
+        existing.permissions = [...new Set([...existing.permissions, ...input.permissions])];
+        await existing.save();
+      }
       return existing;
     }
     return this.roleModel.create({

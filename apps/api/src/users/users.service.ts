@@ -30,16 +30,31 @@ import type {
 } from "./dto/user.dto";
 import { User, type UserDocument } from "./user.schema";
 import { SettingsService } from "../settings/settings.service";
+import { Shop, ShopDocument } from "../shops/shop.schema";
+import { TemplateType } from "@chowk/shared";
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectModel(Role.name) private readonly roleModel: Model<RoleDocument>,
+    @InjectModel(Shop.name) private readonly shopModel: Model<ShopDocument>,
     private readonly auditService: AuditService,
     private readonly refreshTokenService: RefreshTokenService,
     private readonly settingsService: SettingsService,
   ) {}
+
+  private async assertAssignableShop(shopId: string): Promise<void> {
+    if (!Types.ObjectId.isValid(shopId)) throw new AppException("SHOP_NOT_FOUND");
+    const shop = await this.shopModel
+      .findOne({ _id: shopId, deletedAt: null })
+      .select("templateType")
+      .lean()
+      .exec();
+    if (!shop) throw new AppException("SHOP_NOT_FOUND");
+    if (shop.templateType === TemplateType.GENERAL)
+      throw new AppException("SHOP_ADMIN_NOT_ALLOWED");
+  }
 
   async approve(
     id: string,
@@ -50,6 +65,7 @@ export class UsersService {
     const user = await this.findByIdOrThrow(id);
     if (user.status !== UserStatus.PENDING) throw new AppException("USER_NOT_PENDING");
     if (!Types.ObjectId.isValid(dto.shopId)) throw new AppException("USER_SCOPE_INVALID");
+    await this.assertAssignableShop(dto.shopId);
     const roleIds = dto.roleIds ?? [];
     const roles = roleIds.length
       ? await this.loadAndValidateRoles(roleIds, RoleScope.SHOP)
@@ -185,6 +201,7 @@ export class UsersService {
     if (scopedShopId !== null && !Types.ObjectId.isValid(scopedShopId)) {
       throw new AppException("USER_SCOPE_INVALID");
     }
+    if (scopedShopId !== null) await this.assertAssignableShop(scopedShopId);
 
     const email = dto.email.trim().toLowerCase();
     const existingEmail = await this.userModel.findOne({ email, deletedAt: null }).lean().exec();
@@ -266,6 +283,11 @@ export class UsersService {
     const user = await this.findByIdOrThrow(id);
     assertSameShopOrPlatform(actor, user.shopId ? user.shopId.toString() : null);
 
+    if (dto.shopId !== undefined && actor.shopId !== null && dto.shopId !== actor.shopId)
+      throw new AppException("SHOP_NOT_FOUND");
+    if (dto.shopId !== undefined && dto.shopId !== null)
+      await this.assertAssignableShop(dto.shopId);
+
     if (dto.email !== undefined) {
       const email = dto.email.trim().toLowerCase();
       if (email !== user.email) {
@@ -322,6 +344,9 @@ export class UsersService {
     if (dto.name !== undefined) {
       user.name = dto.name.trim();
     }
+
+    if (dto.shopId !== undefined)
+      user.shopId = dto.shopId === null ? null : new Types.ObjectId(dto.shopId);
 
     if (dto.password !== undefined) {
       user.passwordHash = await argon2.hash(dto.password, { type: argon2.argon2id });

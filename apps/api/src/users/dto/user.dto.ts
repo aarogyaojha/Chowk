@@ -97,6 +97,15 @@ export class CreateUserDto {
 }
 
 export class UpdateUserDto {
+  @ApiPropertyOptional({
+    nullable: true,
+    type: String,
+    description: "Assign a live non-GENERAL shop, or null for platform scope",
+  })
+  @IsOptional()
+  @IsMongoId()
+  shopId?: string | null;
+
   @ApiPropertyOptional({ format: "email", example: "updated@chowk.example" })
   @IsOptional()
   @IsEmail()

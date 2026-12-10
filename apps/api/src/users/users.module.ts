@@ -6,6 +6,7 @@ import { User, UserSchema } from "./user.schema";
 import { UsersController } from "./users.controller";
 import { UsersService } from "./users.service";
 import { SettingsModule } from "../settings/settings.module";
+import { Shop, ShopSchema } from "../shops/shop.schema";
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { SettingsModule } from "../settings/settings.module";
     MongooseModule.forFeature([
       { name: User.name, schema: UserSchema },
       { name: Role.name, schema: RoleSchema },
+      { name: Shop.name, schema: ShopSchema },
     ]),
   ],
   controllers: [UsersController],

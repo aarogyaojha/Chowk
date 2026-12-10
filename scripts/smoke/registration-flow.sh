@@ -8,7 +8,7 @@ BASE_URL="${BASE_URL:-http://localhost:3001/api/v1}"
 : "${SUPERADMIN_PASSWORD:?SUPERADMIN_PASSWORD is required}"
 
 TS="$(date +%s)"
-SHOP_ID="$(node -e 'console.log(require("node:crypto").randomBytes(12).toString("hex"))')"
+SHOP_ID=""
 PASSWORD="SmokePassword123!"
 EMAIL_1="smoke-user1-${TS}@chowk.test"
 EMAIL_2="smoke-user2-${TS}@chowk.test"
@@ -129,6 +129,12 @@ step 3 "POST /auth/login as superadmin"
 do_request POST "${BASE_URL}/auth/login" "{\"identifier\":\"${SUPERADMIN_EMAIL}\",\"password\":\"${SUPERADMIN_PASSWORD}\"}"
 assert_status 200
 ADMIN_TOKEN="$(node -e 'console.log(JSON.parse(process.argv[1]).data.accessToken)' "$LAST_BODY")"
+
+step 3a "POST /shops create real TRACKING shop for approval"
+SHOP_SLUG="smoke-${TS}"
+do_request POST "${BASE_URL}/shops" "{\"slug\":\"${SHOP_SLUG}\",\"name\":{\"en\":\"Smoke Shop\",\"ne\":\"स्मोक पसल\"},\"templateType\":\"TRACKING\",\"businessType\":\"GARAGE\"}" "$ADMIN_TOKEN"
+assert_status 201
+SHOP_ID="$(node -e 'console.log(JSON.parse(process.argv[1]).data._id)' "$LAST_BODY")"
 
 step 4 "PATCH /settings to enable selfRegistration"
 do_request PATCH "${BASE_URL}/settings" '{"selfRegistration":{"enabled":true}}' "$ADMIN_TOKEN"

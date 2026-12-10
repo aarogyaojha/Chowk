@@ -1,0 +1,294 @@
+import "reflect-metadata";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import mongoose from "mongoose";
+import * as argon2 from "argon2";
+import { RoleScope, ShopStatus, TemplateType, UserStatus, SYSTEM_ROLE_SLUGS } from "@chowk/shared";
+import { Shop, ShopSchema } from "../shops/shop.schema";
+import { CatalogCategory, CategorySchema, CatalogItem, ItemSchema } from "../shops/catalog.schema";
+import { User, UserSchema } from "../users/user.schema";
+import { Role, RoleSchema } from "../roles/role.schema";
+
+const devPassword = "ChowkDemoOnly-2026!";
+const nepaliNames: Record<string, string> = {
+  "Basmati Rice": "बासमती चामल",
+  Lentils: "दाल",
+  "Mustard Oil": "तोरीको तेल",
+  Tea: "चिया",
+  Sugar: "चिनी",
+  Salt: "नुन",
+  Noodles: "चाउचाउ",
+  Biscuits: "बिस्कुट",
+  Chips: "चिप्स",
+  Soap: "साबुन",
+  Detergent: "लुगा धुने साबुन",
+  Toothpaste: "दन्तमञ्जन",
+  Eggs: "अण्डा",
+  Milk: "दूध",
+  Spices: "मसला",
+  "Chicken Momo": "कुखुराको मोमो",
+  "Buff Momo": "बफ मोमो",
+  "Veg Momo": "तरकारी मोमो",
+  "Jhol Momo": "झोल मोमो",
+  "Chicken Thali": "कुखुराको थाली",
+  "Veg Thali": "शाकाहारी थाली",
+  "Dal Bhat": "दालभात",
+  Thukpa: "थुक्पा",
+  "Chow Mein": "चाउमिन",
+  "Fried Rice": "फ्राइड राइस",
+  "Lemon Soda": "कागती सोडा",
+  "Masala Tea": "मसला चिया",
+  Lassi: "लस्सी",
+  "Black Tea": "कालो चिया",
+  "Sel Roti": "सेल रोटी",
+  "Aloo Nimki": "आलु निम्की",
+  "Engine Tune-up": "इन्जिन ट्युनअप",
+  "Oil Change": "तेल परिवर्तन",
+  "Brake Service": "ब्रेक मर्मत सेवा",
+  "Tire Replacement": "टायर फेर्ने सेवा",
+};
+const trilingual = (en: string, ne: string) => ({ en, ne });
+const examples = [
+  {
+    slug: "ram-kirana",
+    templateType: TemplateType.GENERAL,
+    businessType: "KIRANA",
+    name: trilingual("Ram's Kirana", "रामको किराना"),
+    shortDescription: trilingual(
+      "Everyday essentials, close to home.",
+      "घरनजिकै दैनिक आवश्यकताका सामान।",
+    ),
+    welcome: trilingual("Welcome to Ram’s Kirana.", "रामको किरानामा स्वागत छ।"),
+    about: trilingual(
+      "Your neighborhood grocery for everyday essentials.",
+      "दैनिक आवश्यकताका लागि तपाईंको छिमेकको किराना पसल।",
+    ),
+    whatWeDo: trilingual(
+      "We stock fresh groceries and household essentials at fair prices.",
+      "हामी उचित मूल्यमा ताजा खाद्यान्न र घरायसी सामान उपलब्ध गराउँछौँ।",
+    ),
+    story: trilingual(
+      "A family-run neighborhood shop serving the community with care.",
+      "समुदायलाई माया र सेवाका साथ सहयोग गर्दै आएको पारिवारिक पसल।",
+    ),
+    categoryNames: [
+      trilingual("Staples", "दैनिक खाद्य सामग्री"),
+      trilingual("Snacks", "खाजा"),
+      trilingual("Household", "घरायसी सामान"),
+    ],
+    items: [
+      "Basmati Rice",
+      "Lentils",
+      "Mustard Oil",
+      "Tea",
+      "Sugar",
+      "Salt",
+      "Noodles",
+      "Biscuits",
+      "Chips",
+      "Soap",
+      "Detergent",
+      "Toothpaste",
+      "Eggs",
+      "Milk",
+      "Spices",
+    ],
+  },
+  {
+    slug: "himal-kitchen",
+    templateType: TemplateType.MENU_QR,
+    businessType: "RESTAURANT",
+    name: trilingual("Himal Kitchen", "हिमाल भान्सा"),
+    shortDescription: trilingual(
+      "Fresh Nepali favorites, made to order.",
+      "अर्डरअनुसार बनाइने ताजा नेपाली परिकार।",
+    ),
+    welcome: trilingual("Namaste, welcome to Himal Kitchen.", "नमस्ते, हिमाल भान्सामा स्वागत छ।"),
+    about: trilingual(
+      "Nepali comfort food made fresh every day.",
+      "हरेक दिन ताजा बनाइने नेपाली स्वादिलो खाना।",
+    ),
+    whatWeDo: trilingual(
+      "We prepare momo, thali, noodles, and drinks with fresh ingredients.",
+      "हामी ताजा सामग्रीबाट मोमो, थाली, चाउचाउ र पेय पदार्थ तयार गर्छौँ।",
+    ),
+    story: trilingual(
+      "Inspired by Himalayan hospitality and the recipes we grew up with.",
+      "हिमाली आतिथ्य र हामी हुर्कँदै गर्दा सिकेका परिकारबाट प्रेरित।",
+    ),
+    categoryNames: [
+      trilingual("Momo", "मोमो"),
+      trilingual("Thali", "थाली"),
+      trilingual("Noodles", "चाउचाउ"),
+      trilingual("Drinks", "पेय पदार्थ"),
+    ],
+    items: [
+      "Chicken Momo",
+      "Buff Momo",
+      "Veg Momo",
+      "Jhol Momo",
+      "Chicken Thali",
+      "Veg Thali",
+      "Dal Bhat",
+      "Thukpa",
+      "Chow Mein",
+      "Fried Rice",
+      "Lemon Soda",
+      "Masala Tea",
+      "Lassi",
+      "Black Tea",
+      "Sel Roti",
+      "Aloo Nimki",
+    ],
+  },
+  {
+    slug: "speedy-garage",
+    templateType: TemplateType.TRACKING,
+    businessType: "GARAGE",
+    name: trilingual("Speedy Garage", "स्पिडी ग्यारेज"),
+    shortDescription: trilingual(
+      "Dependable care for your vehicle.",
+      "तपाईंको सवारीको भरपर्दो हेरचाह।",
+    ),
+    welcome: trilingual("Welcome to Speedy Garage.", "स्पिडी ग्यारेजमा स्वागत छ।"),
+    about: trilingual("Reliable vehicle servicing and repairs.", "भरपर्दो सवारी मर्मत तथा सर्भिसिङ।"),
+    whatWeDo: trilingual(
+      "Our technicians handle maintenance, diagnostics, brakes, and tires.",
+      "हाम्रा प्राविधिकले मर्मत, जाँच, ब्रेक र टायरसम्बन्धी काम गर्छन्।",
+    ),
+    story: trilingual(
+      "A local workshop built around honest advice and careful workmanship.",
+      "इमानदार सल्लाह र सावधानीपूर्वक काममा आधारित स्थानीय वर्कशप।",
+    ),
+    categoryNames: [trilingual("Services", "सेवाहरू")],
+    items: ["Engine Tune-up", "Oil Change", "Brake Service", "Tire Replacement"],
+  },
+];
+
+async function main(): Promise<void> {
+  const envPath = resolve(__dirname, "..", "..", ".env");
+  if (existsSync(envPath) && typeof process.loadEnvFile === "function")
+    process.loadEnvFile(envPath);
+  if (process.env.NODE_ENV === "production")
+    throw new Error("seed:demo refuses to run in production");
+  if (!process.env.MONGODB_URI) throw new Error("MONGODB_URI is required");
+  const connection = await mongoose.createConnection(process.env.MONGODB_URI).asPromise();
+  try {
+    const shops = connection.model(Shop.name, ShopSchema),
+      categories = connection.model(CatalogCategory.name, CategorySchema),
+      items = connection.model(CatalogItem.name, ItemSchema),
+      users = connection.model(User.name, UserSchema),
+      roles = connection.model(Role.name, RoleSchema);
+    const role = await roles
+      .findOne({ slug: SYSTEM_ROLE_SLUGS.SHOP_ADMIN, scope: RoleScope.SHOP })
+      .exec();
+    if (!role) throw new Error("Seed system roles first (pnpm --filter @chowk/api seed)");
+    const passwords = await argon2.hash(devPassword, { type: argon2.argon2id });
+    for (const [idx, data] of examples.entries()) {
+      const shop = await shops
+        .findOneAndUpdate(
+          { slug: data.slug },
+          {
+            $setOnInsert: {
+              ...data,
+              status: ShopStatus.ACTIVE,
+              defaultLanguage: "en",
+              enabledLanguages: ["en", "ne"],
+              contact: {},
+              openingHours: [],
+              deletedAt: null,
+            },
+          },
+          { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
+        )
+        .exec();
+      const categoryIds = [];
+      for (const [order, name] of data.categoryNames.entries()) {
+        const category = await categories
+          .findOneAndUpdate(
+            { shopId: shop._id, "name.en": name.en },
+            { $setOnInsert: { shopId: shop._id, name, sortOrder: order } },
+            { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
+          )
+          .exec();
+        categoryIds.push(category._id);
+      }
+      for (const [order, title] of data.items.entries()) {
+        const categoryId =
+          categoryIds[
+            Math.min(
+              categoryIds.length - 1,
+              Math.floor((order * categoryIds.length) / data.items.length),
+            )
+          ] ?? null;
+        const itemName = trilingual(title, nepaliNames[title] ?? title);
+        const englishDescription =
+          data.slug === "ram-kirana"
+            ? "A quality everyday essential selected for your home."
+            : data.slug === "himal-kitchen"
+              ? "A Nepali favorite prepared fresh with care and local flavors."
+              : "Reliable vehicle service completed carefully by experienced technicians.";
+        const nepaliDescription =
+          data.slug === "ram-kirana"
+            ? "घरायसी प्रयोगका लागि छानिएको गुणस्तरीय दैनिक आवश्यकताको सामान।"
+            : data.slug === "himal-kitchen"
+              ? "स्थानीय स्वाद र ताजा सामग्रीबाट माया गरेर तयार गरिएको नेपाली परिकार।"
+              : "अनुभवी प्राविधिकबाट सावधानीपूर्वक सम्पन्न गरिने भरपर्दो सवारी सेवा।";
+        const description = trilingual(englishDescription, nepaliDescription);
+        await items
+          .updateOne(
+            { shopId: shop._id, "name.en": title },
+            {
+              $setOnInsert: {
+                shopId: shop._id,
+                categoryId,
+                name: itemName,
+                description,
+                available: true,
+                featured:
+                  data.slug === "speedy-garage" || (data.slug === "himal-kitchen" && order < 4),
+                sortOrder: order,
+                tags: [],
+                ...(data.slug === "himal-kitchen" ? { price: order < 4 ? 350 : 200 } : {}),
+              },
+            },
+            { upsert: true },
+          )
+          .exec();
+      }
+      if (idx > 0) {
+        const email = `admin@${data.slug}.chowk.test`;
+        await users
+          .updateOne(
+            { email },
+            {
+              $setOnInsert: {
+                email,
+                name: `${data.name.en} Admin`,
+                passwordHash: passwords,
+                status: UserStatus.ACTIVE,
+                shopId: shop._id,
+                roleIds: [role._id],
+                grantedPermissions: [],
+                deniedPermissions: [],
+                deletedAt: null,
+              },
+            },
+            { upsert: true },
+          )
+          .exec();
+      }
+      console.log(
+        `${data.slug}\t${process.env.PUBLIC_BASE_URL ?? "http://localhost:3000"}/${data.slug}`,
+      );
+    }
+    console.log("Demo admin password (development only):", devPassword);
+    console.log("Admins: admin@himal-kitchen.chowk.test, admin@speedy-garage.chowk.test");
+  } finally {
+    await connection.close();
+  }
+}
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
