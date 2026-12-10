@@ -4,6 +4,11 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 
 ## [Unreleased]
 
+### Added
+
+- Database-backed platform feature switches, public settings, self-registration, and administrator approval/rejection.
+- Phone enable handling and pending account login behavior.
+
 ## [0.3.1] - 2026-12-09
 
 ### Added

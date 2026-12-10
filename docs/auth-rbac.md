@@ -5,6 +5,7 @@
 - **Permissions (`@chowk/shared`)**: Defined in code (`PERMISSIONS`), keyed as `resource:action`, each with `scope` (`PLATFORM`, `SHOP`, or `BOTH`) and `description`.
 - **Roles (`roles`)**: `name`, `slug` (unique), `description`, `scope` (`PLATFORM | SHOP`), `permissions[]`, `isSystem`, timestamps. Seeded system roles: `superadmin` (`PLATFORM`, `["*"]`, `isSystem: true`) and `shop_admin` (`SHOP`, `[]`, `isSystem: true`). System roles cannot be deleted or renamed; `superadmin` cannot be edited.
 - **Users (`users`)**: `email` (unique, lowercase), `phone` (optional, E.164 normalized, unique sparse), `passwordHash` (argon2id), `name`, `status` (`ACTIVE | DISABLED | PENDING`), `shopId` (`ObjectId | null`), `roleIds[]`, `grantedPermissions[]`, `deniedPermissions[]`, `lastLoginAt`, `deletedAt`, timestamps.
+- Self-registered users also carry `registeredVia: SELF`, optional `registrationNote`, and `phoneVerifiedAt` (reserved and unused); administrator-created users default to `registeredVia: ADMIN`.
 - **Refresh tokens (`refreshTokens`)**: `userId`, `tokenHash` (SHA-256, unique), `familyId`, `expiresAt` (TTL index), `revokedAt`, `replacedBy`, `createdAt`.
 - **Audit logs (`auditLogs`)**: `actorId`, `action`, `targetType`, `targetId`, `shopId`, `changes`, `requestId`, `createdAt`.
 
@@ -59,6 +60,10 @@ sequenceDiagram
 | POST   | `/auth/logout`           | Authenticated              | Revokes refresh token and clears cookie             |
 | GET    | `/auth/me`               | Authenticated              | Returns current user and `effectivePermissions`     |
 | GET    | `/permissions`           | Authenticated              | Returns permission registry                         |
+| GET    | `/settings`              | `settings:read`            | Reads platform feature switches                     |
+| PATCH  | `/settings`              | `settings:update`          | Updates switches and audits before/after values     |
+| GET    | `/settings/public`       | Public                     | Returns only the two public feature flags           |
+| POST   | `/auth/register`         | Public (5/hour per IP)     | Creates a pending, roleless self-registration       |
 | GET    | `/roles`                 | `roles:read`               | Shop-scoped actors see only `SHOP` roles            |
 | GET    | `/roles/:id`             | `roles:read`               | Shop-scoped actors restricted to `SHOP` roles       |
 | POST   | `/roles`                 | `roles:create`             | Validates permission keys and scope match           |
@@ -67,6 +72,8 @@ sequenceDiagram
 | GET    | `/users`                 | `users:read`               | Paginated; filters `status`, `role`, `shopId`       |
 | GET    | `/users/:id`             | `users:read`               | Enforces same `shopId` for shop actors              |
 | POST   | `/users`                 | `users:create`             | Enforces `shopId`, scope, and no escalation         |
+| POST   | `/users/:id/approve`     | `users:approve`            | Assigns a shop and SHOP roles to a pending user     |
+| POST   | `/users/:id/reject`      | `users:approve`            | Soft-deletes a pending user and revokes tokens      |
 | PATCH  | `/users/:id`             | `users:update`             | Protects last active superadmin; revokes on disable |
 | DELETE | `/users/:id`             | `users:delete`             | Soft delete (`deletedAt`); protects last superadmin |
 | PUT    | `/users/:id/roles`       | `users:assign-roles`       | Validates scope, no escalation, last superadmin     |
@@ -79,3 +86,5 @@ sequenceDiagram
 3. Run `pnpm --filter @chowk/shared build && pnpm --filter @chowk/shared test`.
 
 - `users:approve` is PLATFORM scope and authorizes platform administrators to approve or reject pending self-registrations. Shop-scoped users cannot hold it.
+
+Self-registration is disabled by default and requires administrator approval. Valid credentials for a PENDING account return `AUTH_ACCOUNT_PENDING`; invalid credentials remain generic. The `phone.enabled` switch governs new phone values, registration with a phone, and phone login. Turning it off leaves stored numbers unchanged and phone login returns generic invalid credentials.
