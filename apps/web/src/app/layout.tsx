@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans_Devanagari } from "next/font/google";
 import type { ReactNode } from "react";
+import { Providers } from "../lib/providers";
 import "./globals.css";
 
 const notoDevanagari = Noto_Sans_Devanagari({
@@ -16,7 +17,9 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" className={notoDevanagari.variable}>
-      <body className="safe-page">{children}</body>
+      <body className="safe-page">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

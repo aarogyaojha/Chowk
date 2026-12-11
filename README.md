@@ -19,6 +19,7 @@ See [templates](docs/templates.md) and [public web site](docs/web-public-site.md
 - **SMS & phone verification**: `SmsProvider` abstraction and OTP phone verification behind `sms.enabled` and `phone.verificationRequired` switches.
 - **Shops & catalog**: Platform shop onboarding, shop profiles, tenant-scoped categories and items, and whitelisted public read APIs.
 - **Public web site**: Mobile-first Next.js pages for `/{slug}`, `/{slug}/catalog`, and `/{slug}/track` with `en`/`ne` language toggle.
+- **Admin & Superadmin UI**: `/login`, `/superadmin` shop management, `/admin` shop profile & catalog editor (`@tanstack/react-query`, in-memory JWT + refresh cookie).
 - **API docs**: Swagger UI at `/docs` and exported `docs/openapi.json`.
 
 ## Stack
@@ -72,6 +73,7 @@ pnpm dev
 
 - [Getting started](docs/getting-started.md)
 - [Public web site](docs/web-public-site.md)
+- [Admin UI](docs/admin-ui.md)
 - [Responsive standard](docs/responsive.md)
 - [Architecture](docs/architecture.md)
 - [Conventions](docs/conventions.md)

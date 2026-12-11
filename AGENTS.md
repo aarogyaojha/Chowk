@@ -45,6 +45,7 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 
 ## Status log
 
+- Step WEB-2 (fast track) — 2026-12-11: Added `/login`, in-memory JWT + refresh cookie `AuthProvider`, `@tanstack/react-query` client, Tailwind UI kit, `AdminShell` route guards, `/superadmin` shop management, `/admin` dashboard/profile/catalog, shared `CatalogEditor`, and `docs/admin-ui.md`.
 - Step DOCS-SYNC — 2026-12-11: Synced README, CONTRIBUTING, AGENTS, CHANGELOG, and docs with current API, public web pages, env vars, scripts, test counts, and fast-mode rules.
 - Step WEB-1 (fast track) — 2026-12-11: Added public shop pages (`/[slug]`, `/[slug]/catalog`, `/[slug]/track`), `PublicShop`/`PublicCatalog` shared types, `public-api.ts` and `shop-helpers.ts` with unit tests, template accents, Noto Sans Devanagari font, and `seed:demo` refresh for the three demo slugs.
 - Step API-1 (fast track) — 2026-12-10: Added shop onboarding and profiles, tenant-scoped catalog CRUD and public read APIs, additive shop_admin permissions, demo shops, user shop validation, tests, OpenAPI, docs, and release v0.6.0.

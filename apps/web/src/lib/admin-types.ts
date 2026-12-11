@@ -1,0 +1,130 @@
+import type { BusinessType, ShopStatus, TemplateType } from "@chowk/shared";
+
+export interface ShopHoursItem {
+  day: number;
+  open: string;
+  close: string;
+  closed?: boolean;
+}
+
+export interface ShopContact {
+  phone?: string;
+  whatsapp?: string;
+  email?: string;
+}
+
+export interface ShopLocation {
+  address?: Record<string, string>;
+  mapUrl?: string;
+  lat?: number;
+  lng?: number;
+}
+
+export interface ShopSocial {
+  facebook?: string;
+  instagram?: string;
+  tiktok?: string;
+  website?: string;
+}
+
+export interface ShopRecord {
+  _id: string;
+  slug: string;
+  name: Record<string, string>;
+  shortDescription?: Record<string, string>;
+  welcome?: Record<string, string>;
+  about?: Record<string, string>;
+  whatWeDo?: Record<string, string>;
+  story?: Record<string, string>;
+  logoUrl?: string;
+  heroImageUrl?: string;
+  templateType: `${TemplateType}`;
+  businessType: BusinessType;
+  status: `${ShopStatus}`;
+  contact?: ShopContact;
+  location?: ShopLocation;
+  openingHours?: ShopHoursItem[];
+  social?: ShopSocial;
+  googleReviewUrl?: string;
+  defaultLanguage: string;
+  enabledLanguages: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CatalogCategoryRecord {
+  _id: string;
+  shopId: string;
+  name: Record<string, string>;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CatalogItemRecord {
+  _id: string;
+  shopId: string;
+  categoryId?: string | null;
+  name: Record<string, string>;
+  description?: Record<string, string>;
+  price?: number;
+  imageUrl?: string;
+  available: boolean;
+  featured: boolean;
+  sortOrder: number;
+  tags: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateShopInput {
+  slug: string;
+  name: Record<string, string>;
+  templateType: `${TemplateType}`;
+  businessType: BusinessType;
+  status?: `${ShopStatus}`;
+  admin?: {
+    name: string;
+    email: string;
+    password: string;
+    phone?: string;
+  };
+}
+
+export interface UpdateShopInput {
+  slug?: string;
+  name?: Record<string, string>;
+  shortDescription?: Record<string, string>;
+  welcome?: Record<string, string>;
+  about?: Record<string, string>;
+  whatWeDo?: Record<string, string>;
+  story?: Record<string, string>;
+  logoUrl?: string;
+  heroImageUrl?: string;
+  businessType?: BusinessType;
+  status?: `${ShopStatus}`;
+  contact?: ShopContact;
+  location?: ShopLocation;
+  openingHours?: ShopHoursItem[];
+  social?: ShopSocial;
+  googleReviewUrl?: string;
+  defaultLanguage?: string;
+  enabledLanguages?: string[];
+}
+
+export interface CatalogCategoryInput {
+  name: Record<string, string>;
+  sortOrder?: number;
+}
+
+export interface CatalogItemInput {
+  categoryId?: string | null;
+  name: Record<string, string>;
+  description?: Record<string, string>;
+  price?: number;
+  imageUrl?: string;
+  available?: boolean;
+  featured?: boolean;
+  sortOrder?: number;
+  tags?: string[];
+}

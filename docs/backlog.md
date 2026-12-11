@@ -11,3 +11,4 @@
 9. Dependabot major upgrades, including NestJS 12.
 10. k6 performance smoke before launch.
 11. Redirects after shop slug changes.
+12. Superadmin UI for users, roles, and platform settings management (API endpoints exist; web pages deferred).
