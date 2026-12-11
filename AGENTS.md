@@ -54,3 +54,13 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 
 - Step 1 — 2026-12-07: Initialized repository foundation and documentation.
 - Step 1.5 — 2026-12-07: Verified tooling and finalized Chowk project metadata.
+
+## Fast mode (current priority: a complete, running product)
+
+- Goal: working features end to end. Skip releases: no version bumps, no tags, no CHANGELOG, no new docs files (update docs only if a rule changes).
+- One conventional commit per task at the end (through the hooks, never --no-verify). Never run git push.
+- Checks: run `pnpm lint` and `pnpm typecheck` before committing; run `pnpm --filter @chowk/api test:unit` only when API code changed; do not run the full test suite or coverage. Do not add new tests unless the task says so; never delete or weaken existing ones.
+- New API endpoints still need the Swagger decorators (helpers in src/common/swagger) and `pnpm openapi:export` (the swagger unit test checks them).
+- Security invariants stay: shopId from the token for shop-scoped actors, SHOP_NOT_FOUND for other shops, public endpoints return whitelisted DTOs only, constants and error codes in packages/shared.
+- Sandbox: if a command fails on a sandbox restriction, request elevated permission and retry; stop only if denied and give me the command.
+- Do not re-read files you just wrote or print file contents. Final reply: max 6 lines, state how to run it and what to click to check it.
