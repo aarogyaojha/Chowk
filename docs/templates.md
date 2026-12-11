@@ -2,13 +2,13 @@
 
 Shop profile and catalog management API behavior is documented in [shops-and-catalog.md](shops-and-catalog.md), and public web rendering is documented in [web-public-site.md](web-public-site.md).
 
-| Feature        | `GENERAL`                                 | `TRACKING`                                                        | `MENU_QR`                            |
-| -------------- | ----------------------------------------- | ----------------------------------------------------------------- | ------------------------------------ |
-| Shop admin     | None; superadmin manages static item list | Manages workflow and jobs (API planned)                           | Manages menu                         |
-| Public page    | Static listing and business details       | `/track` UI live (submit disabled until tracking API exists)      | View-only menu; no ordering          |
-| Workflow       | —                                         | Per-shop steps; price/bill optional until job completes (planned) | —                                    |
-| Contact/action | Call now, see location                    | Call now, see location, WhatsApp, Call to book                    | Call now, see location, Call to book |
-| QR             | —                                         | —                                                                 | `?table=N` chip on `/catalog`        |
+| Feature        | `GENERAL`                                 | `TRACKING`                                                  | `MENU_QR`                                          |
+| -------------- | ----------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------- |
+| Shop admin     | None; superadmin manages static item list | Manages workflow and jobs                                   | Manages menu + table QR codes                      |
+| Public page    | Static listing and business details       | Track by tracking number or mobile number (`/[slug]/track`) | View-only menu; no ordering                        |
+| Workflow       | —                                         | Per-shop steps (2–10); price/bill hidden until `COMPLETED`  | —                                                  |
+| Contact/action | Call now, see location                    | Call now, see location, WhatsApp, Call to book              | Call now, see location, Call to book               |
+| QR             | —                                         | —                                                           | `?table=N` chip + printable QR codes (`/admin/qr`) |
 
 ## Shared site sections
 

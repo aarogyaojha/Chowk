@@ -2,11 +2,11 @@
 
 ## Routes
 
-| Route             | Access / condition                    | Purpose                                                   |
-| ----------------- | ------------------------------------- | --------------------------------------------------------- |
-| `/[slug]`         | Active, non-deleted shop              | Config-driven shop home page (`ShopHome`)                 |
-| `/[slug]/catalog` | Active, non-deleted shop              | Category-anchored items/menu/services (`CatalogView`)     |
-| `/[slug]/track`   | `TRACKING` template only (else `404`) | Tracking lookup UI (`TrackView`, submit disabled for now) |
+| Route             | Access / condition                    | Purpose                                                       |
+| ----------------- | ------------------------------------- | ------------------------------------------------------------- |
+| `/[slug]`         | Active, non-deleted shop              | Config-driven shop home page (`ShopHome`)                     |
+| `/[slug]/catalog` | Active, non-deleted shop              | Category-anchored items/menu/services (`CatalogView`)         |
+| `/[slug]/track`   | `TRACKING` template only (else `404`) | Live tracking lookup by tracking code or mobile (`TrackView`) |
 
 Invalid or reserved slugs fail `validateSlug` before fetching and return `404`. `SHOP_NOT_FOUND` from the API calls `notFound()`.
 

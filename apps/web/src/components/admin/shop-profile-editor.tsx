@@ -17,6 +17,9 @@ import { Tabs, type TabItem } from "../ui/tabs";
 import { Textarea } from "../ui/textarea";
 import { useToast } from "../ui/toast";
 import { CatalogEditor } from "./catalog-editor";
+import { QrGenerator } from "./qr-generator";
+import { TrackingManager } from "./tracking-manager";
+import { TrackingWorkflowEditor } from "./tracking-workflow-editor";
 
 const DAY_LABELS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -60,6 +63,8 @@ export function ShopProfileEditor({
           { id: "hours", label: "Hours" },
           { id: "social", label: "Social & Images" },
           { id: "catalog", label: "Catalog" },
+          ...(shop.templateType === "TRACKING" ? [{ id: "tracking", label: "Tracking" }] : []),
+          ...(shop.templateType === "MENU_QR" ? [{ id: "qr", label: "QR Codes" }] : []),
           { id: "danger", label: "Danger zone" },
         ]
       : [
@@ -565,6 +570,17 @@ export function ShopProfileEditor({
 
       {activeTab === "catalog" && mode === "superadmin" ? (
         <CatalogEditor shopId={shop._id} />
+      ) : null}
+
+      {activeTab === "tracking" && mode === "superadmin" && shop.templateType === "TRACKING" ? (
+        <div className="space-y-8">
+          <TrackingManager shopId={shop._id} shopSlug={shop.slug} />
+          <TrackingWorkflowEditor shopId={shop._id} />
+        </div>
+      ) : null}
+
+      {activeTab === "qr" && mode === "superadmin" && shop.templateType === "MENU_QR" ? (
+        <QrGenerator slug={shop.slug} shopName={shop.name.en} />
       ) : null}
 
       {activeTab === "danger" && mode === "superadmin" ? (

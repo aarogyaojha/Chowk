@@ -3,6 +3,7 @@ import type { PublicShop } from "@chowk/shared";
 import { Section } from "../ui/section";
 import { ShopFooter } from "./shop-footer";
 import { ShopHeader } from "./shop-header";
+import { TrackClient } from "./track-client";
 
 export function TrackView({ shop, lang }: { shop: PublicShop; lang: string }) {
   return (
@@ -27,40 +28,7 @@ export function TrackView({ shop, lang }: { shop: PublicShop; lang: string }) {
               </Link>
             </div>
 
-            <form className="space-y-4">
-              <div className="space-y-2">
-                <label
-                  htmlFor="tracking-query"
-                  className="block text-sm font-semibold text-[var(--text-primary)]"
-                >
-                  {lang === "ne" ? "मोबाइल वा ट्र्याकिङ नम्बर" : "Mobile or tracking number"}
-                </label>
-                <input
-                  id="tracking-query"
-                  name="query"
-                  type="text"
-                  placeholder={
-                    lang === "ne" ? "उदाहरण: 9800000000 वा TRK-101" : "e.g. 9800000000 or TRK-101"
-                  }
-                  className="min-h-11 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3.5 py-2.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled
-                className="inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-contrast)] opacity-60"
-              >
-                {lang === "ne" ? "स्थिति जाँच गर्नुहोस्" : "Check status"}
-              </button>
-
-              <p
-                role="status"
-                className="rounded-lg bg-[var(--accent-soft)] px-4 py-3 text-sm font-medium text-[var(--accent-ink)]"
-              >
-                {lang === "ne" ? "ट्र्याकिङ सेवा छिट्टै सुरु हुँदैछ।" : "Tracking goes live soon"}
-              </p>
-            </form>
+            <TrackClient slug={shop.slug} lang={lang} />
           </div>
         </Section>
       </main>

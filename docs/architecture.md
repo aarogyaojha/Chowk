@@ -12,19 +12,20 @@
 
 ## API modules (`apps/api/src/app.module.ts`)
 
-| Module              | Responsibility                                                              |
-| ------------------- | --------------------------------------------------------------------------- |
-| `DatabaseModule`    | Mongoose connection and index sync helpers                                  |
-| `AuthModule`        | Login, refresh tokens, registration, OTP phone verification                 |
-| `UsersModule`       | User CRUD, pending approval/rejection, permission overrides                 |
-| `RolesModule`       | System and custom role management                                           |
-| `PermissionsModule` | Permission catalog listing                                                  |
-| `SettingsModule`    | Platform switches (`selfRegistration`, `phone`, `sms`)                      |
-| `ShopsModule`       | Platform shop CRUD, shop profile, catalog CRUD, public read APIs            |
-| `AdsModule`         | Advertisement CRUD (`/ads`) and public shop ads (`/public/shops/:slug/ads`) |
-| `AuditModule`       | Security and mutation audit logging                                         |
-| `SeedModule`        | Startup seeding of system roles, settings, and superadmin                   |
-| `HealthModule`      | `/api/v1/health` readiness check                                            |
+| Module              | Responsibility                                                                                        |
+| ------------------- | ----------------------------------------------------------------------------------------------------- |
+| `DatabaseModule`    | Mongoose connection and index sync helpers                                                            |
+| `AuthModule`        | Login, refresh tokens, registration, OTP phone verification                                           |
+| `UsersModule`       | User CRUD, pending approval/rejection, permission overrides                                           |
+| `RolesModule`       | System and custom role management                                                                     |
+| `PermissionsModule` | Permission catalog listing                                                                            |
+| `SettingsModule`    | Platform switches (`selfRegistration`, `phone`, `sms`)                                                |
+| `ShopsModule`       | Platform shop CRUD, shop profile, catalog CRUD, public read APIs                                      |
+| `AdsModule`         | Advertisement CRUD (`/ads`) and public shop ads (`/public/shops/:slug/ads`)                           |
+| `TrackingModule`    | Tracking workflows, jobs (`/shops/:shopId/tracking`), and public lookup (`/public/shops/:slug/track`) |
+| `AuditModule`       | Security and mutation audit logging                                                                   |
+| `SeedModule`        | Startup seeding of system roles, settings, and superadmin                                             |
+| `HealthModule`      | `/api/v1/health` readiness check                                                                      |
 
 ## Request flow
 

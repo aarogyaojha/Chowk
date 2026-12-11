@@ -4,11 +4,11 @@ Multi-tenant site builder for shops at `/{slug}`. Superadmins create sites from 
 
 ## Templates
 
-| Template   | Purpose                                                                 |
-| ---------- | ----------------------------------------------------------------------- |
-| `GENERAL`  | Static shop listing managed by a superadmin                             |
-| `TRACKING` | Job tracking and shop workflow (tracking UI live; tracking API planned) |
-| `MENU_QR`  | View-only menu with `?table=N` QR support; no cart or ordering          |
+| Template   | Purpose                                                                  |
+| ---------- | ------------------------------------------------------------------------ |
+| `GENERAL`  | Static shop listing managed by a superadmin                              |
+| `TRACKING` | Job tracking workflow, public lookup, and optional billing on completion |
+| `MENU_QR`  | View-only menu with `?table=N` QR support and printable table QR codes   |
 
 See [templates](docs/templates.md) and [public web site](docs/web-public-site.md).
 

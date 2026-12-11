@@ -54,10 +54,11 @@ pnpm dev
 
 ### `apps/web/.env.local`
 
-| Variable              | Required | Default | Notes                                                |
-| --------------------- | -------- | ------- | ---------------------------------------------------- |
-| `NEXT_PUBLIC_API_URL` | Yes      | —       | Public API base URL (`http://localhost:3001/api/v1`) |
-| `API_URL`             | No       | —       | Optional server-only API base URL override           |
+| Variable               | Required | Default | Notes                                                |
+| ---------------------- | -------- | ------- | ---------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`  | Yes      | —       | Public API base URL (`http://localhost:3001/api/v1`) |
+| `NEXT_PUBLIC_SITE_URL` | No       | —       | Optional public site origin used for QR code URLs    |
+| `API_URL`              | No       | —       | Optional server-only API base URL override           |
 
 ## Scripts
 

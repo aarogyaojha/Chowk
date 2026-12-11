@@ -19,6 +19,10 @@ export function friendlyErrorMessage(error: unknown, fallback = "Something went 
         return "This shop slug is already taken.";
       case "SHOP_SLUG_RESERVED":
         return "This shop slug is reserved.";
+      case "SHOP_TEMPLATE_INVALID":
+        return "This feature is not available for this shop template.";
+      case "TRACKING_NOT_FOUND":
+        return "No matching service record was found.";
       case "USER_EMAIL_TAKEN":
         return "This admin email is already in use.";
       case "COMMON_VALIDATION_FAILED":

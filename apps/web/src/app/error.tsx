@@ -1,6 +1,9 @@
 "use client";
+
 import { useEffect } from "react";
-import { Placeholder } from "../components/ui/placeholder";
+import { Button } from "../components/ui/button";
+import { Container } from "../components/ui/container";
+
 export default function ErrorPage({
   error,
   reset,
@@ -11,14 +14,18 @@ export default function ErrorPage({
   useEffect(() => {
     console.error(error);
   }, [error]);
+
   return (
-    <main>
-      <Placeholder title="Something went wrong" />
-      <div className="px-4">
-        <button className="min-h-11 min-w-11 rounded border px-4" onClick={reset}>
-          Try again
-        </button>
-      </div>
+    <main className="flex min-h-dvh items-center bg-[var(--surface-bg)] text-[var(--text-primary)]">
+      <Container className="py-12">
+        <div className="mx-auto max-w-md space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-8 text-center">
+          <h1 className="text-2xl font-bold">Something went wrong</h1>
+          <p className="text-sm text-[var(--text-secondary)]">
+            An unexpected error occurred while loading this page.
+          </p>
+          <Button onClick={reset}>Try again</Button>
+        </div>
+      </Container>
     </main>
   );
 }
