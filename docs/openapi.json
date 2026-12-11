@@ -1,6 +1,68 @@
 {
   "components": {
     "schemas": {
+      "AdResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "advertiserBusinessType": {
+            "enum": [
+              "KIRANA",
+              "HARDWARE",
+              "RESTAURANT",
+              "HOTEL",
+              "GARAGE",
+              "TAILOR",
+              "SALON",
+              "PHARMACY",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "object"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "linkUrl": {
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "object"
+          },
+          "title": {
+            "type": "object"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "title",
+          "imageUrl",
+          "linkUrl",
+          "advertiserBusinessType",
+          "active",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "ApiErrorBodyDto": {
         "properties": {
           "code": {
@@ -43,7 +105,8 @@
               "CATALOG_CATEGORY_NOT_FOUND",
               "CATALOG_ITEM_NOT_FOUND",
               "SHOP_TEMPLATE_INVALID",
-              "TRACKING_NOT_FOUND"
+              "TRACKING_NOT_FOUND",
+              "AD_NOT_FOUND"
             ],
             "example": "AUTH_UNAUTHENTICATED",
             "type": "string"
@@ -440,6 +503,56 @@
         },
         "required": [
           "code"
+        ],
+        "type": "object"
+      },
+      "CreateAdDto": {
+        "properties": {
+          "active": {
+            "default": true,
+            "type": "boolean"
+          },
+          "advertiserBusinessType": {
+            "enum": [
+              "KIRANA",
+              "HARDWARE",
+              "RESTAURANT",
+              "HOTEL",
+              "GARAGE",
+              "TAILOR",
+              "SALON",
+              "PHARMACY",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "object"
+          },
+          "imageUrl": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "linkUrl": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "object"
+          },
+          "title": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "title",
+          "imageUrl",
+          "linkUrl",
+          "advertiserBusinessType"
         ],
         "type": "object"
       },
@@ -880,6 +993,25 @@
           "selfRegistration",
           "phone",
           "sms"
+        ],
+        "type": "object"
+      },
+      "PublicAdDto": {
+        "properties": {
+          "imageUrl": {
+            "type": "string"
+          },
+          "linkUrl": {
+            "type": "string"
+          },
+          "title": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "title",
+          "imageUrl",
+          "linkUrl"
         ],
         "type": "object"
       },
@@ -1626,6 +1758,50 @@
         ],
         "type": "object"
       },
+      "UpdateAdDto": {
+        "properties": {
+          "active": {
+            "default": true,
+            "type": "boolean"
+          },
+          "advertiserBusinessType": {
+            "enum": [
+              "KIRANA",
+              "HARDWARE",
+              "RESTAURANT",
+              "HOTEL",
+              "GARAGE",
+              "TAILOR",
+              "SALON",
+              "PHARMACY",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "object"
+          },
+          "imageUrl": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "linkUrl": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "object"
+          },
+          "title": {
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
       "UpdateCatalogCategoryDto": {
         "properties": {
           "name": {
@@ -1973,6 +2149,735 @@
   },
   "openapi": "3.0.0",
   "paths": {
+    "/ads": {
+      "get": {
+        "operationId": "ads_list",
+        "parameters": [
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ],
+              "default": 1,
+              "example": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "description": "Number of items per page",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ],
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "description": "Field name to sort by",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "example": "createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort direction",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "example": "desc",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "active",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "businessType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "KIRANA",
+                "HARDWARE",
+                "RESTAURANT",
+                "HOTEL",
+                "GARAGE",
+                "TAILOR",
+                "SALON",
+                "PHARMACY",
+                "OTHER"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiPaginatedEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/AdResponseDto"
+                          },
+                          "type": "array"
+                        },
+                        "meta": {
+                          "$ref": "#/components/schemas/PaginationMetaDto"
+                        }
+                      },
+                      "required": [
+                        "data",
+                        "meta"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Paginated response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List advertisements",
+        "tags": [
+          "ads"
+        ]
+      },
+      "post": {
+        "operationId": "ads_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAdDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/AdResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an advertisement",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/ads/{id}": {
+      "delete": {
+        "operationId": "ads_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/DeletedResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AD_NOT_FOUND": {
+                    "summary": "Ad does not exist",
+                    "value": {
+                      "error": {
+                        "code": "AD_NOT_FOUND",
+                        "message": "Ad does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AD_NOT_FOUND: Ad does not exist"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an advertisement",
+        "tags": [
+          "ads"
+        ]
+      },
+      "get": {
+        "operationId": "ads_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/AdResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AD_NOT_FOUND": {
+                    "summary": "Ad does not exist",
+                    "value": {
+                      "error": {
+                        "code": "AD_NOT_FOUND",
+                        "message": "Ad does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AD_NOT_FOUND: Ad does not exist"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read an advertisement",
+        "tags": [
+          "ads"
+        ]
+      },
+      "patch": {
+        "operationId": "ads_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAdDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/AdResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AD_NOT_FOUND": {
+                    "summary": "Ad does not exist",
+                    "value": {
+                      "error": {
+                        "code": "AD_NOT_FOUND",
+                        "message": "Ad does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AD_NOT_FOUND: Ad does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update an advertisement",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
     "/auth/login": {
       "post": {
         "description": "Public endpoint. Validates credentials, sets the HTTP-only chowk_refresh cookie, and returns a JWT access token.",
@@ -3275,6 +4180,80 @@
         },
         "security": [],
         "summary": "Read an active public shop profile",
+        "tags": [
+          "public shops"
+        ],
+        "x-public": true
+      }
+    },
+    "/public/shops/{slug}/ads": {
+      "get": {
+        "operationId": "public_ads_for_shop",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/PublicAdDto"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SHOP_NOT_FOUND": {
+                    "summary": "Shop does not exist",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_NOT_FOUND",
+                        "message": "Shop does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_NOT_FOUND: Shop does not exist"
+          }
+        },
+        "security": [],
+        "summary": "Read up to 3 active ads for a public shop",
         "tags": [
           "public shops"
         ],

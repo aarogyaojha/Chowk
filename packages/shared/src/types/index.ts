@@ -262,3 +262,22 @@ export interface PublicCatalog {
   categories: PublicCatalogCategory[];
   items: PublicCatalogItem[];
 }
+
+export interface PublicAd {
+  title: Record<string, string>;
+  imageUrl: string;
+  linkUrl: string;
+}
+
+export interface AdDto {
+  _id: string;
+  title: Record<string, string>;
+  imageUrl: string;
+  linkUrl: string;
+  advertiserBusinessType: BusinessType;
+  active: boolean;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

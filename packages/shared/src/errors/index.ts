@@ -146,5 +146,10 @@ export const ERROR_CODES = {
     status: 404,
     message: "Tracking record does not exist",
   },
+  AD_NOT_FOUND: {
+    code: "AD_NOT_FOUND",
+    status: 404,
+    message: "Ad does not exist",
+  },
 } as const;
 export type ErrorCode = keyof typeof ERROR_CODES;

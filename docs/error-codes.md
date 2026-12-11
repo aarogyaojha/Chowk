@@ -43,3 +43,4 @@ Format: `DOMAIN_REASON`. Add every new code here and in `@chowk/shared` (`packag
 | `SMS_PROVIDER_UNAVAILABLE`   |    503 | SMS provider is unavailable               |
 | `SMS_SEND_FAILED`            |    502 | Failed to send SMS message                |
 | `USER_NOT_PENDING`           |    409 | User is not pending approval              |
+| `AD_NOT_FOUND`               |    404 | Ad does not exist                         |

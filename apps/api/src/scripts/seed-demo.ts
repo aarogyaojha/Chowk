@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import * as argon2 from "argon2";
 import { RoleScope, ShopStatus, TemplateType, UserStatus, SYSTEM_ROLE_SLUGS } from "@chowk/shared";
 import { Shop, ShopSchema } from "../shops/shop.schema";
+import { Ad, AdSchema } from "../ads/ad.schema";
 import { CatalogCategory, CategorySchema, CatalogItem, ItemSchema } from "../shops/catalog.schema";
 import { User, UserSchema } from "../users/user.schema";
 import { Role, RoleSchema } from "../roles/role.schema";
@@ -245,6 +246,37 @@ const examples = [
   },
 ];
 
+const demoAds = [
+  {
+    title: trilingual("Fresh Coffee & Bakery", "ताजा कफी र बेकरी"),
+    imageUrl: "https://picsum.photos/seed/ad-bakery/400/250",
+    linkUrl: "https://example.com/bakery",
+    advertiserBusinessType: "OTHER",
+    active: true,
+  },
+  {
+    title: trilingual("Hardware & Tools Mart", "हार्डवेयर तथा औजार मार्ट"),
+    imageUrl: "https://picsum.photos/seed/ad-hardware/400/250",
+    linkUrl: "https://example.com/hardware",
+    advertiserBusinessType: "HARDWARE",
+    active: true,
+  },
+  {
+    title: trilingual("City Care Pharmacy", "सिटी केयर फार्मेसी"),
+    imageUrl: "https://picsum.photos/seed/ad-pharmacy/400/250",
+    linkUrl: "https://example.com/pharmacy",
+    advertiserBusinessType: "PHARMACY",
+    active: true,
+  },
+  {
+    title: trilingual("Tailor & Studio", "टेलर र स्टुडियो"),
+    imageUrl: "https://picsum.photos/seed/ad-tailor/400/250",
+    linkUrl: "https://example.com/tailor",
+    advertiserBusinessType: "TAILOR",
+    active: true,
+  },
+] as const;
+
 async function main(): Promise<void> {
   const envPath = resolve(__dirname, "..", "..", ".env");
   if (existsSync(envPath) && typeof process.loadEnvFile === "function")
@@ -258,7 +290,8 @@ async function main(): Promise<void> {
       categories = connection.model(CatalogCategory.name, CategorySchema),
       items = connection.model(CatalogItem.name, ItemSchema),
       users = connection.model(User.name, UserSchema),
-      roles = connection.model(Role.name, RoleSchema);
+      roles = connection.model(Role.name, RoleSchema),
+      ads = connection.model(Ad.name, AdSchema);
     const role = await roles
       .findOne({ slug: SYSTEM_ROLE_SLUGS.SHOP_ADMIN, scope: RoleScope.SHOP })
       .exec();
@@ -376,6 +409,15 @@ async function main(): Promise<void> {
           .exec();
       }
       console.log(`${slug}\t${process.env.PUBLIC_BASE_URL ?? "http://localhost:3000"}/${slug}`);
+    }
+    for (const ad of demoAds) {
+      await ads
+        .updateOne(
+          { "title.en": ad.title.en },
+          { $set: { ...ad, startsAt: null, endsAt: null } },
+          { upsert: true },
+        )
+        .exec();
     }
     console.log("Demo admin password (development only):", devPassword);
     console.log("Admins: admin@himal-kitchen.chowk.test, admin@speedy-garage.chowk.test");

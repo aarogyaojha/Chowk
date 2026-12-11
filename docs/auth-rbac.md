@@ -88,5 +88,6 @@ sequenceDiagram
 3. Run `pnpm --filter @chowk/shared build && pnpm --filter @chowk/shared test`.
 
 - `users:approve` is PLATFORM scope and authorizes platform administrators to approve or reject pending self-registrations. Shop-scoped users cannot hold it.
+- `ads:read`, `ads:create`, `ads:update`, `ads:delete` are PLATFORM scope and authorize platform administrators to manage advertisements via `/ads`.
 
 Self-registration is disabled by default and requires administrator approval. Valid credentials for a PENDING account return `AUTH_ACCOUNT_PENDING`; invalid credentials remain generic. The `phone.enabled` switch governs new phone values, registration with a phone, and phone login. Turning it off leaves stored numbers unchanged and phone login returns generic invalid credentials.

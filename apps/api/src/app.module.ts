@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { MongooseModule } from "@nestjs/mongoose";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AuditModule } from "./audit/audit.module";
+import { AdsModule } from "./ads/ads.module";
 import { AuthModule } from "./auth/auth.module";
 import { JwtAuthGuard } from "./auth/guards/jwt-auth.guard";
 import { PermissionsGuard } from "./auth/guards/permissions.guard";
@@ -33,6 +34,7 @@ import { ShopsModule } from "./shops/shops.module";
     UsersModule,
     SettingsModule,
     ShopsModule,
+    AdsModule,
     RolesModule,
     PermissionsModule,
     SeedModule,
