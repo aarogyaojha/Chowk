@@ -1,3 +1,4 @@
+import { SHOP_LIMITS } from "@chowk/shared";
 import { AppException } from "../common/app-exception";
 import { ShopsService } from "./shops.service";
 import { Types } from "mongoose";
@@ -225,6 +226,9 @@ describe("ShopsService profile validation", () => {
       }),
     ).rejects.toMatchObject({ errorCode: "USER_EMAIL_TAKEN" });
     expect(service.shops.deleteOne).toHaveBeenCalled();
+    expect(service.shops.create).toHaveBeenCalledWith(
+      expect.not.objectContaining({ admin: expect.anything() }),
+    );
   });
 
   it("covers category limits, patch, missing IDs, and delete policies", async () => {
@@ -347,6 +351,16 @@ describe("ShopsService profile validation", () => {
         "POST",
       ),
     ).rejects.toMatchObject({ errorCode: "COMMON_VALIDATION_FAILED" });
+    await expect(
+      service.catalog(
+        shopId,
+        actor(),
+        {},
+        { name: goodText, tags: Array.from({ length: SHOP_LIMITS.TAGS + 1 }, () => "tag") },
+        undefined,
+        "POST",
+      ),
+    ).rejects.toMatchObject({ errorCode: "COMMON_VALIDATION_FAILED" });
     service.items.findOne.mockReturnValue(query(null));
     await expect(service.catalog(shopId, actor(), {}, {}, "bad", "PATCH")).rejects.toMatchObject({
       errorCode: "CATALOG_ITEM_NOT_FOUND",
@@ -386,11 +400,41 @@ describe("ShopsService profile validation", () => {
         shopId,
         actor(),
         {},
-        { categoryId: oid().toString(), name: goodText },
+        { categoryId: oid().toString(), name: goodText, description: goodText },
         oid().toString(),
         "PATCH",
       ),
     ).resolves.toBeTruthy();
+    await expect(
+      service.catalog(
+        shopId,
+        actor(),
+        {},
+        { name: { en: "x".repeat(SHOP_LIMITS.NAME + 1), ne: "न" } },
+        oid().toString(),
+        "PATCH",
+      ),
+    ).rejects.toMatchObject({ errorCode: "COMMON_VALIDATION_FAILED" });
+    await expect(
+      service.catalog(
+        shopId,
+        actor(),
+        {},
+        { description: { en: "missing ne" } },
+        oid().toString(),
+        "PATCH",
+      ),
+    ).rejects.toMatchObject({ errorCode: "COMMON_VALIDATION_FAILED" });
+    await expect(
+      service.catalog(
+        shopId,
+        actor(),
+        {},
+        { tags: Array.from({ length: SHOP_LIMITS.TAGS + 1 }, () => "tag") },
+        oid().toString(),
+        "PATCH",
+      ),
+    ).rejects.toMatchObject({ errorCode: "COMMON_VALIDATION_FAILED" });
     await expect(
       service.catalog(shopId, actor(), {}, undefined, oid().toString(), "DELETE"),
     ).resolves.toEqual({ deleted: true });

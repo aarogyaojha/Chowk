@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { HydratedDocument, Schema as MongooseSchema, Types } from "mongoose";
+import { SHOP_LIMITS } from "@chowk/shared";
 import { isValidHttpUrl, isValidPrice } from "./validators";
 export type CategoryDocument = HydratedDocument<CatalogCategory>;
 export type ItemDocument = HydratedDocument<CatalogItem>;
@@ -22,7 +23,8 @@ export class CatalogItem {
   @Prop({ default: true }) available!: boolean;
   @Prop({ default: false }) featured!: boolean;
   @Prop({ default: 0 }) sortOrder!: number;
-  @Prop({ type: [String], default: [], validate: (v: string[]) => v.length <= 10 }) tags!: string[];
+  @Prop({ type: [String], default: [], validate: (v: string[]) => v.length <= SHOP_LIMITS.TAGS })
+  tags!: string[];
 }
 export const CategorySchema = SchemaFactory.createForClass(CatalogCategory);
 export const ItemSchema = SchemaFactory.createForClass(CatalogItem);

@@ -124,22 +124,23 @@ export class ShopsService {
       );
     this.validateShopData(data);
     this.validateI18n(data.name, SHOP_LIMITS.NAME, true);
+    const { admin, ...shopInput } = data;
     let shop: ShopDocument | undefined;
     try {
-      shop = await this.shops.create({ ...data, createdBy: actor?.id ?? null });
-      if (data.admin) {
+      shop = await this.shops.create({ ...shopInput, createdBy: actor?.id ?? null });
+      if (admin) {
         if (data.templateType === TemplateType.GENERAL)
           throw new AppException("SHOP_ADMIN_NOT_ALLOWED");
         const role = await this.roles.findOne({ slug: SYSTEM_ROLE_SLUGS.SHOP_ADMIN }).exec();
         if (!role) throw new AppException("ROLE_NOT_FOUND");
-        if (data.admin.phone && !(await this.settings.get()).phone.enabled)
+        if (admin.phone && !(await this.settings.get()).phone.enabled)
           throw new AppException("PHONE_DISABLED");
-        const adminPhone = data.admin.phone ? normalizePhone(data.admin.phone) : undefined;
-        if (data.admin.phone && !adminPhone) throw new AppException("COMMON_VALIDATION_FAILED");
+        const adminPhone = admin.phone ? normalizePhone(admin.phone) : undefined;
+        if (admin.phone && !adminPhone) throw new AppException("COMMON_VALIDATION_FAILED");
         await this.users.create({
-          email: data.admin.email.toLowerCase(),
-          name: data.admin.name,
-          passwordHash: await argon2.hash(data.admin.password),
+          email: admin.email.toLowerCase(),
+          name: admin.name,
+          passwordHash: await argon2.hash(admin.password),
           ...(adminPhone ? { phone: adminPhone } : {}),
           status: UserStatus.ACTIVE,
           shopId: shop._id,
@@ -397,7 +398,10 @@ export class ShopsService {
         for (const x of body) {
           this.validateI18n(x.name, SHOP_LIMITS.NAME, true);
           if (x.description !== undefined) this.validateI18n(x.description, SHOP_LIMITS.TEXT);
-          if ((x.price !== undefined && !isValidPrice(x.price)) || (x.tags?.length ?? 0) > 10)
+          if (
+            (x.price !== undefined && !isValidPrice(x.price)) ||
+            (x.tags?.length ?? 0) > SHOP_LIMITS.TAGS
+          )
             throw new AppException("COMMON_VALIDATION_FAILED");
           if (x.categoryId) {
             if (!Types.ObjectId.isValid(x.categoryId))
@@ -429,6 +433,8 @@ export class ShopsService {
         throw new AppException("COMMON_VALIDATION_FAILED");
       if (body.imageUrl && !isValidHttpUrl(body.imageUrl))
         throw new AppException("COMMON_VALIDATION_FAILED");
+      if ((body.tags?.length ?? 0) > SHOP_LIMITS.TAGS)
+        throw new AppException("COMMON_VALIDATION_FAILED");
       return this.items.create({
         ...body,
         categoryId: body.categoryId ? new Types.ObjectId(body.categoryId) : null,
@@ -439,6 +445,10 @@ export class ShopsService {
     const item = await this.items.findOne({ _id: new Types.ObjectId(id!), shopId: sid }).exec();
     if (!item) throw new AppException("CATALOG_ITEM_NOT_FOUND");
     if (method === "PATCH") {
+      if (body.name !== undefined) this.validateI18n(body.name, SHOP_LIMITS.NAME, true);
+      if (body.description !== undefined) this.validateI18n(body.description, SHOP_LIMITS.TEXT);
+      if ((body.tags?.length ?? 0) > SHOP_LIMITS.TAGS)
+        throw new AppException("COMMON_VALIDATION_FAILED");
       if (body.categoryId) {
         if (!Types.ObjectId.isValid(body.categoryId))
           throw new AppException("CATALOG_CATEGORY_NOT_FOUND");
@@ -488,6 +498,7 @@ export class ShopsService {
     ];
     const featuredItems = await this.items
       .find({ shopId: s._id, featured: true, available: true })
+      .sort({ sortOrder: 1 })
       .limit(8)
       .select("name description price imageUrl featured tags sortOrder")
       .lean()

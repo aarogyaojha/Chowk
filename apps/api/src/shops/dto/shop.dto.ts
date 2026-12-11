@@ -208,10 +208,10 @@ export class CatalogItemInputDto {
   @ApiPropertyOptional() @IsOptional() @IsBoolean() available?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() featured?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) sortOrder?: number;
-  @ApiPropertyOptional({ type: [String], maxItems: 10 })
+  @ApiPropertyOptional({ type: [String], maxItems: SHOP_LIMITS.TAGS })
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(10)
+  @ArrayMaxSize(SHOP_LIMITS.TAGS)
   @IsString({ each: true })
   tags?: string[];
 }

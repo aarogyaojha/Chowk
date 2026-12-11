@@ -29,6 +29,7 @@ export const SHOP_LIMITS = {
   BULK_CREATE: 200,
   HOURS_ENTRIES: 7,
   SOCIAL_FIELDS: 4,
+  TAGS: 10,
 } as const;
 export const PUBLIC_SHOP_THROTTLE = { LIMIT: 120, TTL_MS: 60_000 } as const;
 export const PUBLIC_SHOP_CACHE_CONTROL = "public, max-age=30, stale-while-revalidate=60" as const;

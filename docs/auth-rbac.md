@@ -5,7 +5,7 @@ Catalog permissions are BOTH scoped. `shop-profile:read` and `shop-profile:updat
 ## Data model
 
 - **Permissions (`@chowk/shared`)**: Defined in code (`PERMISSIONS`), keyed as `resource:action`, each with `scope` (`PLATFORM`, `SHOP`, or `BOTH`) and `description`.
-- **Roles (`roles`)**: `name`, `slug` (unique), `description`, `scope` (`PLATFORM | SHOP`), `permissions[]`, `isSystem`, timestamps. Seeded system roles: `superadmin` (`PLATFORM`, `["*"]`, `isSystem: true`) and `shop_admin` (`SHOP`, `[]`, `isSystem: true`). System roles cannot be deleted or renamed; `superadmin` cannot be edited.
+- **Roles (`roles`)**: `name`, `slug` (unique), `description`, `scope` (`PLATFORM | SHOP`), `permissions[]`, `isSystem`, timestamps. Seeded system roles: `superadmin` (`PLATFORM`, `["*"]`, `isSystem: true`) and `shop_admin` (`SHOP`, `catalog:read`, `catalog:create`, `catalog:update`, `catalog:delete`, `shop-profile:read`, `shop-profile:update`, `isSystem: true`). System roles cannot be deleted or renamed; `superadmin` cannot be edited.
 - **Users (`users`)**: `email` (unique, lowercase), `phone` (optional, E.164 normalized, unique sparse), `passwordHash` (argon2id), `name`, `status` (`ACTIVE | DISABLED | PENDING`), `shopId` (`ObjectId | null`), `roleIds[]`, `grantedPermissions[]`, `deniedPermissions[]`, `lastLoginAt`, `deletedAt`, timestamps.
 - Self-registered users also carry `registeredVia: SELF`, optional `registrationNote`, and `phoneVerifiedAt` (reserved and unused); administrator-created users default to `registeredVia: ADMIN`.
 - **Refresh tokens (`refreshTokens`)**: `userId`, `tokenHash` (SHA-256, unique), `familyId`, `expiresAt` (TTL index), `revokedAt`, `replacedBy`, `createdAt`.
@@ -90,5 +90,3 @@ sequenceDiagram
 - `users:approve` is PLATFORM scope and authorizes platform administrators to approve or reject pending self-registrations. Shop-scoped users cannot hold it.
 
 Self-registration is disabled by default and requires administrator approval. Valid credentials for a PENDING account return `AUTH_ACCOUNT_PENDING`; invalid credentials remain generic. The `phone.enabled` switch governs new phone values, registration with a phone, and phone login. Turning it off leaves stored numbers unchanged and phone login returns generic invalid credentials.
-
-# Catalog permissions are BOTH scoped. `shop-profile:read` and `shop-profile:update` are SHOP scoped. The seeded `shop_admin` role receives these six defaults; seeding merges missing defaults without removing administrator-added permissions.

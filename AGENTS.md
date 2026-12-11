@@ -8,6 +8,7 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 - `apps/api`: NestJS API with Mongoose and MongoDB.
 - `packages/shared` (`@chowk/shared`): shared types, constants, enums, and error codes.
 - `docs/`: architecture, API, conventions, templates, and ADRs.
+- Deferred work and required gates are tracked in [docs/backlog.md](docs/backlog.md).
 
 ## Commands
 
@@ -36,6 +37,8 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 - Avoid re-reading unchanged files, large outputs, exploratory refactors, and extra verification. Use targeted searches and line ranges.
 
 ## Status log
+
+- Step API-1 (fast track) — 2026-12-10: Added shop onboarding and profiles, tenant-scoped catalog CRUD and public read APIs, additive shop_admin permissions, demo shops, user shop validation, tests, OpenAPI, docs, and release v0.6.0.
 
 - Step 3B.2 — 2026-12-10: Added SMS provider abstraction, OTP phone verification (`otpChallenges`, send/confirm endpoints, login rule, `/auth/me` `phoneVerified`), `sms`/`verificationRequired` switches, atomic `PATCH /settings`, phone-clear fix, 5-call smoke script, docs/ADR 0009, and release v0.5.0.
 - Step 3B.1.1 — 2026-12-10: Fixed partial unique indexes for email/phone reuse after soft delete, added `db:sync-indexes`, returned 200 on approve/reject, split/added unit, integration, and e2e tests, added `smoke:registration`, and prepared release v0.4.1.
