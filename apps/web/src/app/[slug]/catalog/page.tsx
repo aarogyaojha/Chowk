@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { validateSlug } from "@chowk/shared";
+import { CatalogView } from "../../../components/shop/catalog-view";
+import { TEMPLATE_CONFIG, pickLabel } from "../../../components/shop/template-config";
+import { getPublicCatalog, getPublicShop } from "../../../lib/public-api";
+import { localized, resolveLanguage } from "../../../lib/shop-helpers";
+
+interface CatalogPageProps {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ lang?: string | string[]; table?: string | string[] }>;
+}
+
+export async function generateMetadata({
+  params,
+  searchParams,
+}: CatalogPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  if (!validateSlug(slug).valid) return {};
+  const shop = await getPublicShop(slug);
+  const query = await searchParams;
+  const lang = resolveLanguage(shop, query.lang);
+  const shopName = localized(shop.name, lang);
+  const catalogLabel = pickLabel(TEMPLATE_CONFIG[shop.templateType].catalogLabel, lang);
+
+  return {
+    title: `${catalogLabel} · ${shopName}`,
+    description: localized(shop.shortDescription, lang) || undefined,
+  };
+}
+
+export default async function ShopCatalogPage({ params, searchParams }: CatalogPageProps) {
+  const { slug } = await params;
+  if (!validateSlug(slug).valid) notFound();
+
+  const [shop, catalog, query] = await Promise.all([
+    getPublicShop(slug),
+    getPublicCatalog(slug),
+    searchParams,
+  ]);
+  const lang = resolveLanguage(shop, query.lang);
+  const rawTable = Array.isArray(query.table) ? query.table[0] : query.table;
+  const table = rawTable?.trim() || undefined;
+
+  return <CatalogView shop={shop} catalog={catalog} lang={lang} table={table} />;
+}

@@ -48,6 +48,31 @@ const nepaliNames: Record<string, string> = {
   "Tire Replacement": "टायर फेर्ने सेवा",
 };
 const trilingual = (en: string, ne: string) => ({ en, ne });
+const toItemSlug = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+const kiranaHours = [0, 1, 2, 3, 4, 5, 6].map((day) => ({
+  day,
+  open: "07:00",
+  close: "20:00",
+  closed: day === 6,
+}));
+const restaurantHours = [0, 1, 2, 3, 4, 5, 6].map((day) => ({
+  day,
+  open: "10:00",
+  close: "22:00",
+  closed: false,
+}));
+const garageHours = [0, 1, 2, 3, 4, 5, 6].map((day) => ({
+  day,
+  open: day === 6 ? "10:00" : "09:00",
+  close: day === 6 ? "16:00" : "18:30",
+  closed: false,
+}));
+
 const examples = [
   {
     slug: "ram-kirana",
@@ -71,6 +96,24 @@ const examples = [
       "A family-run neighborhood shop serving the community with care.",
       "समुदायलाई माया र सेवाका साथ सहयोग गर्दै आएको पारिवारिक पसल।",
     ),
+    contact: {
+      phone: "+977 9801000001",
+      whatsapp: "+977 9801000001",
+    },
+    location: {
+      address: trilingual("Patan Dhoka, Lalitpur", "पाटन ढोका, ललितपुर"),
+      lat: 27.6766,
+      lng: 85.3204,
+      mapUrl: "https://www.openstreetmap.org/?mlat=27.6766&mlon=85.3204#map=16/27.6766/85.3204",
+    },
+    openingHours: kiranaHours,
+    social: {
+      facebook: "https://facebook.com/ram-kirana",
+      instagram: "https://instagram.com/ram-kirana",
+    },
+    googleReviewUrl: "https://g.page/r/ram-kirana/review",
+    logoUrl: "https://picsum.photos/seed/ram-kirana-logo/200/200",
+    heroImageUrl: "https://picsum.photos/seed/ram-kirana-hero/1200/700",
     categoryNames: [
       trilingual("Staples", "दैनिक खाद्य सामग्री"),
       trilingual("Snacks", "खाजा"),
@@ -116,6 +159,25 @@ const examples = [
       "Inspired by Himalayan hospitality and the recipes we grew up with.",
       "हिमाली आतिथ्य र हामी हुर्कँदै गर्दा सिकेका परिकारबाट प्रेरित।",
     ),
+    contact: {
+      phone: "+977 9801000002",
+      whatsapp: "+977 9801000002",
+    },
+    location: {
+      address: trilingual("Thamel Marg, Kathmandu", "ठमेल मार्ग, काठमाडौँ"),
+      lat: 27.7154,
+      lng: 85.3123,
+      mapUrl: "https://www.openstreetmap.org/?mlat=27.7154&mlon=85.3123#map=16/27.7154/85.3123",
+    },
+    openingHours: restaurantHours,
+    social: {
+      facebook: "https://facebook.com/himal-kitchen",
+      instagram: "https://instagram.com/himal-kitchen",
+      tiktok: "https://tiktok.com/@himal-kitchen",
+    },
+    googleReviewUrl: "https://g.page/r/himal-kitchen/review",
+    logoUrl: "https://picsum.photos/seed/himal-kitchen-logo/200/200",
+    heroImageUrl: "https://picsum.photos/seed/himal-kitchen-hero/1200/700",
     categoryNames: [
       trilingual("Momo", "मोमो"),
       trilingual("Thali", "थाली"),
@@ -160,6 +222,24 @@ const examples = [
       "A local workshop built around honest advice and careful workmanship.",
       "इमानदार सल्लाह र सावधानीपूर्वक काममा आधारित स्थानीय वर्कशप।",
     ),
+    contact: {
+      phone: "+977 9801000003",
+      whatsapp: "+977 9801000003",
+    },
+    location: {
+      address: trilingual("Chabahil Ring Road, Kathmandu", "चाबहिल रिङरोड, काठमाडौँ"),
+      lat: 27.7176,
+      lng: 85.3468,
+      mapUrl: "https://www.openstreetmap.org/?mlat=27.7176&mlon=85.3468#map=16/27.7176/85.3468",
+    },
+    openingHours: garageHours,
+    social: {
+      facebook: "https://facebook.com/speedy-garage",
+      instagram: "https://instagram.com/speedy-garage",
+    },
+    googleReviewUrl: "https://g.page/r/speedy-garage/review",
+    logoUrl: "https://picsum.photos/seed/speedy-garage-logo/200/200",
+    heroImageUrl: "https://picsum.photos/seed/speedy-garage-hero/1200/700",
     categoryNames: [trilingual("Services", "सेवाहरू")],
     items: ["Engine Tune-up", "Oil Change", "Brake Service", "Tire Replacement"],
   },
@@ -185,71 +265,88 @@ async function main(): Promise<void> {
     if (!role) throw new Error("Seed system roles first (pnpm --filter @chowk/api seed)");
     const passwords = await argon2.hash(devPassword, { type: argon2.argon2id });
     for (const [idx, data] of examples.entries()) {
+      const { slug, templateType, categoryNames, items: itemTitles, ...mutableShopData } = data;
       const shop = await shops
         .findOneAndUpdate(
-          { slug: data.slug },
+          { slug },
           {
-            $setOnInsert: {
-              ...data,
+            $set: {
+              ...mutableShopData,
               status: ShopStatus.ACTIVE,
               defaultLanguage: "en",
               enabledLanguages: ["en", "ne"],
-              contact: {},
-              openingHours: [],
               deletedAt: null,
+            },
+            $setOnInsert: {
+              slug,
+              templateType,
             },
           },
           { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
         )
         .exec();
       const categoryIds = [];
-      for (const [order, name] of data.categoryNames.entries()) {
+      for (const [order, name] of categoryNames.entries()) {
         const category = await categories
           .findOneAndUpdate(
             { shopId: shop._id, "name.en": name.en },
-            { $setOnInsert: { shopId: shop._id, name, sortOrder: order } },
+            { $set: { name, sortOrder: order }, $setOnInsert: { shopId: shop._id } },
             { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
           )
           .exec();
         categoryIds.push(category._id);
       }
-      for (const [order, title] of data.items.entries()) {
+      for (const [order, title] of itemTitles.entries()) {
         const categoryId =
           categoryIds[
             Math.min(
               categoryIds.length - 1,
-              Math.floor((order * categoryIds.length) / data.items.length),
+              Math.floor((order * categoryIds.length) / itemTitles.length),
             )
           ] ?? null;
         const itemName = trilingual(title, nepaliNames[title] ?? title);
         const englishDescription =
-          data.slug === "ram-kirana"
+          slug === "ram-kirana"
             ? "A quality everyday essential selected for your home."
-            : data.slug === "himal-kitchen"
+            : slug === "himal-kitchen"
               ? "A Nepali favorite prepared fresh with care and local flavors."
               : "Reliable vehicle service completed carefully by experienced technicians.";
         const nepaliDescription =
-          data.slug === "ram-kirana"
+          slug === "ram-kirana"
             ? "घरायसी प्रयोगका लागि छानिएको गुणस्तरीय दैनिक आवश्यकताको सामान।"
-            : data.slug === "himal-kitchen"
+            : slug === "himal-kitchen"
               ? "स्थानीय स्वाद र ताजा सामग्रीबाट माया गरेर तयार गरिएको नेपाली परिकार।"
               : "अनुभवी प्राविधिकबाट सावधानीपूर्वक सम्पन्न गरिने भरपर्दो सवारी सेवा।";
         const description = trilingual(englishDescription, nepaliDescription);
+        const price =
+          slug === "himal-kitchen"
+            ? order < 4
+              ? 350
+              : 200
+            : slug === "ram-kirana"
+              ? 120 + (order % 5) * 45
+              : 1500 + order * 500;
+        const tags = order < 2 ? ["Popular"] : order === 2 ? ["Best Value"] : [];
         await items
           .updateOne(
             { shopId: shop._id, "name.en": title },
             {
-              $setOnInsert: {
-                shopId: shop._id,
+              $set: {
                 categoryId,
                 name: itemName,
                 description,
+                imageUrl: `https://picsum.photos/seed/${toItemSlug(title)}/400/300`,
                 available: true,
                 featured:
-                  data.slug === "speedy-garage" || (data.slug === "himal-kitchen" && order < 4),
+                  slug === "speedy-garage" ||
+                  (slug === "himal-kitchen" && order < 4) ||
+                  (slug === "ram-kirana" && order < 4),
                 sortOrder: order,
-                tags: [],
-                ...(data.slug === "himal-kitchen" ? { price: order < 4 ? 350 : 200 } : {}),
+                tags,
+                price,
+              },
+              $setOnInsert: {
+                shopId: shop._id,
               },
             },
             { upsert: true },
@@ -257,7 +354,7 @@ async function main(): Promise<void> {
           .exec();
       }
       if (idx > 0) {
-        const email = `admin@${data.slug}.chowk.test`;
+        const email = `admin@${slug}.chowk.test`;
         await users
           .updateOne(
             { email },
@@ -278,9 +375,7 @@ async function main(): Promise<void> {
           )
           .exec();
       }
-      console.log(
-        `${data.slug}\t${process.env.PUBLIC_BASE_URL ?? "http://localhost:3000"}/${data.slug}`,
-      );
+      console.log(`${slug}\t${process.env.PUBLIC_BASE_URL ?? "http://localhost:3000"}/${slug}`);
     }
     console.log("Demo admin password (development only):", devPassword);
     console.log("Admins: admin@himal-kitchen.chowk.test, admin@speedy-garage.chowk.test");

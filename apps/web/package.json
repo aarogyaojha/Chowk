@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint src tests",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/lib/api-client.test.ts",
+    "test": "tsx --test src/lib/api-client.test.ts src/lib/shop-helpers.test.ts",
     "test:responsive": "playwright test"
   },
   "dependencies": {

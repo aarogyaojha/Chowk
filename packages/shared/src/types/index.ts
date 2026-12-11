@@ -1,6 +1,6 @@
-import type { LANGUAGES } from "../constants/index.js";
+import type { BusinessType, LANGUAGES } from "../constants/index.js";
 import type { PermissionScope } from "../constants/permissions.js";
-import type { RoleScope, UserStatus } from "../enums/index.js";
+import type { RoleScope, TemplateType, UserStatus } from "../enums/index.js";
 import type { ErrorCode } from "../errors/index.js";
 export type I18nText = Record<(typeof LANGUAGES)[number], string>;
 export interface PaginationMeta {
@@ -178,4 +178,87 @@ export function validatePlatformSettings(
     };
   }
   return { valid: true };
+}
+
+export interface PublicShopContact {
+  phone?: string;
+  whatsapp?: string;
+  email?: string;
+}
+
+export interface PublicShopLocation {
+  address?: Record<string, string>;
+  mapUrl?: string;
+  lat?: number;
+  lng?: number;
+}
+
+export interface PublicShopHours {
+  day: number;
+  open: string;
+  close: string;
+  closed?: boolean;
+}
+
+export interface PublicShopSocial {
+  facebook?: string;
+  instagram?: string;
+  tiktok?: string;
+  website?: string;
+}
+
+export interface PublicFeaturedItem {
+  name: Record<string, string>;
+  description?: Record<string, string>;
+  price?: number;
+  imageUrl?: string;
+  featured: boolean;
+  tags: string[];
+  sortOrder: number;
+}
+
+export interface PublicShop {
+  slug: string;
+  name: Record<string, string>;
+  shortDescription?: Record<string, string>;
+  welcome?: Record<string, string>;
+  about?: Record<string, string>;
+  whatWeDo?: Record<string, string>;
+  story?: Record<string, string>;
+  logoUrl?: string;
+  heroImageUrl?: string;
+  templateType: `${TemplateType}`;
+  businessType: BusinessType;
+  contact?: PublicShopContact;
+  location?: PublicShopLocation;
+  openingHours?: PublicShopHours[];
+  social?: PublicShopSocial;
+  googleReviewUrl?: string;
+  defaultLanguage: string;
+  enabledLanguages: string[];
+  featuredItems: PublicFeaturedItem[];
+}
+
+export interface PublicCatalogCategory {
+  id: string;
+  name: Record<string, string>;
+  sortOrder: number;
+}
+
+export interface PublicCatalogItem {
+  id: string;
+  categoryId?: string | null;
+  name: Record<string, string>;
+  description?: Record<string, string>;
+  price?: number;
+  imageUrl?: string;
+  available: boolean;
+  featured: boolean;
+  sortOrder: number;
+  tags: string[];
+}
+
+export interface PublicCatalog {
+  categories: PublicCatalogCategory[];
+  items: PublicCatalogItem[];
 }
