@@ -64,3 +64,10 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 - Security invariants stay: shopId from the token for shop-scoped actors, SHOP_NOT_FOUND for other shops, public endpoints return whitelisted DTOs only, constants and error codes in packages/shared.
 - Sandbox: if a command fails on a sandbox restriction, request elevated permission and retry; stop only if denied and give me the command.
 - Do not re-read files you just wrote or print file contents. Final reply: max 6 lines, state how to run it and what to click to check it.
+
+## Docs are part of done (overrides the docs line in Fast mode)
+
+- Every task updates the docs it affects in the SAME commit: README.md (features, run steps, demo logins), docs/getting-started.md (env vars, commands, troubleshooting), docs/architecture.md (flows, modules), the topic doc (shops-and-catalog, web-public-site, auth-rbac, templates, responsive, testing), docs/backlog.md (deferrals), CHANGELOG.md under "Unreleased" (one or two lines, no version bump, no tag), and the AGENTS.md status log.
+- API changes: run `pnpm openapi:export` so docs/openapi.json matches; update docs/api-docs.md only if conventions changed. New env var: update the .env.example and getting-started. New permission or error code: update its doc table in the same commit.
+- Never document anything you did not verify in the code or by running it. Every command and path written in a doc must exist.
+- Create a topic doc only when a new area appears (admin UI, tracking, QR, ads). Keep docs short: tables over prose.
