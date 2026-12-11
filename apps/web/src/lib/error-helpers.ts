@@ -9,6 +9,8 @@ export function friendlyErrorMessage(error: unknown, fallback = "Something went 
         return "Your account is pending administrator approval.";
       case "AUTH_ACCOUNT_DISABLED":
         return "Your account has been disabled. Contact an administrator.";
+      case "AUTH_REGISTRATION_DISABLED":
+        return "Self-registration is currently disabled.";
       case "COMMON_RATE_LIMITED":
         return "Too many attempts. Please wait a moment and try again.";
       case "COMMON_CONFLICT":

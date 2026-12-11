@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { PublicShop } from "@chowk/shared";
 import { Section } from "../ui/section";
-import { AdSlot } from "./ad-slot";
 import { ShopFooter } from "./shop-footer";
 import { ShopHeader } from "./shop-header";
 
@@ -64,7 +63,6 @@ export function TrackView({ shop, lang }: { shop: PublicShop; lang: string }) {
             </form>
           </div>
         </Section>
-        <AdSlot />
       </main>
 
       <ShopFooter shop={shop} lang={lang} />

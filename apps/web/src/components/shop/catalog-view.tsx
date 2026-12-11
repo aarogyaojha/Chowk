@@ -139,7 +139,7 @@ export function CatalogView({
           </Section>
         )}
 
-        <AdSlot />
+        <AdSlot slug={shop.slug} lang={lang} />
       </main>
 
       <ShopFooter shop={shop} lang={lang} />

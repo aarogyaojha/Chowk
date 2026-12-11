@@ -6,6 +6,7 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 
 ### Added
 
+- Ads API (`AdsModule`, `GET/POST/PATCH/DELETE /ads`, `GET /public/shops/:slug/ads`, `ads:*` permissions, `AD_NOT_FOUND`, demo ads in `seed:demo`), live `AdSlot`, `/register`, and `/superadmin/{users,roles,ads,settings}` screens.
 - `/login`, `/superadmin` (dashboard, shop list/create/edit/delete), `/admin` (dashboard, profile, catalog), shared `CatalogEditor` with bulk add, reusable UI kit, and in-memory JWT + cookie refresh auth with `@tanstack/react-query`.
 - Public shop site pages (`/[slug]`, `/[slug]/catalog`, `/[slug]/track`) for `GENERAL`, `MENU_QR`, and `TRACKING` templates with `en`/`ne` language switching, `Noto Sans Devanagari` font, `PublicShop`/`PublicCatalog` shared contracts, and `seed:demo` content refresh for the three demo shops.
 - Synced repository and `docs/` documentation (`docs/web-public-site.md`, getting started, architecture, templates, testing, backlog) with current scripts, env vars, and fast-mode workflow.

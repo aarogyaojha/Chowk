@@ -4,11 +4,16 @@
 
 | Route                    | Access                     | Purpose                                                                                |
 | ------------------------ | -------------------------- | -------------------------------------------------------------------------------------- |
-| `/login`                 | Public                     | Email/phone + password sign-in (`POST /auth/login`)                                    |
+| `/login`                 | Public                     | Email/phone + password sign-in (`POST /auth/login`); links to `/register` when enabled |
+| `/register`              | Public                     | Self-registration form (`POST /auth/register`) when `selfRegistrationEnabled`          |
 | `/superadmin`            | Platform (`shopId: null`)  | Shop totals, pending user count, quick links                                           |
 | `/superadmin/shops`      | `shops:read`               | Search, filter, paginate, view site, open shop detail                                  |
 | `/superadmin/shops/new`  | `shops:create`             | Template chooser, slug validation, optional shop admin                                 |
 | `/superadmin/shops/[id]` | `shops:read/update`        | Tabs: Basic, Content, Contact & Location, Hours, Social & Images, Catalog, Danger zone |
+| `/superadmin/users`      | `users:read`               | All/Pending tabs, approve/reject, create/edit, roles & permission overrides, delete    |
+| `/superadmin/roles`      | `roles:read`               | Locked system roles; custom role CRUD with scoped permission matrix                    |
+| `/superadmin/ads`        | `ads:read`                 | Cross-promotion ad CRUD, schedule, business type, active toggle                        |
+| `/superadmin/settings`   | `settings:read`            | Platform switches (`selfRegistration`, `phone`, `sms`, `phone.verificationRequired`)   |
 | `/admin`                 | Shop (`shopId !== null`)   | Shop status, copyable public URL, quick links                                          |
 | `/admin/profile`         | `shop-profile:read/update` | Edit profile fields allowed by `PATCH /shop`                                           |
 | `/admin/catalog`         | `catalog:read`             | Shared `CatalogEditor` for the authenticated shop                                      |

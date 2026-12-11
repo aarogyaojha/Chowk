@@ -24,7 +24,7 @@ Invalid or reserved slugs fail `validateSlug` before fetching and return `404`. 
 | Footer              | Full (OSM iframe map, contact, hours, Google review, socials) | Compact (copyright, Powered by Chowk)          | Opening hours + copyright                                         |
 | Catalog banner      | —                                                             | —                                              | "Viewing menu only, call to book" + `Table N` chip for `?table=N` |
 
-Empty sections and buttons with missing contact/location data are hidden. `AdSlot` renders after page content and returns `null` for now.
+Empty sections and buttons with missing contact/location data are hidden. `AdSlot` fetches `GET /public/shops/:slug/ads` on shop home and catalog pages and renders up to 3 ads labeled `"Ad"` (`rel="sponsored noopener"`), or nothing when none match.
 
 ## Language handling
 

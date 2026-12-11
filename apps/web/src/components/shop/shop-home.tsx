@@ -151,7 +151,7 @@ export function ShopHome({ shop, lang }: { shop: PublicShop; lang: string }) {
       <main id="main-content" className="flex-1">
         <ShopHero shop={shop} lang={lang} />
         {orderedSections}
-        <AdSlot />
+        <AdSlot slug={shop.slug} lang={lang} />
       </main>
       <ShopFooter shop={shop} lang={lang} />
     </div>

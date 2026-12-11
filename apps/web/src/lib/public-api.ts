@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import type { ApiResponse, PublicCatalog, PublicShop } from "@chowk/shared";
+import type { ApiResponse, PublicAd, PublicCatalog, PublicShop } from "@chowk/shared";
 import { ApiClientError } from "./api-client";
 
 function getApiBase(): string {
@@ -55,4 +55,12 @@ export async function getPublicShop(slug: string): Promise<PublicShop> {
 
 export async function getPublicCatalog(slug: string): Promise<PublicCatalog> {
   return fetchPublic<PublicCatalog>(`public/shops/${encodeURIComponent(slug)}/catalog`);
+}
+
+export async function getPublicAds(slug: string): Promise<PublicAd[]> {
+  try {
+    return await fetchPublic<PublicAd[]>(`public/shops/${encodeURIComponent(slug)}/ads`);
+  } catch {
+    return [];
+  }
 }

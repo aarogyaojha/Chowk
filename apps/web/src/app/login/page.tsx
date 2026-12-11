@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type { PublicPlatformSettings } from "@chowk/shared";
+import { apiFetch } from "../../lib/api-client";
 import { Button } from "../../components/ui/button";
 import { Card } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
@@ -19,6 +22,11 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const publicSettingsQuery = useQuery({
+    queryKey: ["public", "settings"],
+    queryFn: () => apiFetch<PublicPlatformSettings>("settings/public"),
+  });
 
   useEffect(() => {
     if (!isLoading && isAuthenticated && user) {
@@ -96,6 +104,17 @@ export default function LoginPage() {
               {submitting ? "Signing in..." : "Sign in"}
             </Button>
           </form>
+
+          {publicSettingsQuery.data?.data.selfRegistrationEnabled ? (
+            <div className="border-t border-[var(--border-subtle)] pt-4 text-center">
+              <Link
+                href="/register"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--accent-ink)] hover:underline"
+              >
+                Create an account
+              </Link>
+            </div>
+          ) : null}
         </Card>
 
         <div className="text-center">
