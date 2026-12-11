@@ -1,0 +1,47 @@
+# Public web site
+
+## Routes
+
+| Route             | Access / condition                    | Purpose                                                   |
+| ----------------- | ------------------------------------- | --------------------------------------------------------- |
+| `/[slug]`         | Active, non-deleted shop              | Config-driven shop home page (`ShopHome`)                 |
+| `/[slug]/catalog` | Active, non-deleted shop              | Category-anchored items/menu/services (`CatalogView`)     |
+| `/[slug]/track`   | `TRACKING` template only (else `404`) | Tracking lookup UI (`TrackView`, submit disabled for now) |
+
+Invalid or reserved slugs fail `validateSlug` before fetching and return `404`. `SHOP_NOT_FOUND` from the API calls `notFound()`.
+
+## Section matrix per template
+
+| Section / element   | `GENERAL`                                                     | `TRACKING`                                     | `MENU_QR`                                                         |
+| ------------------- | ------------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------- |
+| Header WhatsApp     | No                                                            | Yes                                            | No                                                                |
+| Hero                | Yes                                                           | Yes                                            | Yes                                                               |
+| What we do          | Yes                                                           | No                                             | Yes                                                               |
+| Story               | Yes                                                           | Yes                                            | Yes                                                               |
+| Featured / examples | Yes ("Featured Items" / "View items")                         | Yes ("Popular Services" / "View all services") | Yes ("Popular Dishes" / "View menu")                              |
+| Track your service  | No                                                            | Yes (links to `/track`)                        | No                                                                |
+| Call to book        | No                                                            | Yes                                            | Yes                                                               |
+| Footer              | Full (OSM iframe map, contact, hours, Google review, socials) | Compact (copyright, Powered by Chowk)          | Opening hours + copyright                                         |
+| Catalog banner      | —                                                             | —                                              | "Viewing menu only, call to book" + `Table N` chip for `?table=N` |
+
+Empty sections and buttons with missing contact/location data are hidden. `AdSlot` renders after page content and returns `null` for now.
+
+## Language handling
+
+- Query param `?lang=en|ne` selects the active language only if included in `shop.enabledLanguages`.
+- Otherwise `resolveLanguage` falls back to `shop.defaultLanguage`, then `enabledLanguages[0]`, then `"en"`.
+- `localized(text, lang)` falls back per field to `fallbackLang` (`"en"`).
+- `Noto Sans Devanagari` is loaded via `next/font/google` in `apps/web/src/app/layout.tsx`.
+
+## Helpers (`apps/web/src/lib/`)
+
+| File              | Exports                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public-api.ts`   | `getPublicShop(slug)`, `getPublicCatalog(slug)` (server fetch, `revalidate: 30`)                                                                              |
+| `shop-helpers.ts` | `resolveLanguage`, `localized`, `telHref`, `whatsappHref`, `mapHref`, `formatPrice`, `isOpenNow` (`Asia/Kathmandu`, overnight ranges), `groupItemsByCategory` |
+
+## Known limitations
+
+- Tracking lookup on `/[slug]/track` is UI-only with a disabled submit button until the tracking API exists.
+- Images use plain `<img loading="lazy">` in aspect-ratio boxes rather than `next/image` (arbitrary external URLs are allowed in shop profiles).
+- Public server fetches share the Next.js server IP against the API's 120 req/min public throttle and use time-based `revalidate: 30` without on-demand tag revalidation yet.

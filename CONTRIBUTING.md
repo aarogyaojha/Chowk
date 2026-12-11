@@ -25,4 +25,4 @@ Squash merge. Before opening a PR, confirm:
 
 ## Definition of done
 
-Lint, typecheck, and tests pass; coverage thresholds are never lowered; new endpoints are decorated for Swagger with `docs/openapi.json` regenerated and unit plus integration/e2e tests added; relevant docs and the Unreleased section of `CHANGELOG.md` are updated; review feedback is resolved.
+Lint and typecheck pass; unit tests pass (and integration/e2e/coverage when not in fast mode; coverage thresholds are never lowered); new API endpoints are decorated for Swagger with `docs/openapi.json` regenerated (`pnpm openapi:export`); affected docs (`README.md`, `docs/*`, `AGENTS.md`, `CHANGELOG.md` Unreleased) are updated in the same commit; review feedback is resolved. In fast mode, version bumps, tags, and extra test suites are skipped while docs and security invariants remain required.

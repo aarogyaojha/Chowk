@@ -3,9 +3,11 @@
 1. **OTP hardening.** TTL deletion currently affects hourly/daily caps; send cooldown race, send ordering, verification race, `sms.enabled` with disabled provider, old data shapes, and log hygiene test. **Gate:** complete before any real SMS driver or production `SMS_PROVIDER` other than disabled.
 2. Email verification and password reset.
 3. Cap the total number of pending registrations.
-4. Image upload and storage. Shop and catalog image URLs are accepted for now; no upload service is configured.
-5. Storybook, Vitest component tests, Playwright e2e, and axe accessibility checks.
-6. Dependabot major upgrades, including NestJS 12.
-7. k6 performance smoke before launch.
-8. Redirects after shop slug changes.
-9. Shop existence checks are enforced for user create, approval, and scope updates; the former TODO is removed.
+4. Image upload/storage and `next/image` optimization. Shop and catalog image URLs are accepted and rendered via plain `<img>` for now; no upload service is configured.
+5. Public web server-to-API throttle bypass. Server fetches from Next.js share one IP against the 120/min public throttle, so an internal bypass or trusted header is needed before real traffic.
+6. On-demand revalidation (`revalidateTag`) when admins edit shop or catalog data.
+7. SEO sitemap and JSON-LD structured data for public shop pages.
+8. Fast-mode deferrals: releases, `CHANGELOG.md` version bumps, extra test suites, CI cleanup, Storybook, Vitest component tests, Playwright e2e, and axe accessibility checks.
+9. Dependabot major upgrades, including NestJS 12.
+10. k6 performance smoke before launch.
+11. Redirects after shop slug changes.

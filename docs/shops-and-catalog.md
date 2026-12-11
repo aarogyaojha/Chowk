@@ -4,7 +4,7 @@ Shop profiles use `I18nText` fields, a template (`GENERAL`, `TRACKING`, `MENU_QR
 
 Catalog categories are hard deleted. A category with assigned items returns `COMMON_CONFLICT`; callers must move or uncategorize those items first. Items can have no category. Each shop is limited to 100 categories and 2,000 items; bulk item creation accepts at most 200 items. Images are URLs (max 500 characters); file upload is deferred.
 
-`pnpm --filter @chowk/api seed:demo` is idempotent by shop slug and refuses `NODE_ENV=production`. Demo image URLs are left empty. The dev-only password printed by the command is `ChowkDemoOnly-2026!`; do not use it outside local development.
+`pnpm --filter @chowk/api seed:demo` refuses `NODE_ENV=production`, creates missing demo shops (`ram-kirana`, `himal-kitchen`, `speedy-garage`) and refreshes their shop profiles, opening hours, contact/location/social/review fields, `picsum.photos` image URLs, categories, and items on every run without touching other shops. The dev-only password printed by the command is `ChowkDemoOnly-2026!`; do not use it outside local development.
 
 | Method and path                                  | Permission                          | Purpose                                                 |
 | ------------------------------------------------ | ----------------------------------- | ------------------------------------------------------- |

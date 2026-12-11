@@ -2,28 +2,39 @@
 
 ## Test layers
 
-| Layer         | Status  | Location                                             | Naming          | Purpose                                                            |
-| ------------- | ------- | ---------------------------------------------------- | --------------- | ------------------------------------------------------------------ |
-| Unit          | Now     | `apps/api/src/**/*.spec.ts`, `packages/shared/test/` | `*.spec.ts`     | Pure logic, guards, helpers, spec lint; no database required       |
-| Integration   | Now     | `apps/api/test/integration/`                         | `*.int-spec.ts` | Service + Mongoose/MongoDB behavior, indexes, concurrency, seeding |
-| E2E           | Now     | `apps/api/test/e2e/`                                 | `*.e2e-spec.ts` | Full HTTP pipeline, auth, RBAC, envelopes, docs routes             |
-| Contract      | Now     | `apps/api/test/e2e/openapi-contract.e2e-spec.ts`     | `*.e2e-spec.ts` | Validates live HTTP responses against `docs/openapi.json`          |
-| Component     | Planned | `apps/web/src/**/*.test.tsx`                         | `*.test.tsx`    | UI component behavior and state                                    |
-| Storybook     | Planned | `apps/web/stories/`                                  | `*.stories.tsx` | Visual component states and isolation                              |
-| Browser E2E   | Planned | `apps/web/tests/`                                    | `*.spec.ts`     | Playwright user journeys across web + API                          |
-| Accessibility | Planned | `apps/web/tests/`                                    | `*.spec.ts`     | Automated axe / WCAG checks in Playwright                          |
-| Performance   | Planned | `apps/api/test/perf/`, `apps/web/tests/`             | `*.perf.ts`     | Latency and Core Web Vitals budgets                                |
+| Layer         | Status  | Location                                                       | Naming          | Current counts / purpose                                                |
+| ------------- | ------- | -------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------- |
+| API Unit      | Now     | `apps/api/src/**/*.spec.ts`, `apps/api/test/helpers/*.spec.ts` | `*.spec.ts`     | 16 suites, 119 tests; pure logic, guards, helpers, Swagger spec         |
+| Shared Unit   | Now     | `packages/shared/test/*.test.ts`                               | `*.test.ts`     | 11 tests; permissions, phone, error codes, slugs, breakpoints, settings |
+| Web Unit      | Now     | `apps/web/src/lib/*.test.ts`                                   | `*.test.ts`     | 2 files, 5 tests (`api-client`, `shop-helpers`)                         |
+| Integration   | Now     | `apps/api/test/integration/*.int-spec.ts`                      | `*.int-spec.ts` | 7 suites; Mongoose/MongoDB behavior, indexes, concurrency, seeding      |
+| E2E           | Now     | `apps/api/test/e2e/*.e2e-spec.ts`                              | `*.e2e-spec.ts` | Full HTTP pipeline, auth, RBAC, envelopes, docs routes                  |
+| Contract      | Now     | `apps/api/test/e2e/openapi-contract.e2e-spec.ts`               | `*.e2e-spec.ts` | Validates live HTTP responses against `docs/openapi.json`               |
+| Responsive    | Now     | `apps/web/tests/responsive.spec.ts`                            | `*.spec.ts`     | Playwright device matrix (overflow + mobile tap targets)                |
+| Component     | Planned | `apps/web/src/**/*.test.tsx`                                   | `*.test.tsx`    | UI component behavior and state                                         |
+| Storybook     | Planned | `apps/web/stories/`                                            | `*.stories.tsx` | Visual component states and isolation                                   |
+| Browser E2E   | Planned | `apps/web/tests/`                                              | `*.spec.ts`     | Playwright user journeys across web + API                               |
+| Accessibility | Planned | `apps/web/tests/`                                              | `*.spec.ts`     | Automated axe / WCAG checks in Playwright                               |
+| Performance   | Planned | `apps/api/test/perf/`, `apps/web/tests/`                       | `*.perf.ts`     | Latency and Core Web Vitals budgets                                     |
 
 ## Commands
 
-| Command                             | Scope                                                    |
-| ----------------------------------- | -------------------------------------------------------- |
-| `pnpm test`                         | Build `@chowk/shared` and run all workspace tests        |
-| `pnpm test:unit`                    | Fast unit-only loop for `@chowk/api` (no Mongo required) |
-| `pnpm --filter @chowk/api test:int` | API integration tests against MongoDB                    |
-| `pnpm --filter @chowk/api test:e2e` | API E2E and contract tests against MongoDB               |
-| `pnpm --filter @chowk/api test:cov` | All API suites with text + lcov coverage enforcement     |
-| `pnpm smoke:registration`           | Live HTTP smoke test for settings/registration/approval  |
+| Command                                    | Scope                                                    |
+| ------------------------------------------ | -------------------------------------------------------- |
+| `pnpm test`                                | Build `@chowk/shared` and run all workspace tests        |
+| `pnpm test:unit`                           | Fast unit-only loop for `@chowk/api` (no Mongo required) |
+| `pnpm --filter @chowk/api test:int`        | API integration tests against MongoDB                    |
+| `pnpm --filter @chowk/api test:e2e`        | API E2E and contract tests against MongoDB               |
+| `pnpm --filter @chowk/api test:cov`        | All API suites with text + lcov coverage enforcement     |
+| `pnpm --filter @chowk/web test`            | Web lib unit tests (`node:test`)                         |
+| `pnpm --filter @chowk/web test:responsive` | Playwright responsive matrix                             |
+| `pnpm --filter @chowk/shared test`         | Shared contract/helper unit tests (`node:test`)          |
+| `pnpm smoke:registration`                  | Live HTTP smoke test for settings/registration/approval  |
+
+## Fast mode & known issues
+
+- **Fast mode**: Skip extra tests, full-suite runs, coverage runs, and releases; run `pnpm lint` and `pnpm typecheck` before committing, and run `pnpm --filter @chowk/api test:unit` only when API code changed.
+- **Known flaky index test**: `apps/api/test/integration/shops.int-spec.ts` (`"creates the required schema indexes"`) has failed intermittently in the CI `test:cov` step.
 
 ### Live registration smoke script
 

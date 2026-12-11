@@ -4,21 +4,28 @@
 
 Chowk is a multi-tenant shop site builder. See [README](README.md) and the relevant [docs](docs/).
 
-- `apps/web`: Next.js public sites and admin UI.
+- `apps/web`: Next.js public shop sites (`/[slug]`, `/[slug]/catalog`, `/[slug]/track`) and admin placeholders.
 - `apps/api`: NestJS API with Mongoose and MongoDB.
 - `packages/shared` (`@chowk/shared`): shared types, constants, enums, and error codes.
 - `docs/`: architecture, API, conventions, templates, and ADRs.
+- `scripts/`: workspace typecheck and smoke scripts.
 - Deferred work and required gates are tracked in [docs/backlog.md](docs/backlog.md).
 
 ## Commands
 
-| Command          | Purpose                        |
-| ---------------- | ------------------------------ |
-| `pnpm install`   | Install workspace dependencies |
-| `pnpm lint`      | Lint                           |
-| `pnpm typecheck` | Typecheck app/package projects |
-| `pnpm test`      | Run tests                      |
-| `pnpm format`    | Format files                   |
+| Command                                    | Purpose                                  |
+| ------------------------------------------ | ---------------------------------------- |
+| `pnpm install`                             | Install workspace dependencies           |
+| `pnpm dev`                                 | Start shared watch, API, and web servers |
+| `pnpm build`                               | Build shared, API, and web               |
+| `pnpm lint`                                | Build shared and lint workspace          |
+| `pnpm typecheck`                           | Build shared and typecheck all packages  |
+| `pnpm test`                                | Build shared and run workspace tests     |
+| `pnpm test:unit`                           | Run API unit tests                       |
+| `pnpm format`                              | Format files                             |
+| `pnpm openapi:export`                      | Regenerate `docs/openapi.json`           |
+| `pnpm --filter @chowk/api seed:demo`       | Seed or refresh the three demo shops     |
+| `pnpm --filter @chowk/web test:responsive` | Run Playwright responsive matrix         |
 
 ## Hard rules
 
@@ -38,6 +45,8 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 
 ## Status log
 
+- Step DOCS-SYNC — 2026-12-11: Synced README, CONTRIBUTING, AGENTS, CHANGELOG, and docs with current API, public web pages, env vars, scripts, test counts, and fast-mode rules.
+- Step WEB-1 (fast track) — 2026-12-11: Added public shop pages (`/[slug]`, `/[slug]/catalog`, `/[slug]/track`), `PublicShop`/`PublicCatalog` shared types, `public-api.ts` and `shop-helpers.ts` with unit tests, template accents, Noto Sans Devanagari font, and `seed:demo` refresh for the three demo slugs.
 - Step API-1 (fast track) — 2026-12-10: Added shop onboarding and profiles, tenant-scoped catalog CRUD and public read APIs, additive shop_admin permissions, demo shops, user shop validation, tests, OpenAPI, docs, and release v0.6.0.
 
 - Step 3B.2 — 2026-12-10: Added SMS provider abstraction, OTP phone verification (`otpChallenges`, send/confirm endpoints, login rule, `/auth/me` `phoneVerified`), `sms`/`verificationRequired` switches, atomic `PATCH /settings`, phone-clear fix, 5-call smoke script, docs/ADR 0009, and release v0.5.0.

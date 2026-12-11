@@ -2,22 +2,40 @@
 
 ## Overview
 
-| Concern        | Design                                                                        |
-| -------------- | ----------------------------------------------------------------------------- |
-| Sites          | `saas.com/{slug}` resolves a shop and template                                |
-| Tenant storage | Shared MongoDB database; every tenant document has `shopId`                   |
-| Roles          | `superadmin` manages shops/sites; `shop_admin` manages its shop where enabled |
-| Templates      | `GENERAL`, `TRACKING`, `MENU_QR`; see [templates](templates.md)               |
-| Ads            | Shared ad banner supports other business types and targeting by business type |
+| Concern        | Design                                                                                |
+| -------------- | ------------------------------------------------------------------------------------- |
+| Sites          | `/{slug}` resolves a shop and renders its template (`GENERAL`, `TRACKING`, `MENU_QR`) |
+| Tenant storage | Shared MongoDB database; every tenant document has `shopId`                           |
+| Roles          | `superadmin` manages shops/sites; `shop_admin` manages its own shop                   |
+| Templates      | `GENERAL`, `TRACKING`, `MENU_QR`; see [templates](templates.md)                       |
+| Ads            | `AdSlot` placeholder after page content (renders `null` for now)                      |
+
+## API modules (`apps/api/src/app.module.ts`)
+
+| Module              | Responsibility                                                   |
+| ------------------- | ---------------------------------------------------------------- |
+| `DatabaseModule`    | Mongoose connection and index sync helpers                       |
+| `AuthModule`        | Login, refresh tokens, registration, OTP phone verification      |
+| `UsersModule`       | User CRUD, pending approval/rejection, permission overrides      |
+| `RolesModule`       | System and custom role management                                |
+| `PermissionsModule` | Permission catalog listing                                       |
+| `SettingsModule`    | Platform switches (`selfRegistration`, `phone`, `sms`)           |
+| `ShopsModule`       | Platform shop CRUD, shop profile, catalog CRUD, public read APIs |
+| `AuditModule`       | Security and mutation audit logging                              |
+| `SeedModule`        | Startup seeding of system roles, settings, and superadmin        |
+| `HealthModule`      | `/api/v1/health` readiness check                                 |
 
 ## Request flow
 
 ```mermaid
 flowchart LR
-  Visitor[Browser: saas.com/slug] --> Web[Next.js web]
-  Web -->|/api/v1 + bearer JWT| API[NestJS API]
-  API -->|shopId-scoped query| Mongo[(MongoDB shared database)]
-  API -->|response envelope| Web
+  Visitor[Browser: /slug] --> Web[Next.js Server Components]
+  Web -->|Server fetch revalidate 30s| PublicAPI[NestJS /api/v1/public/shops/:slug]
+  Admin[Admin Client] -->|Bearer JWT| ProtectedAPI[NestJS Protected API]
+  PublicAPI -->|active + non-deleted shopId| Mongo[(MongoDB)]
+  ProtectedAPI -->|token shopId-scoped query| Mongo
 ```
 
-The web resolves the slug through the API. The API authenticates protected requests, resolves the shop, scopes tenant reads and writes by `shopId`, and accesses MongoDB through Mongoose. Public template pages expose only their intended public content.
+- **Public site flow**: Next.js server components validate the slug with `validateSlug`, fetch `/public/shops/:slug` (and `/catalog`) via `apps/web/src/lib/public-api.ts` using `API_URL` or `NEXT_PUBLIC_API_URL` with `next: { revalidate: 30 }`, map `SHOP_NOT_FOUND` to `notFound()`, and resolve language from `?lang=en|ne` against `enabledLanguages`.
+- **Auth flow**: `POST /auth/login` issues a short-lived access JWT and an `httpOnly` refresh cookie (`JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET`, `HS256`). Global `ThrottlerGuard`, `JwtAuthGuard`, and `PermissionsGuard` enforce rate limits, auth, and permissions unless marked `@Public()`.
+- **Multi-tenancy rules**: Every tenant query is scoped by `shopId`. For shop-scoped actors, `shopId` always comes from the authenticated token/user record (never from request params or body); accessing another shop returns `SHOP_NOT_FOUND`. Public endpoints return whitelisted DTOs only for active, non-deleted shops.
