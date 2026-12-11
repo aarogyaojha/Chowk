@@ -45,6 +45,10 @@ export const PERMISSIONS = {
   "ads:create": { scope: "PLATFORM", description: "Create advertisements" },
   "ads:update": { scope: "PLATFORM", description: "Update advertisements" },
   "ads:delete": { scope: "PLATFORM", description: "Delete advertisements" },
+  "tracking:read": { scope: "BOTH", description: "Read tracking workflows and jobs" },
+  "tracking:create": { scope: "BOTH", description: "Create tracking jobs" },
+  "tracking:update": { scope: "BOTH", description: "Update tracking workflows and jobs" },
+  "tracking:delete": { scope: "BOTH", description: "Delete tracking jobs" },
 } as const satisfies Record<string, PermissionEntry>;
 
 export type PermissionKey = keyof typeof PERMISSIONS;

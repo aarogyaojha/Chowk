@@ -21,3 +21,8 @@ export enum RoleScope {
   PLATFORM = "PLATFORM",
   SHOP = "SHOP",
 }
+export enum TrackingStatus {
+  OPEN = "OPEN",
+  COMPLETED = "COMPLETED",
+  CANCELLED = "CANCELLED",
+}

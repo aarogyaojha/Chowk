@@ -63,6 +63,18 @@
         ],
         "type": "object"
       },
+      "AdvanceTrackingJobDto": {
+        "properties": {
+          "note": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "step": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ApiErrorBodyDto": {
         "properties": {
           "code": {
@@ -705,6 +717,36 @@
         ],
         "type": "object"
       },
+      "CreateTrackingJobDto": {
+        "properties": {
+          "billNote": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "customerName": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "customerPhone": {
+            "example": "9841000001",
+            "type": "string"
+          },
+          "price": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": {
+            "example": "Bajaj Pulsar service",
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerPhone",
+          "title"
+        ],
+        "type": "object"
+      },
       "CreateUserDto": {
         "properties": {
           "deniedPermissions": {
@@ -1326,6 +1368,92 @@
         },
         "type": "object"
       },
+      "PublicTrackingResultDto": {
+        "properties": {
+          "billNote": {
+            "type": "string"
+          },
+          "currentStep": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "OPEN",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PublicTrackingStepDto"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          },
+          "trackingNo": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trackingNo",
+          "title",
+          "status",
+          "currentStep",
+          "steps",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "PublicTrackingStepDto": {
+        "properties": {
+          "completedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "object"
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "done"
+        ],
+        "type": "object"
+      },
+      "PutWorkflowDto": {
+        "properties": {
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TrackingStepInputDto"
+            },
+            "maxItems": 10,
+            "minItems": 2,
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "type": "object"
+      },
       "RegisterDto": {
         "properties": {
           "email": {
@@ -1758,6 +1886,144 @@
         ],
         "type": "object"
       },
+      "TrackingHistoryResponseDto": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "step": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "at"
+        ],
+        "type": "object"
+      },
+      "TrackingJobResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "billNote": {
+            "type": "string"
+          },
+          "completedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "object"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currentStep": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "customerPhone": {
+            "type": "string"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/TrackingHistoryResponseDto"
+            },
+            "type": "array"
+          },
+          "price": {
+            "type": "number"
+          },
+          "shopId": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "OPEN",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "trackingNo": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "shopId",
+          "trackingNo",
+          "customerPhone",
+          "title",
+          "currentStep",
+          "history",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "TrackingStepInputDto": {
+        "properties": {
+          "key": {
+            "example": "received",
+            "type": "string"
+          },
+          "name": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "type": "object"
+      },
+      "TrackingWorkflowResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "shopId": {
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TrackingStepInputDto"
+            },
+            "type": "array"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "shopId",
+          "steps",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "UpdateAdDto": {
         "properties": {
           "active": {
@@ -1985,6 +2251,38 @@
           },
           "whatWeDo": {
             "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateTrackingJobDto": {
+        "properties": {
+          "billNote": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "customerName": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "customerPhone": {
+            "type": "string"
+          },
+          "price": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "OPEN",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "type": "string"
           }
         },
         "type": "object"
@@ -4500,6 +4798,136 @@
         },
         "security": [],
         "summary": "Read an active public shop catalog",
+        "tags": [
+          "public shops"
+        ],
+        "x-public": true
+      }
+    },
+    "/public/shops/{slug}/track": {
+      "get": {
+        "operationId": "public_tracking_track",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "trackingNo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "phone",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/PublicTrackingResultDto"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SHOP_NOT_FOUND": {
+                    "summary": "Shop does not exist",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_NOT_FOUND",
+                        "message": "Shop does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "TRACKING_NOT_FOUND": {
+                    "summary": "Tracking record does not exist",
+                    "value": {
+                      "error": {
+                        "code": "TRACKING_NOT_FOUND",
+                        "message": "Tracking record does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_NOT_FOUND: Shop does not exist; TRACKING_NOT_FOUND: Tracking record does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_VALIDATION_FAILED: Request validation failed"
+          }
+        },
+        "security": [],
+        "summary": "Track service jobs by tracking number or phone",
         "tags": [
           "public shops"
         ],
@@ -9687,6 +10115,1434 @@
         "summary": "Update a catalog item",
         "tags": [
           "shops"
+        ]
+      }
+    },
+    "/shops/{shopId}/tracking/jobs": {
+      "get": {
+        "operationId": "tracking_list_jobs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shopId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ],
+              "default": 1,
+              "example": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "description": "Number of items per page",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ],
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "description": "Field name to sort by",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "example": "createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort direction",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "example": "desc",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "OPEN",
+                "COMPLETED",
+                "CANCELLED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiPaginatedEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/TrackingJobResponseDto"
+                          },
+                          "type": "array"
+                        },
+                        "meta": {
+                          "$ref": "#/components/schemas/PaginationMetaDto"
+                        }
+                      },
+                      "required": [
+                        "data",
+                        "meta"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Paginated response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SHOP_NOT_FOUND": {
+                    "summary": "Shop does not exist",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_NOT_FOUND",
+                        "message": "Shop does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_NOT_FOUND: Shop does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SHOP_TEMPLATE_INVALID": {
+                    "summary": "Template is unsupported",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_TEMPLATE_INVALID",
+                        "message": "Template is unsupported",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_TEMPLATE_INVALID: Template is unsupported"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List shop tracking jobs",
+        "tags": [
+          "tracking"
+        ]
+      },
+      "post": {
+        "operationId": "tracking_create_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shopId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTrackingJobDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/TrackingJobResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SHOP_NOT_FOUND": {
+                    "summary": "Shop does not exist",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_NOT_FOUND",
+                        "message": "Shop does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_NOT_FOUND: Shop does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "SHOP_TEMPLATE_INVALID": {
+                    "summary": "Template is unsupported",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_TEMPLATE_INVALID",
+                        "message": "Template is unsupported",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_TEMPLATE_INVALID: Template is unsupported; COMMON_VALIDATION_FAILED: Request validation failed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a tracking job",
+        "tags": [
+          "tracking"
+        ]
+      }
+    },
+    "/shops/{shopId}/tracking/jobs/{id}": {
+      "delete": {
+        "operationId": "tracking_delete_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shopId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/DeletedResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SHOP_NOT_FOUND": {
+                    "summary": "Shop does not exist",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_NOT_FOUND",
+                        "message": "Shop does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "TRACKING_NOT_FOUND": {
+                    "summary": "Tracking record does not exist",
+                    "value": {
+                      "error": {
+                        "code": "TRACKING_NOT_FOUND",
+                        "message": "Tracking record does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_NOT_FOUND: Shop does not exist; TRACKING_NOT_FOUND: Tracking record does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SHOP_TEMPLATE_INVALID": {
+                    "summary": "Template is unsupported",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_TEMPLATE_INVALID",
+                        "message": "Template is unsupported",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_TEMPLATE_INVALID: Template is unsupported"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a tracking job",
+        "tags": [
+          "tracking"
+        ]
+      },
+      "get": {
+        "operationId": "tracking_get_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shopId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/TrackingJobResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SHOP_NOT_FOUND": {
+                    "summary": "Shop does not exist",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_NOT_FOUND",
+                        "message": "Shop does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "TRACKING_NOT_FOUND": {
+                    "summary": "Tracking record does not exist",
+                    "value": {
+                      "error": {
+                        "code": "TRACKING_NOT_FOUND",
+                        "message": "Tracking record does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_NOT_FOUND: Shop does not exist; TRACKING_NOT_FOUND: Tracking record does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SHOP_TEMPLATE_INVALID": {
+                    "summary": "Template is unsupported",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_TEMPLATE_INVALID",
+                        "message": "Template is unsupported",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_TEMPLATE_INVALID: Template is unsupported"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a tracking job",
+        "tags": [
+          "tracking"
+        ]
+      },
+      "patch": {
+        "operationId": "tracking_update_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shopId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTrackingJobDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/TrackingJobResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SHOP_NOT_FOUND": {
+                    "summary": "Shop does not exist",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_NOT_FOUND",
+                        "message": "Shop does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "TRACKING_NOT_FOUND": {
+                    "summary": "Tracking record does not exist",
+                    "value": {
+                      "error": {
+                        "code": "TRACKING_NOT_FOUND",
+                        "message": "Tracking record does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_NOT_FOUND: Shop does not exist; TRACKING_NOT_FOUND: Tracking record does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "SHOP_TEMPLATE_INVALID": {
+                    "summary": "Template is unsupported",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_TEMPLATE_INVALID",
+                        "message": "Template is unsupported",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_TEMPLATE_INVALID: Template is unsupported; COMMON_VALIDATION_FAILED: Request validation failed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a tracking job",
+        "tags": [
+          "tracking"
+        ]
+      }
+    },
+    "/shops/{shopId}/tracking/jobs/{id}/advance": {
+      "post": {
+        "operationId": "tracking_advance_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shopId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvanceTrackingJobDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/TrackingJobResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SHOP_NOT_FOUND": {
+                    "summary": "Shop does not exist",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_NOT_FOUND",
+                        "message": "Shop does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "TRACKING_NOT_FOUND": {
+                    "summary": "Tracking record does not exist",
+                    "value": {
+                      "error": {
+                        "code": "TRACKING_NOT_FOUND",
+                        "message": "Tracking record does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_NOT_FOUND: Shop does not exist; TRACKING_NOT_FOUND: Tracking record does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "SHOP_TEMPLATE_INVALID": {
+                    "summary": "Template is unsupported",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_TEMPLATE_INVALID",
+                        "message": "Template is unsupported",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_TEMPLATE_INVALID: Template is unsupported; COMMON_VALIDATION_FAILED: Request validation failed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Advance a tracking job to the next or specified step",
+        "tags": [
+          "tracking"
+        ]
+      }
+    },
+    "/shops/{shopId}/tracking/workflow": {
+      "get": {
+        "operationId": "tracking_get_workflow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shopId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/TrackingWorkflowResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SHOP_NOT_FOUND": {
+                    "summary": "Shop does not exist",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_NOT_FOUND",
+                        "message": "Shop does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_NOT_FOUND: Shop does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SHOP_TEMPLATE_INVALID": {
+                    "summary": "Template is unsupported",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_TEMPLATE_INVALID",
+                        "message": "Template is unsupported",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_TEMPLATE_INVALID: Template is unsupported"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read shop tracking workflow",
+        "tags": [
+          "tracking"
+        ]
+      },
+      "put": {
+        "operationId": "tracking_put_workflow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shopId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutWorkflowDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelopeDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/TrackingWorkflowResponseDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_UNAUTHENTICATED": {
+                    "summary": "Authentication required",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_UNAUTHENTICATED",
+                        "message": "Authentication required",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_UNAUTHENTICATED: Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "AUTH_FORBIDDEN": {
+                    "summary": "Action is not permitted",
+                    "value": {
+                      "error": {
+                        "code": "AUTH_FORBIDDEN",
+                        "message": "Action is not permitted",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "AUTH_FORBIDDEN: Action is not permitted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SHOP_NOT_FOUND": {
+                    "summary": "Shop does not exist",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_NOT_FOUND",
+                        "message": "Shop does not exist",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_NOT_FOUND: Shop does not exist"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_CONFLICT": {
+                    "summary": "Request conflicts with existing data",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_CONFLICT",
+                        "message": "Request conflicts with existing data",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "COMMON_CONFLICT: Request conflicts with existing data"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "COMMON_VALIDATION_FAILED": {
+                    "summary": "Request validation failed",
+                    "value": {
+                      "error": {
+                        "code": "COMMON_VALIDATION_FAILED",
+                        "details": [
+                          {
+                            "field": "field",
+                            "message": "validation error"
+                          }
+                        ],
+                        "message": "Request validation failed",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  },
+                  "SHOP_TEMPLATE_INVALID": {
+                    "summary": "Template is unsupported",
+                    "value": {
+                      "error": {
+                        "code": "SHOP_TEMPLATE_INVALID",
+                        "message": "Template is unsupported",
+                        "requestId": "req_01J00000000000000000000000"
+                      },
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "SHOP_TEMPLATE_INVALID: Template is unsupported; COMMON_VALIDATION_FAILED: Request validation failed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace shop tracking workflow steps",
+        "tags": [
+          "tracking"
         ]
       }
     },

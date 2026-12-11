@@ -89,5 +89,6 @@ sequenceDiagram
 
 - `users:approve` is PLATFORM scope and authorizes platform administrators to approve or reject pending self-registrations. Shop-scoped users cannot hold it.
 - `ads:read`, `ads:create`, `ads:update`, `ads:delete` are PLATFORM scope and authorize platform administrators to manage advertisements via `/ads`.
+- `tracking:read`, `tracking:create`, `tracking:update`, `tracking:delete` are BOTH scope (added to default `shop_admin` permissions) and authorize workflow and job management under `/shops/:shopId/tracking`.
 
 Self-registration is disabled by default and requires administrator approval. Valid credentials for a PENDING account return `AUTH_ACCOUNT_PENDING`; invalid credentials remain generic. The `phone.enabled` switch governs new phone values, registration with a phone, and phone login. Turning it off leaves stored numbers unchanged and phone login returns generic invalid credentials.

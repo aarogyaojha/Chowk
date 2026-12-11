@@ -1,6 +1,6 @@
 import type { BusinessType, LANGUAGES } from "../constants/index.js";
 import type { PermissionScope } from "../constants/permissions.js";
-import type { RoleScope, TemplateType, UserStatus } from "../enums/index.js";
+import type { RoleScope, TemplateType, TrackingStatus, UserStatus } from "../enums/index.js";
 import type { ErrorCode } from "../errors/index.js";
 export type I18nText = Record<(typeof LANGUAGES)[number], string>;
 export interface PaginationMeta {
@@ -279,5 +279,59 @@ export interface AdDto {
   startsAt?: string | null;
   endsAt?: string | null;
   createdAt: string;
+  updatedAt: string;
+}
+
+export interface TrackingStep {
+  key: string;
+  name: Record<string, string>;
+}
+
+export interface TrackingWorkflowDto {
+  _id: string;
+  shopId: string;
+  steps: TrackingStep[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TrackingHistoryEntry {
+  step: string;
+  at: string;
+  note?: string;
+}
+
+export interface TrackingJobDto {
+  _id: string;
+  shopId: string;
+  trackingNo: string;
+  customerName?: string;
+  customerPhone: string;
+  title: string;
+  currentStep: string;
+  history: TrackingHistoryEntry[];
+  status: `${TrackingStatus}`;
+  price?: number;
+  billNote?: string;
+  completedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PublicTrackingStep {
+  key: string;
+  name: Record<string, string>;
+  done: boolean;
+  completedAt?: string | null;
+}
+
+export interface PublicTrackingResult {
+  trackingNo: string;
+  title: string;
+  status: `${TrackingStatus}`;
+  currentStep: string;
+  steps: PublicTrackingStep[];
+  price?: number;
+  billNote?: string;
   updatedAt: string;
 }

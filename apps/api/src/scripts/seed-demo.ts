@@ -3,9 +3,24 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import mongoose from "mongoose";
 import * as argon2 from "argon2";
-import { RoleScope, ShopStatus, TemplateType, UserStatus, SYSTEM_ROLE_SLUGS } from "@chowk/shared";
+import {
+  RoleScope,
+  ShopStatus,
+  TemplateType,
+  TrackingStatus,
+  UserStatus,
+  SYSTEM_ROLE_SLUGS,
+  normalizePhone,
+} from "@chowk/shared";
 import { Shop, ShopSchema } from "../shops/shop.schema";
 import { Ad, AdSchema } from "../ads/ad.schema";
+import {
+  DEFAULT_TRACKING_STEPS,
+  TrackingJob,
+  TrackingJobSchema,
+  TrackingWorkflow,
+  TrackingWorkflowSchema,
+} from "../tracking/tracking.schema";
 import { CatalogCategory, CategorySchema, CatalogItem, ItemSchema } from "../shops/catalog.schema";
 import { User, UserSchema } from "../users/user.schema";
 import { Role, RoleSchema } from "../roles/role.schema";
@@ -291,7 +306,9 @@ async function main(): Promise<void> {
       items = connection.model(CatalogItem.name, ItemSchema),
       users = connection.model(User.name, UserSchema),
       roles = connection.model(Role.name, RoleSchema),
-      ads = connection.model(Ad.name, AdSchema);
+      ads = connection.model(Ad.name, AdSchema),
+      workflows = connection.model(TrackingWorkflow.name, TrackingWorkflowSchema),
+      trackingJobs = connection.model(TrackingJob.name, TrackingJobSchema);
     const role = await roles
       .findOne({ slug: SYSTEM_ROLE_SLUGS.SHOP_ADMIN, scope: RoleScope.SHOP })
       .exec();
@@ -409,6 +426,81 @@ async function main(): Promise<void> {
           .exec();
       }
       console.log(`${slug}\t${process.env.PUBLIC_BASE_URL ?? "http://localhost:3000"}/${slug}`);
+      if (slug === "speedy-garage") {
+        await workflows
+          .findOneAndUpdate(
+            { shopId: shop._id },
+            { $setOnInsert: { shopId: shop._id, steps: DEFAULT_TRACKING_STEPS } },
+            { upsert: true },
+          )
+          .exec();
+        const demoJobs = [
+          {
+            trackingNo: "SPE-100001",
+            customerPhone: normalizePhone("9841000001")!,
+            customerName: "Aarav Shrestha",
+            title: "Bajaj Pulsar service",
+            currentStep: "received",
+            status: TrackingStatus.OPEN,
+            history: [{ step: "received", at: new Date() }],
+          },
+          {
+            trackingNo: "SPE-100002",
+            customerPhone: normalizePhone("9841000002")!,
+            customerName: "Sita Gurung",
+            title: "Honda Dio brake pad replacement",
+            currentStep: "in_progress",
+            status: TrackingStatus.OPEN,
+            history: [
+              { step: "received", at: new Date(Date.now() - 3600_000) },
+              { step: "in_progress", at: new Date() },
+            ],
+          },
+          {
+            trackingNo: "SPE-100003",
+            customerPhone: normalizePhone("9841000003")!,
+            customerName: "Bikash Tamang",
+            title: "Yamaha FZ engine tune-up",
+            currentStep: "ready",
+            status: TrackingStatus.OPEN,
+            history: [
+              { step: "received", at: new Date(Date.now() - 7200_000) },
+              { step: "in_progress", at: new Date(Date.now() - 3600_000) },
+              { step: "ready", at: new Date() },
+            ],
+          },
+          {
+            trackingNo: "SPE-100004",
+            customerPhone: normalizePhone("9841000004")!,
+            customerName: "Nisha Karki",
+            title: "Suzuki Swift full oil & filter change",
+            currentStep: "delivered",
+            status: TrackingStatus.COMPLETED,
+            price: 3500,
+            billNote: "Synthetic 5W-30 oil + OEM filter",
+            completedAt: new Date(),
+            history: [
+              { step: "received", at: new Date(Date.now() - 10800_000) },
+              { step: "in_progress", at: new Date(Date.now() - 7200_000) },
+              { step: "ready", at: new Date(Date.now() - 3600_000) },
+              { step: "delivered", at: new Date() },
+            ],
+          },
+        ];
+        for (const job of demoJobs) {
+          await trackingJobs
+            .updateOne(
+              { shopId: shop._id, trackingNo: job.trackingNo },
+              { $set: { ...job, shopId: shop._id } },
+              { upsert: true },
+            )
+            .exec();
+        }
+        console.log(
+          "Speedy Garage demo tracking numbers:",
+          demoJobs.map((j) => `${j.trackingNo} (${j.customerPhone})`).join(", "),
+        );
+      }
     }
     for (const ad of demoAds) {
       await ads

@@ -32,7 +32,14 @@ export const SHOP_LIMITS = {
   TAGS: 10,
 } as const;
 export const PUBLIC_SHOP_THROTTLE = { LIMIT: 120, TTL_MS: 60_000 } as const;
+export const PUBLIC_TRACK_THROTTLE = { LIMIT: 10, TTL_MS: 60_000 } as const;
 export const PUBLIC_SHOP_CACHE_CONTROL = "public, max-age=30, stale-while-revalidate=60" as const;
+export const TRACKING_LIMITS = {
+  MIN_STEPS: 2,
+  MAX_STEPS: 10,
+  PHONE_LOOKBACK_DAYS: 90,
+  PHONE_MAX_RESULTS: 5,
+} as const;
 
 export * from "./slug.js";
 export * from "./permissions.js";

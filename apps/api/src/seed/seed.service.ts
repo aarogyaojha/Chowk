@@ -53,6 +53,10 @@ export class SeedService implements OnApplicationBootstrap {
         "catalog:delete",
         "shop-profile:read",
         "shop-profile:update",
+        "tracking:read",
+        "tracking:create",
+        "tracking:update",
+        "tracking:delete",
       ],
     });
 
