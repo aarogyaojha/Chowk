@@ -24,7 +24,7 @@ export class Ad {
   })
   linkUrl!: string;
 
-  @Prop({ required: true, enum: BUSINESS_TYPES, index: true })
+  @Prop({ type: String, required: true, enum: BUSINESS_TYPES, index: true })
   advertiserBusinessType!: BusinessType;
 
   @Prop({ default: true, index: true })

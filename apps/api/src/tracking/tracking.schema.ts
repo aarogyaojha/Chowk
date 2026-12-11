@@ -67,7 +67,12 @@ export class TrackingJob {
   @Prop({ type: [TrackingHistorySubdoc], default: [] })
   history!: TrackingHistorySubdoc[];
 
-  @Prop({ enum: Object.values(TrackingStatus), default: TrackingStatus.OPEN, index: true })
+  @Prop({
+    type: String,
+    enum: Object.values(TrackingStatus),
+    default: TrackingStatus.OPEN,
+    index: true,
+  })
   status!: TrackingStatus;
 
   @Prop({ min: 0 })

@@ -29,10 +29,10 @@ export class Shop {
   logoUrl?: string;
   @Prop({ maxlength: 500, validate: (v: string) => v == null || isValidHttpUrl(v) })
   heroImageUrl?: string;
-  @Prop({ required: true, enum: Object.values(TemplateType), immutable: true })
+  @Prop({ type: String, required: true, enum: Object.values(TemplateType), immutable: true })
   templateType!: TemplateType;
-  @Prop({ required: true, enum: BUSINESS_TYPES }) businessType!: string;
-  @Prop({ enum: Object.values(ShopStatus), default: ShopStatus.ACTIVE, index: true })
+  @Prop({ type: String, required: true, enum: BUSINESS_TYPES }) businessType!: string;
+  @Prop({ type: String, enum: Object.values(ShopStatus), default: ShopStatus.ACTIVE, index: true })
   status!: ShopStatus;
   @Prop({ type: ShopContact }) contact?: ShopContact;
   @Prop({ type: Object }) location?: Record<string, unknown>;
