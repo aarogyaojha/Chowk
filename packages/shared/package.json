@@ -18,8 +18,8 @@
     "test": "tsx --test test/*.test.ts"
   },
   "devDependencies": {
-    "tsup": "^8.5.0",
+    "tsup": "^9.0.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.8.3"
+    "typescript": "^7.0.2"
   }
 }
