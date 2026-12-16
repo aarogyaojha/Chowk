@@ -12,3 +12,5 @@
 10. k6 performance smoke before launch.
 11. Redirects after shop slug changes.
 12. Superadmin UI for users, roles, and platform settings management (API endpoints exist; web pages deferred).
+
+- API consistency: admin tracking and catalog endpoints return raw Mongo documents (_id, __v, items wrapper) instead of DTOs with id and the standard data plus meta pagination envelope
