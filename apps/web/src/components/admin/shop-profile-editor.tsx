@@ -3,7 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BUSINESS_TYPES, ShopStatus, validateSlug, type BusinessType } from "@chowk/shared";
+import {
+  BUSINESS_TYPES,
+  ShopStatus,
+  templateHas,
+  validateSlug,
+  type BusinessType,
+} from "@chowk/shared";
 import type { ShopHoursItem, ShopRecord, UpdateShopInput } from "../../lib/admin-types";
 import { useAuth } from "../../lib/auth-context";
 import { extractFieldErrors, friendlyErrorMessage } from "../../lib/error-helpers";
@@ -62,9 +68,13 @@ export function ShopProfileEditor({
           { id: "contact", label: "Contact & Location" },
           { id: "hours", label: "Hours" },
           { id: "social", label: "Social & Images" },
-          { id: "catalog", label: "Catalog" },
-          ...(shop.templateType === "TRACKING" ? [{ id: "tracking", label: "Tracking" }] : []),
-          ...(shop.templateType === "MENU_QR" ? [{ id: "qr", label: "QR Codes" }] : []),
+          ...(templateHas(shop.templateType, "catalog")
+            ? [{ id: "catalog", label: "Catalog" }]
+            : []),
+          ...(templateHas(shop.templateType, "tracking")
+            ? [{ id: "tracking", label: "Tracking" }]
+            : []),
+          ...(templateHas(shop.templateType, "qr") ? [{ id: "qr", label: "QR Codes" }] : []),
           { id: "danger", label: "Danger zone" },
         ]
       : [

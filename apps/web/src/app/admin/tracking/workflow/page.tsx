@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import { templateHas } from "@chowk/shared";
 import { TrackingWorkflowEditor } from "../../../../components/admin/tracking-workflow-editor";
 import { Button } from "../../../../components/ui/button";
 import { EmptyState } from "../../../../components/ui/empty-state";
@@ -26,7 +27,7 @@ export default function AdminTrackingWorkflowPage() {
   if (
     !user?.shopId ||
     !hasPermission("tracking:read") ||
-    (shop && shop.templateType !== "TRACKING")
+    (shop && !templateHas(shop.templateType, "tracking"))
   ) {
     return <EmptyState title="Workflow unavailable" />;
   }

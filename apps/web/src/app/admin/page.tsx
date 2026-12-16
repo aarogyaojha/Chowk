@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import { templateHas } from "@chowk/shared";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { Card } from "../../components/ui/card";
@@ -93,7 +94,7 @@ export default function AdminDashboardPage() {
           </Card>
         ) : null}
 
-        {hasPermission("catalog:read") ? (
+        {templateHas(shop?.templateType, "catalog") && hasPermission("catalog:read") ? (
           <Card className="flex flex-col justify-between gap-4">
             <div>
               <h2 className="text-lg font-bold">Catalog</h2>

@@ -62,7 +62,10 @@ export function TrackingManager({ shopId, shopSlug }: { shopId: string; shopSlug
   const jobsQuery = useQuery({
     queryKey: ["tracking", shopId, "jobs", statusFilter, q, page],
     queryFn: () =>
-      authedFetch<TrackingJobDto[]>(`shops/${shopId}/tracking/jobs?${params.toString()}`),
+      authedFetch<{
+        items: TrackingJobDto[];
+        meta: { page: number; limit: number; total: number; totalPages: number };
+      }>(`shops/${shopId}/tracking/jobs?${params.toString()}`),
   });
 
   const invalidate = () => {
@@ -144,8 +147,8 @@ export function TrackingManager({ shopId, shopSlug }: { shopId: string; shopSlug
   };
 
   const steps = workflowQuery.data?.data.steps ?? [];
-  const jobs = jobsQuery.data?.data ?? [];
-  const meta = jobsQuery.data?.meta;
+  const jobs = jobsQuery.data?.data?.items ?? [];
+  const meta = jobsQuery.data?.data?.meta ?? jobsQuery.data?.meta;
 
   const handleCreate = (e: FormEvent) => {
     e.preventDefault();

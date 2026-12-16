@@ -3,3 +3,4 @@ dist
 .next
 coverage
 docs/openapi.json
+.trackit-ref

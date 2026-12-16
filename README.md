@@ -86,3 +86,8 @@ pnpm dev
 - [Deferred backlog](docs/backlog.md)
 - [ADRs](docs/adr/README.md)
 - [Contributing](CONTRIBUTING.md)
+
+## Current template behavior
+
+- `GENERAL` shops show full shop details and catalog (falling back to the first 6 available items when no featured items are set).
+- `MENU_QR` and `TRACKING` shops currently render as details-only sites behind `TEMPLATE_FEATURES` in `@chowk/shared` (see `docs/deferred-features.md`).

@@ -18,3 +18,11 @@ Shop profile and catalog management API behavior is documented in [shops-and-cat
 | Hero    | Welcome, about, hero image                                                                                    |
 | Ad slot | `AdSlot` placeholder after content (renders `null` for now)                                                   |
 | Footer  | `GENERAL`: map, contact, opening hours, Google review, socials; `MENU_QR`: opening hours; `TRACKING`: compact |
+
+## Current feature status (`TEMPLATE_FEATURES`)
+
+| Template   | `catalog` | `tracking` | `qr`    | Notes                                                  |
+| ---------- | --------- | ---------- | ------- | ------------------------------------------------------ |
+| `GENERAL`  | `true`    | `false`    | `false` | Shows first 6 available items if no featured items     |
+| `MENU_QR`  | `false`   | `false`    | `false` | Details-only for now (see `docs/deferred-features.md`) |
+| `TRACKING` | `false`   | `false`    | `false` | Details-only for now (see `docs/deferred-features.md`) |

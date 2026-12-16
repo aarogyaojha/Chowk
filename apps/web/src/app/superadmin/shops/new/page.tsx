@@ -36,14 +36,12 @@ const TEMPLATE_CARDS: Array<{
   {
     type: "TRACKING",
     title: "Tracking",
-    summary:
-      "Service and repair workflow with job tracking page, WhatsApp contact, and call-to-book.",
+    summary: "Details page only for now. Menu and tracking are coming later.",
   },
   {
     type: "MENU_QR",
     title: "Menu QR",
-    summary:
-      "View-only restaurant menu with ?table=N QR support and call-to-book; no cart or online ordering.",
+    summary: "Details page only for now. Menu and tracking are coming later.",
   },
 ];
 

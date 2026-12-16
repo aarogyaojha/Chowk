@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { validateSlug } from "@chowk/shared";
+import { templateHas, validateSlug } from "@chowk/shared";
 import { CatalogView } from "../../../components/shop/catalog-view";
 import { TEMPLATE_CONFIG, pickLabel } from "../../../components/shop/template-config";
 import { getPublicCatalog, getPublicShop } from "../../../lib/public-api";
@@ -18,6 +18,7 @@ export async function generateMetadata({
   const { slug } = await params;
   if (!validateSlug(slug).valid) return {};
   const shop = await getPublicShop(slug);
+  if (!templateHas(shop.templateType, "catalog")) return {};
   const query = await searchParams;
   const lang = resolveLanguage(shop, query.lang);
   const shopName = localized(shop.name, lang);
@@ -33,11 +34,9 @@ export default async function ShopCatalogPage({ params, searchParams }: CatalogP
   const { slug } = await params;
   if (!validateSlug(slug).valid) notFound();
 
-  const [shop, catalog, query] = await Promise.all([
-    getPublicShop(slug),
-    getPublicCatalog(slug),
-    searchParams,
-  ]);
+  const [shop, query] = await Promise.all([getPublicShop(slug), searchParams]);
+  if (!templateHas(shop.templateType, "catalog")) notFound();
+  const catalog = await getPublicCatalog(slug);
   const lang = resolveLanguage(shop, query.lang);
   const rawTable = Array.isArray(query.table) ? query.table[0] : query.table;
   const table = rawTable?.trim() || undefined;

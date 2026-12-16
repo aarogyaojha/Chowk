@@ -45,3 +45,8 @@ Empty sections and buttons with missing contact/location data are hidden. `AdSlo
 - Tracking lookup on `/[slug]/track` is UI-only with a disabled submit button until the tracking API exists.
 - Images use plain `<img loading="lazy">` in aspect-ratio boxes rather than `next/image` (arbitrary external URLs are allowed in shop profiles).
 - Public server fetches share the Next.js server IP against the API's 120 req/min public throttle and use time-based `revalidate: 30` without on-demand tag revalidation yet.
+
+## Template feature gating
+
+- `ShopHome`, `/[slug]/catalog`, and `/[slug]/track` check `templateHas(shop.templateType, feature)`. When off, `/[slug]/catalog` and `/[slug]/track` return `notFound()`.
+- For `GENERAL` shops with no `featuredItems`, `ShopHome` falls back to the first 6 available catalog items.

@@ -26,3 +26,7 @@
 - `apps/web/src/lib/auth-context.tsx` stores the access token in memory, silently refreshes via `POST /auth/refresh` (`credentials: "include"`) on load, retries once on `AUTH_TOKEN_EXPIRED`, and clears session + React Query cache on `POST /auth/logout`.
 - `AdminShell` (`apps/web/src/components/admin/admin-shell.tsx`) guards `/admin` and `/superadmin` layouts using `user.shopId` and `effectivePermissions`, redirecting wrong-area or unauthenticated users and filtering navigation links by permission.
 - Data fetching and mutations use `@tanstack/react-query` (`apps/web/src/lib/providers.tsx`).
+
+## Template feature gating
+
+- `AdminLayout`, `AdminPage`, `ShopProfileEditor`, `/admin/catalog`, `/admin/tracking`, and `/admin/qr` gate catalog, tracking, and QR UI via `templateHas(templateType, feature)` (see `docs/deferred-features.md`).

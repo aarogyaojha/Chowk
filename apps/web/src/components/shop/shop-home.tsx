@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { PublicShop } from "@chowk/shared";
+import { templateHas, type PublicShop } from "@chowk/shared";
 import { Section } from "../ui/section";
 import { localized, telHref, whatsappHref } from "../../lib/shop-helpers";
 import { AdSlot } from "./ad-slot";
@@ -9,8 +9,23 @@ import { ShopHeader } from "./shop-header";
 import { ShopHero } from "./shop-hero";
 import { TEMPLATE_CONFIG, pickLabel } from "./template-config";
 
-export function ShopHome({ shop, lang }: { shop: PublicShop; lang: string }) {
+export function ShopHome({
+  shop,
+  lang,
+  fallbackItems,
+}: {
+  shop: PublicShop;
+  lang: string;
+  fallbackItems?: PublicShop["featuredItems"];
+}) {
   const config = TEMPLATE_CONFIG[shop.templateType];
+  const hasCatalog = templateHas(shop.templateType, "catalog");
+  const hasTracking = templateHas(shop.templateType, "tracking");
+  const displayedItems = hasCatalog
+    ? shop.featuredItems.length > 0
+      ? shop.featuredItems
+      : (fallbackItems ?? [])
+    : [];
   const whatWeDo = localized(shop.whatWeDo, lang);
   const story = localized(shop.story, lang);
   const phoneLink = telHref(shop.contact?.phone);
@@ -44,7 +59,7 @@ export function ShopHome({ shop, lang }: { shop: PublicShop; lang: string }) {
   ) : null;
 
   const featuredSection =
-    shop.featuredItems.length > 0 ? (
+    hasCatalog && displayedItems.length > 0 ? (
       <Section key="featured">
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -59,45 +74,37 @@ export function ShopHome({ shop, lang }: { shop: PublicShop; lang: string }) {
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {shop.featuredItems.map((item, idx) => (
+            {displayedItems.map((item, idx) => (
               <ItemCard key={`${item.sortOrder}-${idx}`} item={item} lang={lang} />
             ))}
           </div>
         </div>
       </Section>
-    ) : shop.templateType === "MENU_QR" ? (
-      <Section key="view-menu">
-        <Link
-          href={catalogHref}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-contrast)] transition-colors hover:bg-[var(--accent-hover)]"
-        >
-          {pickLabel(config.viewCatalogLabel, lang)}
-        </Link>
-      </Section>
     ) : null;
 
-  const trackCardSection = config.showTrackCard ? (
-    <Section key="track-card">
-      <div className="flex flex-col gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <h2 className="text-xl font-bold text-[var(--text-primary)]">
-            {lang === "ne" ? "आफ्नो सेवा ट्र्याक गर्नुहोस्" : "Track your service"}
-          </h2>
-          <p className="text-sm text-[var(--text-secondary)]">
-            {lang === "ne"
-              ? "मोबाइल वा ट्र्याकिङ नम्बरबाट मर्मतको स्थिति जाँच गर्नुहोस्।"
-              : "Check the latest status of your vehicle or repair using your mobile or tracking number."}
-          </p>
+  const trackCardSection =
+    hasTracking && config.showTrackCard ? (
+      <Section key="track-card">
+        <div className="flex flex-col gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <h2 className="text-xl font-bold text-[var(--text-primary)]">
+              {lang === "ne" ? "आफ्नो सेवा ट्र्याक गर्नुहोस्" : "Track your service"}
+            </h2>
+            <p className="text-sm text-[var(--text-secondary)]">
+              {lang === "ne"
+                ? "मोबाइल वा ट्र्याकिङ नम्बरबाट मर्मतको स्थिति जाँच गर्नुहोस्।"
+                : "Check the latest status of your vehicle or repair using your mobile or tracking number."}
+            </p>
+          </div>
+          <Link
+            href={`/${shop.slug}/track?lang=${lang}`}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-contrast)] transition-colors hover:bg-[var(--accent-hover)]"
+          >
+            {lang === "ne" ? "स्थिति हेर्नुहोस्" : "Track service"}
+          </Link>
         </div>
-        <Link
-          href={`/${shop.slug}/track?lang=${lang}`}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-contrast)] transition-colors hover:bg-[var(--accent-hover)]"
-        >
-          {lang === "ne" ? "स्थिति हेर्नुहोस्" : "Track service"}
-        </Link>
-      </div>
-    </Section>
-  ) : null;
+      </Section>
+    ) : null;
 
   const callToBookSection =
     config.showCallToBook && (phoneLink || waLink) ? (
@@ -105,7 +112,13 @@ export function ShopHome({ shop, lang }: { shop: PublicShop; lang: string }) {
         <div className="flex flex-col gap-4 rounded-2xl bg-[var(--accent-soft)] p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <h2 className="text-lg font-bold text-[var(--accent-ink)]">
-              {lang === "ne" ? "बुक गर्न फोन गर्नुहोस्" : "Call to book"}
+              {hasCatalog || hasTracking
+                ? lang === "ne"
+                  ? "बुक गर्न फोन गर्नुहोस्"
+                  : "Call to book"
+                : lang === "ne"
+                  ? "अहिले फोन गर्नुहोस्"
+                  : "Call now"}
             </h2>
             <p className="text-sm text-[var(--accent-ink)]">
               {lang === "ne"
@@ -151,7 +164,7 @@ export function ShopHome({ shop, lang }: { shop: PublicShop; lang: string }) {
       <main id="main-content" className="flex-1">
         <ShopHero shop={shop} lang={lang} />
         {orderedSections}
-        <AdSlot slug={shop.slug} lang={lang} />
+        {shop.templateType !== "GENERAL" ? <AdSlot slug={shop.slug} lang={lang} /> : null}
       </main>
       <ShopFooter shop={shop} lang={lang} />
     </div>

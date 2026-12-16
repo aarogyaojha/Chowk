@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { templateHas } from "@chowk/shared";
 import { QrGenerator } from "../../../components/admin/qr-generator";
 import { EmptyState } from "../../../components/ui/empty-state";
 import { Spinner } from "../../../components/ui/spinner";
@@ -21,7 +22,7 @@ export default function AdminQrPage() {
   }
 
   const shop = shopQuery.data?.data;
-  if (!shop || shop.templateType !== "MENU_QR") {
+  if (!shop || !templateHas(shop.templateType, "qr")) {
     return (
       <EmptyState
         title="QR codes unavailable"

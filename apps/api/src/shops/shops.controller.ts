@@ -49,6 +49,7 @@ import {
   UpdateShopDto,
 } from "./dto/shop.dto";
 
+// Note: MENU_QR catalog UI is currently gated behind TEMPLATE_FEATURES in @chowk/shared (see docs/deferred-features.md).
 @ApiTags("shops")
 @ApiBearerAuth()
 @Controller("shops")

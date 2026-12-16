@@ -242,13 +242,13 @@ export function CatalogEditor({ shopId }: { shopId: string }) {
       for (const catName of missingCatNames) {
         const created = await authedFetch<CatalogCategoryRecord>(`shops/${shopId}/categories`, {
           method: "POST",
-          body: JSON.stringify({ name: { en: catName }, sortOrder: nextOrder++ }),
+          body: JSON.stringify({ name: { en: catName, ne: catName }, sortOrder: nextOrder++ }),
         });
         existingByName.set(catName.toLowerCase(), created.data._id);
       }
 
       const payload: CatalogItemInput[] = parsed.map((entry, idx) => ({
-        name: { en: entry.nameEn },
+        name: { en: entry.nameEn, ne: entry.nameEn },
         ...(entry.price !== undefined ? { price: entry.price } : {}),
         ...(entry.categoryName
           ? { categoryId: existingByName.get(entry.categoryName.toLowerCase()) ?? null }

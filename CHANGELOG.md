@@ -6,6 +6,7 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 
 ### Added
 
+- Per-template feature flags (`TEMPLATE_FEATURES` and `templateHas` in `@chowk/shared`) gating `MENU_QR` and `TRACKING` catalog/tracking/QR UI to details-only sites, `GENERAL` 6-item featured fallback, and `docs/deferred-features.md`.
 - Tracking workflow and job API (`TrackingModule`, `/shops/:shopId/tracking/*`, `GET /public/shops/:slug/track`, `tracking:*` permissions, `seed:demo` jobs), live `/[slug]/track` stepper, `/admin/tracking`, `/admin/tracking/workflow`, `/admin/qr` printable QR generator, and superadmin Tracking/QR tabs.
 - Ads API (`AdsModule`, `GET/POST/PATCH/DELETE /ads`, `GET /public/shops/:slug/ads`, `ads:*` permissions, `AD_NOT_FOUND`, demo ads in `seed:demo`), live `AdSlot`, `/register`, and `/superadmin/{users,roles,ads,settings}` screens.
 - `/login`, `/superadmin` (dashboard, shop list/create/edit/delete), `/admin` (dashboard, profile, catalog), shared `CatalogEditor` with bulk add, reusable UI kit, and in-memory JWT + cookie refresh auth with `@tanstack/react-query`.

@@ -71,7 +71,11 @@ export default function SuperadminAdsPage() {
   const adsQuery = useQuery({
     queryKey: ["superadmin", "ads", activeFilter, businessFilter, page],
     enabled: hasPermission("ads:read"),
-    queryFn: () => authedFetch<AdDto[]>(`ads?${params.toString()}`),
+    queryFn: () =>
+      authedFetch<{
+        items: AdDto[];
+        meta: { page: number; limit: number; total: number; totalPages: number };
+      }>(`ads?${params.toString()}`),
   });
 
   const saveMutation = useMutation({
@@ -148,8 +152,8 @@ export default function SuperadminAdsPage() {
     });
   };
 
-  const ads = adsQuery.data?.data ?? [];
-  const meta = adsQuery.data?.meta;
+  const ads = adsQuery.data?.data?.items ?? [];
+  const meta = adsQuery.data?.data?.meta ?? adsQuery.data?.meta;
 
   return (
     <div className="space-y-6">

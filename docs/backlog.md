@@ -14,3 +14,9 @@
 12. Superadmin UI for users, roles, and platform settings management (API endpoints exist; web pages deferred).
 
 - API consistency: admin tracking and catalog endpoints return raw Mongo documents (_id, __v, items wrapper) instead of DTOs with id and the standard data plus meta pagination envelope
+
+## Deferred features (FEATURES-OFF)
+
+- Re-enable `MENU_QR` (`catalog` + `qr` flags in `TEMPLATE_FEATURES`).
+- Re-enable `TRACKING` via the `aarogyaojha/TrackIt` workflow and ticket port (see `docs/deferred-features.md`).
+- Note: `/public/shops/:slug/catalog` and `/public/shops/:slug/track` API endpoints remain dormant for gated templates.

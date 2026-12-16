@@ -10,6 +10,7 @@ export default [
       "**/coverage/**",
       "**/.responsive-report/**",
       "docs/openapi.json",
+      ".trackit-ref/**",
     ],
   },
   js.configs.recommended,

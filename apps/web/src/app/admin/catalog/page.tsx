@@ -1,14 +1,26 @@
 "use client";
 
+import { notFound } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { templateHas } from "@chowk/shared";
 import { CatalogEditor } from "../../../components/admin/catalog-editor";
 import { EmptyState } from "../../../components/ui/empty-state";
+import type { ShopRecord } from "../../../lib/admin-types";
 import { useAuth } from "../../../lib/auth-context";
 
 export default function AdminCatalogPage() {
-  const { user, hasPermission } = useAuth();
+  const { authedFetch, user, hasPermission } = useAuth();
+  const shopQuery = useQuery({
+    queryKey: ["admin", "shop"],
+    enabled: Boolean(user?.shopId && hasPermission("shop-profile:read")),
+    queryFn: () => authedFetch<ShopRecord>("shop"),
+  });
 
   if (!user?.shopId || !hasPermission("catalog:read")) {
     return <EmptyState title="Catalog access unavailable" />;
+  }
+  if (shopQuery.data && !templateHas(shopQuery.data.data.templateType, "catalog")) {
+    notFound();
   }
 
   return (

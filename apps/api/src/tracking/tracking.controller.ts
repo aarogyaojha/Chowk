@@ -40,6 +40,7 @@ import {
 } from "./dto/tracking.dto";
 import { TrackingService } from "./tracking.service";
 
+// Note: Tracking UI is currently gated behind TEMPLATE_FEATURES in @chowk/shared (see docs/deferred-features.md).
 @ApiTags("tracking")
 @ApiBearerAuth()
 @Controller("shops/:shopId/tracking")

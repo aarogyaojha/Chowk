@@ -45,6 +45,7 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 
 ## Status log
 
+- Step FEATURES-OFF (fast track) — 2026-12-16: Gated `MENU_QR` and `TRACKING` catalog/tracking/QR UI behind `TEMPLATE_FEATURES` / `templateHas` in `@chowk/shared` (details-only sites for now), added `GENERAL` 6-item featured fallback, and added `docs/deferred-features.md`.
 - Step TRACKING-QR (fast track) — 2026-12-11: Added `TrackingModule` (`/shops/:shopId/tracking/*`, `/public/shops/:slug/track`, `tracking:*` permissions, demo jobs), live `/[slug]/track`, `/admin/tracking`, `/admin/tracking/workflow`, `/admin/qr` (`qrcode`), superadmin Tracking/QR tabs, and polish pass.
 - Step WEB-3 (fast track) — 2026-12-11: Added `AdsModule` (`/ads` CRUD, `/public/shops/:slug/ads`, `ads:*` permissions, `AD_NOT_FOUND`, demo ads), live `AdSlot`, `/register`, and `/superadmin/{users,roles,ads,settings}` screens.
 - Step WEB-2 (fast track) — 2026-12-11: Added `/login`, in-memory JWT + refresh cookie `AuthProvider`, `@tanstack/react-query` client, Tailwind UI kit, `AdminShell` route guards, `/superadmin` shop management, `/admin` dashboard/profile/catalog, shared `CatalogEditor`, and `docs/admin-ui.md`.

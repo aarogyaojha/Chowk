@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { validateSlug } from "@chowk/shared";
+import { templateHas, validateSlug } from "@chowk/shared";
 import { ShopHome } from "../../components/shop/shop-home";
-import { getPublicShop } from "../../lib/public-api";
+import { getPublicCatalog, getPublicShop } from "../../lib/public-api";
 import { localized, resolveLanguage } from "../../lib/shop-helpers";
 
 interface PageProps {
@@ -37,6 +37,11 @@ export default async function ShopPage({ params, searchParams }: PageProps) {
 
   const [shop, query] = await Promise.all([getPublicShop(slug), searchParams]);
   const lang = resolveLanguage(shop, query.lang);
+  let fallbackItems = shop.featuredItems;
+  if (templateHas(shop.templateType, "catalog") && shop.featuredItems.length === 0) {
+    const catalog = await getPublicCatalog(slug);
+    fallbackItems = catalog.items.filter((item) => item.available).slice(0, 6);
+  }
 
-  return <ShopHome shop={shop} lang={lang} />;
+  return <ShopHome shop={shop} lang={lang} fallbackItems={fallbackItems} />;
 }
