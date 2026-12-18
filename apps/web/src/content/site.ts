@@ -615,4 +615,139 @@ export const SITE = {
       ],
     },
   },
+  bookPage: {
+    eyebrow: "Qevyra Book",
+    badge: "Coming soon",
+    headline: "Every booking, in one place.",
+    lead: "Simple table and room requests for restaurants, hotels and resorts—without messy notebooks or lost chats.",
+    primaryCta: "Join the waitlist",
+    problem: {
+      eyebrow: "The problem",
+      headline: "Bookings arrive across calls, WhatsApp and paper.",
+      body: "Double-booked tables, missed room inquiries and no clear view of who is arriving today.",
+    },
+    steps: {
+      eyebrow: "How guests book",
+      headline: "Three steps from link to confirmed table or room.",
+      items: [
+        {
+          number: "1",
+          title: "Open your booking link",
+          body: "Guests tap Book from your website, Google Maps or Instagram bio.",
+        },
+        {
+          number: "2",
+          title: "Pick date, time and party",
+          body: "They choose a table or room type and share their phone number.",
+        },
+        {
+          number: "3",
+          title: "Your team confirms",
+          body: "Every request lands in one organized list so nothing slips through.",
+        },
+      ],
+    },
+    benefits: {
+      eyebrow: "Benefits",
+      headline: "Built for hospitality teams.",
+      cards: [
+        {
+          title: "Clear daily schedule",
+          body: "See upcoming table and room requests without flipping through notebooks.",
+        },
+        {
+          title: "Works on any phone",
+          body: "Guests send a request in seconds without creating an account.",
+        },
+        {
+          title: "Fewer missed requests",
+          body: "Keep every booking in one place instead of buried in chat threads.",
+        },
+      ],
+    },
+    chips: ["Restaurants", "Hotels", "Resorts", "Cafes"],
+    faq: [
+      {
+        question: "Is this for restaurants, hotels, or both?",
+        answer: "Both. You can use it for table reservations, room inquiries, or appointments.",
+      },
+      {
+        question: "Do guests need to pay online?",
+        answer: "No. Confirm bookings directly with your guest the way you already do.",
+      },
+      {
+        question: "When will Qevyra Book be ready?",
+        answer:
+          "It is coming soon. Join the waitlist on our contact page and we will notify you first.",
+      },
+    ],
+  },
+  menuPage: {
+    eyebrow: "Qevyra Menu",
+    badge: "Coming soon",
+    headline: "Scan, order, enjoy.",
+    lead: "QR dine-in menus and table ordering built for restaurants, cafes and resorts.",
+    primaryCta: "Join the waitlist",
+    steps: {
+      eyebrow: "How it works",
+      headline: "Built for dine-in tables.",
+      items: [
+        {
+          number: "1",
+          title: "Scan",
+          body: "Guests scan the QR code on their table with any phone camera.",
+        },
+        {
+          number: "2",
+          title: "Browse",
+          body: "They see your dishes, categories and clear prices in English or Nepali.",
+        },
+        {
+          number: "3",
+          title: "Order",
+          body: "Dine-in orders arrive tagged with the table number for your kitchen and staff.",
+        },
+      ],
+    },
+    qrMockup: {
+      eyebrow: "At the table",
+      headline: "A clean QR card on every table.",
+      tableLabel: "Table 04",
+      shopName: "Himalayan Roast Cafe",
+      hint: "Scan to browse menu & order at your table",
+    },
+    benefits: {
+      eyebrow: "Benefits",
+      headline: "Faster service, happier tables.",
+      cards: [
+        {
+          title: "Instant price updates",
+          body: "Update dishes, specials and prices without reprinting paper menus.",
+        },
+        {
+          title: "Table-tagged orders",
+          body: "Know which table ordered what so food reaches the right guests fast.",
+        },
+        {
+          title: "Dine-in focused",
+          body: "Designed specifically for guests seated at your restaurant, cafe or resort.",
+        },
+      ],
+    },
+    chips: ["Restaurants", "Cafes", "Resorts"],
+    faq: [
+      {
+        question: "How do guests open the menu?",
+        answer: "They scan the QR code on their table using any phone camera—no app needed.",
+      },
+      {
+        question: "Can we update out-of-stock items?",
+        answer: "Yes. Hide or mark dishes unavailable in seconds so guests only see what is ready.",
+      },
+      {
+        question: "When will Qevyra Menu be ready?",
+        answer: "It is coming soon. Join the waitlist on our contact page for early access.",
+      },
+    ],
+  },
 } as const;
