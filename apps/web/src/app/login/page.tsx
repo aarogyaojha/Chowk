@@ -65,7 +65,9 @@ export default function LoginPage() {
         <Card className="space-y-6 p-6 sm:p-8">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1">
-              <h1 className="text-2xl font-bold text-foreground">Sign in to Chowk</h1>
+              <h1 className="font-heading text-2xl font-semibold text-foreground">
+                Sign in to Qevyra
+              </h1>
               <p className="text-sm text-muted-foreground">
                 Use your email or phone number and password.
               </p>

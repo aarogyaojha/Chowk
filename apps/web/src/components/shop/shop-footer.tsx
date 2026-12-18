@@ -215,7 +215,7 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
                 {lang === "ne" ? "वेबसाइट हेर्नुहोस्" : "Visit website"}
               </a>
             ) : null}
-            <p>Powered by Chowk</p>
+            <p>Powered by Qevyra</p>
           </div>
         </div>
       </Container>
