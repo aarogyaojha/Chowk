@@ -283,6 +283,7 @@ export class ShopsService {
       "story",
       "logoUrl",
       "heroImageUrl",
+      "themeColor",
       "contact",
       "location",
       "openingHours",
@@ -540,6 +541,13 @@ export class ShopsService {
     const result: any = Object.fromEntries(
       fields.filter((k) => (s as any)[k] !== undefined).map((k) => [k, (s as any)[k]]),
     );
+    if (result.themeColor !== undefined) {
+      if (isValidHexColor(result.themeColor)) {
+        result.themeColor = normalizeHexColor(result.themeColor);
+      } else {
+        delete result.themeColor;
+      }
+    }
     if (!result.businessTypes?.length && result.businessType) {
       result.businessTypes = [result.businessType];
     }

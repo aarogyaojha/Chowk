@@ -440,3 +440,69 @@ describe("ShopsService profile validation", () => {
     ).resolves.toEqual({ deleted: true });
   });
 });
+
+describe("ShopsService themeColor validation, permissions, and public response", () => {
+  it("accepts valid hex, normalizes lowercase to uppercase, and clears on null/empty", () => {
+    const service: any = Object.create(ShopsService.prototype);
+    const lower: any = { themeColor: "#15803d" };
+    service.validateShopData(lower);
+    expect(lower.themeColor).toBe("#15803D");
+
+    const upper: any = { themeColor: "#6D28D9" };
+    service.validateShopData(upper);
+    expect(upper.themeColor).toBe("#6D28D9");
+
+    const clearedNull: any = { themeColor: null };
+    service.validateShopData(clearedNull);
+    expect(clearedNull.themeColor).toBeUndefined();
+
+    const clearedEmpty: any = { themeColor: "" };
+    service.validateShopData(clearedEmpty);
+    expect(clearedEmpty.themeColor).toBeUndefined();
+  });
+
+  it("rejects missing #, wrong length, and CSS injection payloads", () => {
+    const service: any = Object.create(ShopsService.prototype);
+    for (const invalid of [
+      "15803d",
+      "#fff",
+      "#1234567",
+      "#GGGGGG",
+      "#fff;}body{display:none",
+      "rgb(0,0,0)",
+    ]) {
+      expect(() => service.validateShopData({ themeColor: invalid })).toThrow(AppException);
+    }
+  });
+
+  it("includes normalized themeColor in publicShop and omits invalid stored values", async () => {
+    const { service, shop } = serviceWithShop();
+    shop.themeColor = "#2563eb";
+    const pubValid = await service.publicShop("unit-shop");
+    expect(pubValid.themeColor).toBe("#2563EB");
+
+    shop.themeColor = "#fff;}body{display:none";
+    const pubInvalid = await service.publicShop("unit-shop");
+    expect(pubInvalid.themeColor).toBeUndefined();
+  });
+
+  it("enforces tenant isolation on patchProfile", async () => {
+    const { service, shop } = serviceWithShop();
+    const myShopId = shop._id.toString();
+    const otherShopId = oid().toString();
+
+    await expect(
+      service.patchProfile(actor(null), { themeColor: "#1D4ED8" }),
+    ).rejects.toMatchObject({ errorCode: "SHOP_NOT_FOUND" });
+
+    await expect(
+      service.patchProfile(actor(myShopId), { themeColor: "#1d4ed8", shopId: otherShopId }),
+    ).rejects.toMatchObject({ errorCode: "COMMON_VALIDATION_FAILED" });
+
+    await service.patchProfile(actor(myShopId), { themeColor: "#1d4ed8" });
+    expect(service.shops.findOne).toHaveBeenCalledWith(
+      expect.objectContaining({ _id: myShopId, deletedAt: null }),
+    );
+    expect(shop.themeColor).toBe("#1D4ED8");
+  });
+});

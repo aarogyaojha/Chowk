@@ -3,19 +3,19 @@ import type { TemplateType } from "../enums/index.js";
 export const THEME_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
 
 export const DEFAULT_TEMPLATE_COLORS: Record<`${TemplateType}`, string> = {
-  GENERAL: "#15803d",
-  TRACKING: "#1d4ed8",
-  MENU_QR: "#c2410c",
+  GENERAL: "#15803D",
+  TRACKING: "#1D4ED8",
+  MENU_QR: "#C2410C",
 };
 
 export const SHOP_THEME_PRESETS = [
-  { name: "Forest Green", hex: "#15803d" },
-  { name: "Royal Blue", hex: "#1d4ed8" },
-  { name: "Terracotta", hex: "#c2410c" },
-  { name: "Teal", hex: "#0f766e" },
-  { name: "Deep Purple", hex: "#7c3aed" },
-  { name: "Crimson", hex: "#be123c" },
-  { name: "Amber", hex: "#b45309" },
+  { name: "Qevyra Violet", hex: "#6D28D9" },
+  { name: "Royal Blue", hex: "#1D4ED8" },
+  { name: "Teal", hex: "#0F766E" },
+  { name: "Forest Green", hex: "#15803D" },
+  { name: "Amber", hex: "#B45309" },
+  { name: "Terracotta", hex: "#C2410C" },
+  { name: "Crimson", hex: "#BE123C" },
   { name: "Slate", hex: "#334155" },
 ] as const;
 
@@ -24,5 +24,5 @@ export function isValidHexColor(value: unknown): value is string {
 }
 
 export function normalizeHexColor(value: string): string {
-  return value.trim().toLowerCase();
+  return value.trim().toUpperCase();
 }
