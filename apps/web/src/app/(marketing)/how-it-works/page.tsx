@@ -1,9 +1,22 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBand } from "../../../components/marketing/cta-band";
 import { HowItWorksSection } from "../../../components/marketing/how-it-works-section";
 import { ProductsSection } from "../../../components/marketing/products-section";
 import { getDemoHref } from "../../../content/contact";
 import { SITE } from "../../../content/site";
+
+export const metadata: Metadata = {
+  title: "How it works",
+  description:
+    "We build and set up your site, you share a link or QR, and customers help themselves. No app to download.",
+  openGraph: {
+    title: "How it works | Qevyra",
+    description:
+      "We build and set up your site, you share a link or QR, and customers help themselves.",
+    images: [{ url: "/og-placeholder.webp", width: 1200, height: 630, alt: "How Qevyra works" }],
+  },
+};
 
 export default function HowItWorksPage() {
   const demoHref = getDemoHref();

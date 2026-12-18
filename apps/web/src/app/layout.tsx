@@ -26,12 +26,25 @@ const notoDevanagari = Noto_Sans_Devanagari({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://qevyra.example"),
   title: {
     default: "Qevyra — Digitalization, made simple",
     template: "%s | Qevyra",
   },
   description:
     "Qevyra builds websites and simple tools for order tracking, bookings and QR dine-in menus for service and hospitality businesses in Nepal.",
+  openGraph: {
+    type: "website",
+    siteName: "Qevyra",
+    images: [
+      {
+        url: "/og-placeholder.webp",
+        width: 1200,
+        height: 630,
+        alt: "Qevyra — Digitalization, made simple",
+      },
+    ],
+  },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };

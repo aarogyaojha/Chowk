@@ -1,9 +1,20 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SITE } from "@/content/site";
 import { getDemoHref } from "@/content/contact";
 import { Reveal } from "@/components/marketing/reveal";
 import { CtaBand } from "@/components/marketing/cta-band";
+
+export const metadata: Metadata = {
+  title: "About",
+  description: SITE.about.intro,
+  openGraph: {
+    title: "About | Qevyra",
+    description: SITE.about.intro,
+    images: [{ url: "/og-placeholder.webp", width: 1200, height: 630, alt: "About Qevyra" }],
+  },
+};
 
 export default function AboutPage() {
   return (

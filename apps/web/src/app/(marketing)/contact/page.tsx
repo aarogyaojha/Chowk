@@ -1,9 +1,20 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail, MapPin, MessageCircle, ArrowRight } from "lucide-react";
 import { SITE } from "@/content/site";
 import { CONTACT, getDemoHref } from "@/content/contact";
 import { Reveal } from "@/components/marketing/reveal";
 import { CtaBand } from "@/components/marketing/cta-band";
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description: SITE.contactPage.subline,
+  openGraph: {
+    title: "Contact | Qevyra",
+    description: SITE.contactPage.subline,
+    images: [{ url: "/og-placeholder.webp", width: 1200, height: 630, alt: "Contact Qevyra" }],
+  },
+};
 
 export default function ContactPage() {
   return (
