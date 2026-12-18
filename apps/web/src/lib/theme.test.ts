@@ -1,0 +1,68 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { contrastRatio, DEFAULT_SHOP_THEME, deriveShopTheme } from "./theme";
+
+const LIGHT_BG = "#FFFFFF";
+const DARK_BG = "#0B0B1F";
+const DARK_CARD = "#14143A";
+
+const EDGE_CASES = [
+  { name: "violet default", hex: "#6D28D9" },
+  { name: "white", hex: "#FFFFFF" },
+  { name: "black", hex: "#000000" },
+  { name: "pure yellow", hex: "#FFFF00" },
+  { name: "light gray", hex: "#D1D5DB" },
+  { name: "red", hex: "#DC2626" },
+  { name: "green", hex: "#16A34A" },
+  { name: "mid blue", hex: "#2563EB" },
+  { name: "dark navy", hex: "#0F172A" },
+];
+
+for (const sample of EDGE_CASES) {
+  test(`deriveShopTheme meets WCAG contrast targets for ${sample.name} (${sample.hex})`, () => {
+    const theme = deriveShopTheme(sample.hex);
+
+    assert.ok(
+      contrastRatio(theme.light.primaryForeground, theme.light.primary) >= 4.5,
+      `light primaryForeground contrast too low for ${sample.hex}`,
+    );
+    assert.ok(
+      contrastRatio(theme.light.primaryText, LIGHT_BG) >= 4.5,
+      `light primaryText contrast too low for ${sample.hex}`,
+    );
+    assert.ok(
+      contrastRatio(theme.dark.primaryForeground, theme.dark.primary) >= 4.5,
+      `dark primaryForeground contrast too low for ${sample.hex}`,
+    );
+    assert.ok(
+      contrastRatio(theme.dark.primaryText, DARK_CARD) >= 4.5,
+      `dark primaryText contrast too low for ${sample.hex}`,
+    );
+    assert.ok(
+      contrastRatio(theme.dark.primary, DARK_BG) >= 3.0,
+      `dark primary fill contrast against background too low for ${sample.hex}`,
+    );
+    assert.ok(
+      theme.light.brandGradient.startsWith("linear-gradient(135deg,"),
+      "light brandGradient should use 135deg",
+    );
+    assert.ok(
+      theme.dark.brandGradient.startsWith("linear-gradient(135deg,"),
+      "dark brandGradient should use 135deg",
+    );
+  });
+}
+
+test("deriveShopTheme is deterministic", () => {
+  const first = deriveShopTheme("#2563eb");
+  const second = deriveShopTheme("#2563EB");
+  assert.deepEqual(first, second);
+});
+
+test("deriveShopTheme falls back to default for invalid or empty input", () => {
+  assert.deepEqual(deriveShopTheme(undefined), DEFAULT_SHOP_THEME);
+  assert.deepEqual(deriveShopTheme(null), DEFAULT_SHOP_THEME);
+  assert.deepEqual(deriveShopTheme(""), DEFAULT_SHOP_THEME);
+  assert.deepEqual(deriveShopTheme("not-a-hex"), DEFAULT_SHOP_THEME);
+  assert.deepEqual(deriveShopTheme("#fff;}body{display:none"), DEFAULT_SHOP_THEME);
+});
