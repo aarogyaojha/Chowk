@@ -15,6 +15,7 @@ export class ShopResponseDto {
   @ApiPropertyOptional({ example: "#15803d" }) themeColor?: string;
   @ApiProperty({ enum: TemplateType }) templateType!: TemplateType;
   @ApiProperty() businessType!: string;
+  @ApiPropertyOptional({ type: [String] }) businessTypes?: string[];
   @ApiProperty({ enum: ShopStatus }) status!: ShopStatus;
   @ApiPropertyOptional({ type: Object }) contact?: Record<string, unknown>;
   @ApiPropertyOptional({ type: Object }) location?: Record<string, unknown>;

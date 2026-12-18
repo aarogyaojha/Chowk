@@ -40,6 +40,7 @@ export class Shop {
   @Prop({ type: String, required: true, enum: Object.values(TemplateType), immutable: true })
   templateType!: TemplateType;
   @Prop({ type: String, required: true, enum: BUSINESS_TYPES }) businessType!: string;
+  @Prop({ type: [String], enum: BUSINESS_TYPES, default: undefined }) businessTypes?: string[];
   @Prop({ type: String, enum: Object.values(ShopStatus), default: ShopStatus.ACTIVE, index: true })
   status!: ShopStatus;
   @Prop({ type: ShopContact }) contact?: ShopContact;

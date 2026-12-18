@@ -41,6 +41,22 @@ export class ShopsService {
     private settings: SettingsService,
   ) {}
   private validateShopData(data: any) {
+    if (data.businessTypes !== undefined) {
+      if (
+        !Array.isArray(data.businessTypes) ||
+        data.businessTypes.length === 0 ||
+        data.businessTypes.some((b: unknown) => !BUSINESS_TYPES.includes(b as any))
+      ) {
+        throw new AppException("COMMON_VALIDATION_FAILED");
+      }
+      data.businessTypes = Array.from(new Set(data.businessTypes));
+      data.businessType = data.businessTypes[0];
+    } else if (data.businessType !== undefined) {
+      if (!BUSINESS_TYPES.includes(data.businessType)) {
+        throw new AppException("COMMON_VALIDATION_FAILED");
+      }
+      data.businessTypes = [data.businessType];
+    }
     if (data.name !== undefined) this.validateI18n(data.name, SHOP_LIMITS.NAME);
     for (const key of ["shortDescription", "welcome", "about", "whatWeDo", "story"]) {
       const value = data[key];
@@ -125,7 +141,8 @@ export class ShopsService {
       !data?.slug ||
       !data?.name ||
       !data?.templateType ||
-      !BUSINESS_TYPES.includes(data.businessType)
+      (!data?.businessType &&
+        (!Array.isArray(data?.businessTypes) || data.businessTypes.length === 0))
     )
       throw new AppException("COMMON_VALIDATION_FAILED");
     const slugCheck = validateSlug(data.slug);
@@ -180,8 +197,12 @@ export class ShopsService {
         Math.max(1, Number(query.limit) || PAGINATION.DEFAULT_LIMIT),
       );
     const filter: any = { deletedAt: null };
-    for (const field of ["status", "templateType", "businessType"])
-      if (query[field]) filter[field] = query[field];
+    for (const field of ["status", "templateType"]) if (query[field]) filter[field] = query[field];
+    if (query.businessType)
+      filter.$and = [
+        ...(filter.$and ?? []),
+        { $or: [{ businessType: query.businessType }, { businessTypes: query.businessType }] },
+      ];
     if (query.q)
       filter.$or = [
         { "name.en": new RegExp(String(query.q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") },
@@ -500,6 +521,7 @@ export class ShopsService {
       "themeColor",
       "templateType",
       "businessType",
+      "businessTypes",
       "contact",
       "location",
       "openingHours",
@@ -518,6 +540,9 @@ export class ShopsService {
     const result: any = Object.fromEntries(
       fields.filter((k) => (s as any)[k] !== undefined).map((k) => [k, (s as any)[k]]),
     );
+    if (!result.businessTypes?.length && result.businessType) {
+      result.businessTypes = [result.businessType];
+    }
     if (result.contact)
       result.contact = Object.fromEntries(
         ["phone", "whatsapp", "email"]

@@ -45,6 +45,7 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 
 ## Status log
 
+- Step MULTI-CAT-ADS (fast track) — 2026-12-18: Added multi-category `businessTypes` to `Shop` (schema, DTOs, `ShopsService`, superadmin create/edit UI) and updated `AdsService.publicForShop` to exclude ads matching any of the shop's categories.
 - Step THEME-DARK (fast track) — 2026-12-18: Added per-shop `themeColor` (`@chowk/shared` theme constants, `Shop` schema/DTOs/public response, `ShopProfileEditor` colour picker) and site-wide light/dark mode (`ThemeProvider`, `.dark` CSS tokens, `ThemeToggle`).
 - Step FEATURES-OFF (fast track) — 2026-12-16: Gated `MENU_QR` and `TRACKING` catalog/tracking/QR UI behind `TEMPLATE_FEATURES` / `templateHas` in `@chowk/shared` (details-only sites for now), added `GENERAL` 6-item featured fallback, and added `docs/deferred-features.md`.
 - Step TRACKING-QR (fast track) — 2026-12-11: Added `TrackingModule` (`/shops/:shopId/tracking/*`, `/public/shops/:slug/track`, `tracking:*` permissions, demo jobs), live `/[slug]/track`, `/admin/tracking`, `/admin/tracking/workflow`, `/admin/qr` (`qrcode`), superadmin Tracking/QR tabs, and polish pass.

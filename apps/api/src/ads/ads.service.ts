@@ -87,10 +87,17 @@ export class AdsService {
   async publicForShop(slug: string): Promise<PublicAd[]> {
     const shop = await this.shopModel
       .findOne({ slug: slug.trim().toLowerCase(), status: ShopStatus.ACTIVE, deletedAt: null })
-      .select("businessType")
+      .select("businessType businessTypes")
       .lean()
       .exec();
     if (!shop) throw new AppException("SHOP_NOT_FOUND");
+
+    const excludedCategories = Array.from(
+      new Set([
+        ...(Array.isArray(shop.businessTypes) ? shop.businessTypes : []),
+        ...(shop.businessType ? [shop.businessType] : []),
+      ]),
+    );
 
     const now = new Date();
     const ads = await this.adModel
@@ -98,7 +105,7 @@ export class AdsService {
         {
           $match: {
             active: true,
-            advertiserBusinessType: { $ne: shop.businessType },
+            advertiserBusinessType: { $nin: excludedCategories },
             $and: [
               { $or: [{ startsAt: null }, { startsAt: { $lte: now } }] },
               { $or: [{ endsAt: null }, { endsAt: { $gte: now } }] },

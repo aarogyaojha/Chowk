@@ -55,7 +55,7 @@ export default function NewShopPage() {
   const [slug, setSlug] = useState("");
   const [nameEn, setNameEn] = useState("");
   const [nameNe, setNameNe] = useState("");
-  const [businessType, setBusinessType] = useState<BusinessType>("KIRANA");
+  const [businessTypes, setBusinessTypes] = useState<BusinessType[]>(["KIRANA"]);
   const [status, setStatus] = useState<`${ShopStatus}`>("ACTIVE");
 
   const [includeAdmin, setIncludeAdmin] = useState(false);
@@ -110,7 +110,8 @@ export default function NewShopPage() {
       slug: normalizedSlug,
       name,
       templateType,
-      businessType,
+      businessType: businessTypes[0],
+      businessTypes,
       status,
     };
 
@@ -190,13 +191,6 @@ export default function NewShopPage() {
               error={fieldErrors.slug ?? liveSlugError}
               hint="Public URL: /{slug}. Reserved slugs (admin, api, login, etc.) are blocked."
             />
-            <Select
-              label="Business type"
-              value={businessType}
-              onChange={(e) => setBusinessType(e.target.value as BusinessType)}
-              error={fieldErrors.businessType}
-              options={BUSINESS_TYPES.map((b) => ({ value: b, label: b }))}
-            />
             <Input
               label="Shop name (English)"
               required
@@ -217,6 +211,42 @@ export default function NewShopPage() {
               error={fieldErrors.status}
               options={Object.values(ShopStatus).map((s) => ({ value: s, label: s }))}
             />
+          </div>
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-[var(--text-primary)]">
+              Shop categories (select one or more; ads in these categories are hidden)
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {BUSINESS_TYPES.map((category) => {
+                const selected = businessTypes.includes(category);
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() =>
+                      setBusinessTypes((prev) =>
+                        prev.includes(category)
+                          ? prev.length > 1
+                            ? prev.filter((c) => c !== category)
+                            : prev
+                          : [...prev, category],
+                      )
+                    }
+                    className={`inline-flex min-h-11 items-center rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors ${
+                      selected
+                        ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
+                        : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
+                    }`}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
+            </div>
+            {fieldErrors.businessTypes ? (
+              <p className="text-xs font-medium text-red-600">{fieldErrors.businessTypes}</p>
+            ) : null}
           </div>
         </Card>
 

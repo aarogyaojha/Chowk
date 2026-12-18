@@ -230,6 +230,7 @@ export interface PublicShop {
   themeColor?: string;
   templateType: `${TemplateType}`;
   businessType: BusinessType;
+  businessTypes?: BusinessType[];
   contact?: PublicShopContact;
   location?: PublicShopLocation;
   openingHours?: PublicShopHours[];

@@ -635,6 +635,23 @@
             ],
             "type": "string"
           },
+          "businessTypes": {
+            "items": {
+              "enum": [
+                "KIRANA",
+                "HARDWARE",
+                "RESTAURANT",
+                "HOTEL",
+                "GARAGE",
+                "TAILOR",
+                "SALON",
+                "PHARMACY",
+                "OTHER"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
           "contact": {
             "$ref": "#/components/schemas/ShopContactInputDto"
           },
@@ -717,8 +734,7 @@
         "required": [
           "slug",
           "name",
-          "templateType",
-          "businessType"
+          "templateType"
         ],
         "type": "object"
       },
@@ -1240,6 +1256,23 @@
             ],
             "type": "string"
           },
+          "businessTypes": {
+            "items": {
+              "enum": [
+                "KIRANA",
+                "HARDWARE",
+                "RESTAURANT",
+                "HOTEL",
+                "GARAGE",
+                "TAILOR",
+                "SALON",
+                "PHARMACY",
+                "OTHER"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
           "contact": {
             "$ref": "#/components/schemas/PublicShopContactDto"
           },
@@ -1690,6 +1723,23 @@
             ],
             "type": "string"
           },
+          "businessTypes": {
+            "items": {
+              "enum": [
+                "KIRANA",
+                "HARDWARE",
+                "RESTAURANT",
+                "HOTEL",
+                "GARAGE",
+                "TAILOR",
+                "SALON",
+                "PHARMACY",
+                "OTHER"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
           "contact": {
             "$ref": "#/components/schemas/ShopContactInputDto"
           },
@@ -1781,6 +1831,12 @@
           },
           "businessType": {
             "type": "string"
+          },
+          "businessTypes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "contact": {
             "type": "object"
@@ -2196,6 +2252,23 @@
               "OTHER"
             ],
             "type": "string"
+          },
+          "businessTypes": {
+            "items": {
+              "enum": [
+                "KIRANA",
+                "HARDWARE",
+                "RESTAURANT",
+                "HOTEL",
+                "GARAGE",
+                "TAILOR",
+                "SALON",
+                "PHARMACY",
+                "OTHER"
+              ],
+              "type": "string"
+            },
+            "type": "array"
           },
           "contact": {
             "$ref": "#/components/schemas/ShopContactInputDto"

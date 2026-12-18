@@ -41,6 +41,7 @@ export interface ShopRecord {
   themeColor?: string;
   templateType: `${TemplateType}`;
   businessType: BusinessType;
+  businessTypes?: BusinessType[];
   status: `${ShopStatus}`;
   contact?: ShopContact;
   location?: ShopLocation;
@@ -82,7 +83,8 @@ export interface CreateShopInput {
   slug: string;
   name: Record<string, string>;
   templateType: `${TemplateType}`;
-  businessType: BusinessType;
+  businessType?: BusinessType;
+  businessTypes?: BusinessType[];
   status?: `${ShopStatus}`;
   admin?: {
     name: string;
@@ -104,6 +106,7 @@ export interface UpdateShopInput {
   heroImageUrl?: string;
   themeColor?: string | null;
   businessType?: BusinessType;
+  businessTypes?: BusinessType[];
   status?: `${ShopStatus}`;
   contact?: ShopContact;
   location?: ShopLocation;

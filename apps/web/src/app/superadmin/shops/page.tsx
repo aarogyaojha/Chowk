@@ -138,7 +138,11 @@ export default function SuperadminShopsPage() {
                     <p className="text-xs text-[var(--text-secondary)]">/{shop.slug}</p>
                   </td>
                   <td className="px-4 py-3 font-medium">{shop.templateType}</td>
-                  <td className="px-4 py-3 text-[var(--text-secondary)]">{shop.businessType}</td>
+                  <td className="px-4 py-3 text-[var(--text-secondary)]">
+                    {(shop.businessTypes?.length ? shop.businessTypes : [shop.businessType]).join(
+                      ", ",
+                    )}
+                  </td>
                   <td className="px-4 py-3">
                     <Badge variant={STATUS_BADGE[shop.status]}>{shop.status}</Badge>
                   </td>

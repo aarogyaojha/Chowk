@@ -63,6 +63,8 @@ export class PublicShopDto {
   @ApiProperty({ enum: TemplateType }) templateType!: TemplateType;
   @ApiProperty({ enum: BUSINESS_TYPES })
   businessType!: BusinessType;
+  @ApiPropertyOptional({ enum: BUSINESS_TYPES, isArray: true })
+  businessTypes?: BusinessType[];
   @ApiPropertyOptional({ type: PublicShopContactDto }) contact?: PublicShopContactDto;
   @ApiPropertyOptional({ type: PublicShopLocationDto }) location?: PublicShopLocationDto;
   @ApiPropertyOptional({ type: [PublicShopHoursDto] }) openingHours?: PublicShopHoursDto[];

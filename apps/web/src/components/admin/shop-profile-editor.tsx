@@ -93,7 +93,9 @@ export function ShopProfileEditor({
 
   // Basic
   const [slug, setSlug] = useState(shop.slug);
-  const [businessType, setBusinessType] = useState<BusinessType>(shop.businessType);
+  const [businessTypes, setBusinessTypes] = useState<BusinessType[]>(() =>
+    shop.businessTypes?.length ? shop.businessTypes : [shop.businessType],
+  );
   const [status, setStatus] = useState<`${ShopStatus}`>(shop.status);
   const [defaultLanguage, setDefaultLanguage] = useState(shop.defaultLanguage || "en");
   const [enableNepali, setEnableNepali] = useState(shop.enabledLanguages.includes("ne"));
@@ -180,9 +182,14 @@ export function ShopProfileEditor({
       setFieldErrors({ slug: "Invalid or reserved slug." });
       return;
     }
+    if (businessTypes.length === 0) {
+      setFieldErrors({ businessTypes: "Select at least one category." });
+      return;
+    }
     saveMutation.mutate({
       slug: slug.trim().toLowerCase(),
-      businessType,
+      businessType: businessTypes[0],
+      businessTypes,
       status,
       defaultLanguage,
       enabledLanguages: enableNepali ? ["en", "ne"] : ["en"],
@@ -267,17 +274,51 @@ export function ShopProfileEditor({
                 error={fieldErrors.slug}
               />
               <Select
-                label="Business type"
-                value={businessType}
-                onChange={(e) => setBusinessType(e.target.value as BusinessType)}
-                options={BUSINESS_TYPES.map((b) => ({ value: b, label: b }))}
-              />
-              <Select
                 label="Status"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as `${ShopStatus}`)}
                 options={Object.values(ShopStatus).map((s) => ({ value: s, label: s }))}
               />
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-[var(--text-primary)]">
+                Shop categories (ads in these categories are hidden on this shop)
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {BUSINESS_TYPES.map((category) => {
+                  const selected = businessTypes.includes(category);
+                  return (
+                    <button
+                      key={category}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setFieldErrors((prev) => ({ ...prev, businessTypes: "" }));
+                        setBusinessTypes((prev) => {
+                          if (prev.includes(category)) {
+                            return prev.length > 1 ? prev.filter((c) => c !== category) : prev;
+                          }
+                          return [...prev, category];
+                        });
+                      }}
+                      className={`inline-flex min-h-11 items-center rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors ${
+                        selected
+                          ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
+                          : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
+                      }`}
+                    >
+                      {category}
+                    </button>
+                  );
+                })}
+              </div>
+              {fieldErrors.businessTypes ? (
+                <p className="text-xs font-medium text-red-600">{fieldErrors.businessTypes}</p>
+              ) : null}
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Select
                 label="Default language"
                 value={defaultLanguage}

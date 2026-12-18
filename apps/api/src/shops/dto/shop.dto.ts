@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional, PartialType } from "@nestjs/swagger";
 import { Transform, Type } from "class-transformer";
 import {
   ArrayMaxSize,
+  ArrayMinSize,
   IsArray,
   IsBoolean,
   IsEmail,
@@ -149,7 +150,17 @@ export class CreateShopDto {
   @Matches(THEME_COLOR_REGEX)
   themeColor?: string | null;
   @ApiProperty({ enum: TemplateType }) @IsEnum(TemplateType) templateType!: TemplateType;
-  @ApiProperty({ enum: BUSINESS_TYPES }) @IsIn(BUSINESS_TYPES) businessType!: string;
+  @ApiPropertyOptional({ enum: BUSINESS_TYPES })
+  @ValidateIf((o: CreateShopDto) => !o.businessTypes?.length)
+  @IsIn(BUSINESS_TYPES)
+  businessType?: string;
+  @ApiPropertyOptional({ enum: BUSINESS_TYPES, isArray: true })
+  @ValidateIf((o: CreateShopDto) => !o.businessType)
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(BUSINESS_TYPES.length)
+  @IsIn(BUSINESS_TYPES, { each: true })
+  businessTypes?: string[];
   @ApiPropertyOptional({ enum: ShopStatus }) @IsOptional() @IsEnum(ShopStatus) status?: ShopStatus;
   @ApiPropertyOptional({ type: ShopContactInputDto })
   @IsOptional()
@@ -195,6 +206,7 @@ export class ShopProfilePatchDto extends PartialType(CreateShopDto) {
   declare slug?: never;
   declare templateType?: never;
   declare businessType?: never;
+  declare businessTypes?: never;
   declare status?: never;
   declare admin?: never;
 }
