@@ -68,6 +68,17 @@ export function mapHref(location?: PublicShopLocation | null): string | null {
   return null;
 }
 
+export function websiteHref(url?: string | null): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export function formatPrice(price?: number | null): string | null {
   if (typeof price !== "number" || Number.isNaN(price)) return null;
   return `Rs. ${new Intl.NumberFormat("en-US").format(price)}`;

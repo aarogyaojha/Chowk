@@ -6,6 +6,7 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 
 ### Added
 
+- Prominent shop website link in `ShopHeader` and non-full `ShopFooter` variants (`websiteHref` in `apps/web/src/lib/shop-helpers.ts`) when `shop.social.website` is configured.
 - Multi-category shop support (`businessTypes` on `Shop`, `CreateShopDto`, `ShopResponseDto`, `PublicShopDto`, and superadmin shop create/edit forms), with `GET /public/shops/:slug/ads` excluding ads from any of the shop's categories (`$nin`).
 - Per-shop custom `themeColor` (`#RRGGBB`) in `@chowk/shared`, `ShopsModule`, `PublicShopDto`, and `ShopProfileEditor`, plus site-wide light/dark mode (`ThemeProvider`, `.dark` tokens, `ThemeToggle`).
 - Per-template feature flags (`TEMPLATE_FEATURES` and `templateHas` in `@chowk/shared`) gating `MENU_QR` and `TRACKING` catalog/tracking/QR UI to details-only sites, `GENERAL` 6-item featured fallback, and `docs/deferred-features.md`.

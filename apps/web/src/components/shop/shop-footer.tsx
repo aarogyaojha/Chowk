@@ -1,6 +1,13 @@
 import type { PublicShop, PublicShopHours } from "@chowk/shared";
 import { Container } from "../ui/container";
-import { isOpenNow, localized, mapHref, telHref, whatsappHref } from "../../lib/shop-helpers";
+import {
+  isOpenNow,
+  localized,
+  mapHref,
+  telHref,
+  websiteHref,
+  whatsappHref,
+} from "../../lib/shop-helpers";
 import { TEMPLATE_CONFIG } from "./template-config";
 
 const DAY_NAMES_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -56,6 +63,7 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
   const hours = shop.openingHours ?? [];
   const address = localized(shop.location?.address, lang);
   const locationLink = mapHref(shop.location);
+  const websiteLink = websiteHref(shop.social?.website);
   const phoneLink = telHref(shop.contact?.phone);
   const waLink = whatsappHref(shop.contact?.whatsapp);
   const hasCoords =
@@ -208,7 +216,19 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
           <p>
             © {year} {name}
           </p>
-          <p>Powered by Chowk</p>
+          <div className="flex flex-wrap items-center gap-4">
+            {config.footerVariant !== "full" && websiteLink ? (
+              <a
+                href={websiteLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center font-medium text-[var(--accent-ink)] underline"
+              >
+                {lang === "ne" ? "वेबसाइट हेर्नुहोस्" : "Visit website"}
+              </a>
+            ) : null}
+            <p>Powered by Chowk</p>
+          </div>
         </div>
       </Container>
     </footer>

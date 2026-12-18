@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { PublicShop } from "@chowk/shared";
 import { Container } from "../ui/container";
 import { ThemeToggle } from "../ui/theme-toggle";
-import { localized, mapHref, telHref, whatsappHref } from "../../lib/shop-helpers";
+import { localized, mapHref, telHref, websiteHref, whatsappHref } from "../../lib/shop-helpers";
 import { TEMPLATE_CONFIG } from "./template-config";
 
 export interface ShopHeaderProps {
@@ -32,6 +32,7 @@ export function ShopHeader({ shop, lang, basePath, extraQuery }: ShopHeaderProps
   const shortDescription = localized(shop.shortDescription, lang);
   const phoneLink = telHref(shop.contact?.phone);
   const locationLink = mapHref(shop.location);
+  const websiteLink = websiteHref(shop.social?.website);
   const config = TEMPLATE_CONFIG[shop.templateType];
   const whatsappLink = config.showWhatsappInHeader ? whatsappHref(shop.contact?.whatsapp) : null;
 
@@ -94,6 +95,16 @@ export function ShopHeader({ shop, lang, basePath, extraQuery }: ShopHeaderProps
                 className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-muted)]"
               >
                 {lang === "ne" ? "ठेगाना हेर्नुहोस्" : "See location"}
+              </a>
+            ) : null}
+            {websiteLink ? (
+              <a
+                href={websiteLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-muted)]"
+              >
+                {lang === "ne" ? "वेबसाइट" : "Website"}
               </a>
             ) : null}
             {nextLang ? (

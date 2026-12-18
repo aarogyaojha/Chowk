@@ -35,10 +35,10 @@ Empty sections and buttons with missing contact/location data are hidden. `AdSlo
 
 ## Helpers (`apps/web/src/lib/`)
 
-| File              | Exports                                                                                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `public-api.ts`   | `getPublicShop(slug)`, `getPublicCatalog(slug)` (server fetch, `revalidate: 30`)                                                                              |
-| `shop-helpers.ts` | `resolveLanguage`, `localized`, `telHref`, `whatsappHref`, `mapHref`, `formatPrice`, `isOpenNow` (`Asia/Kathmandu`, overnight ranges), `groupItemsByCategory` |
+| File              | Exports                                                                                                                                                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public-api.ts`   | `getPublicShop(slug)`, `getPublicCatalog(slug)` (server fetch, `revalidate: 30`)                                                                                             |
+| `shop-helpers.ts` | `resolveLanguage`, `localized`, `telHref`, `whatsappHref`, `mapHref`, `websiteHref`, `formatPrice`, `isOpenNow` (`Asia/Kathmandu`, overnight ranges), `groupItemsByCategory` |
 
 ## Known limitations
 
