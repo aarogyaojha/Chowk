@@ -25,7 +25,7 @@ export function QrGenerator({ slug, shopName }: { slug: string; shopName: string
       (typeof window !== "undefined" ? window.location.origin : "http://localhost:3000");
 
     const targets: Array<{ id: string; label: string; url: string }> = [
-      { id: "home", label: `${shopName} (Home)`, url: `${base}/${slug}` },
+      { id: "home", label: `${shopName} (Counter sign)`, url: `${base}/${slug}` },
       ...Array.from({ length: clamped }, (_, i) => {
         const n = i + 1;
         return {
@@ -40,7 +40,11 @@ export function QrGenerator({ slug, shopName }: { slug: string; shopName: string
       const generated = await Promise.all(
         targets.map(async (item) => ({
           ...item,
-          dataUrl: await QRCode.toDataURL(item.url, { width: 280, margin: 2 }),
+          dataUrl: await QRCode.toDataURL(item.url, {
+            width: 280,
+            margin: 2,
+            color: { dark: "#000000", light: "#FFFFFF" },
+          }),
         })),
       );
       if (active) setEntries(generated);
@@ -71,20 +75,26 @@ export function QrGenerator({ slug, shopName }: { slug: string; shopName: string
         {entries.map((entry) => (
           <Card
             key={entry.id}
-            className="qr-print-card flex flex-col items-center gap-3 text-center"
+            className="qr-print-card flex flex-col items-center gap-3 overflow-hidden p-0 text-center"
           >
-            <img src={entry.dataUrl} alt={entry.label} className="h-44 w-44" />
-            <div className="min-w-0 w-full">
-              <p className="font-bold text-foreground">{entry.label}</p>
-              <p className="truncate text-xs text-muted-foreground">{entry.url}</p>
+            <div className="h-1.5 w-full bg-primary print:border-b print:border-black print:bg-black" />
+            <div className="flex w-full flex-col items-center gap-3 p-5">
+              <div className="rounded-xl bg-white p-2">
+                <img src={entry.dataUrl} alt={entry.label} className="h-44 w-44" />
+              </div>
+              <div className="w-full min-w-0">
+                <p className="font-heading font-semibold text-foreground">{entry.label}</p>
+                <p className="truncate text-xs text-muted-foreground">{entry.url}</p>
+              </div>
+              <p className="text-[11px] font-medium text-muted-foreground">Powered by Qevyra</p>
+              <a
+                href={entry.dataUrl}
+                download={`${slug}-${entry.id}.png`}
+                className="no-print inline-flex min-h-11 items-center justify-center rounded-full border border-input px-4 py-2 text-xs font-medium text-foreground hover:bg-muted"
+              >
+                Download PNG
+              </a>
             </div>
-            <a
-              href={entry.dataUrl}
-              download={`${slug}-${entry.id}.png`}
-              className="no-print inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted"
-            >
-              Download PNG
-            </a>
           </Card>
         ))}
       </div>
