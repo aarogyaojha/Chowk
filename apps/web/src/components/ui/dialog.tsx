@@ -32,9 +32,9 @@ export function Dialog({
       aria-label={title}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
     >
-      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 shadow-xl">
+      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-card p-6">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-[var(--text-primary)]">{title}</h2>
+          <h2 className="font-heading text-lg font-semibold text-foreground">{title}</h2>
           <Button variant="ghost" onClick={onClose} aria-label="Close dialog">
             Close
           </Button>
@@ -67,7 +67,7 @@ export function ConfirmDialog({
   return (
     <Dialog open={open} onClose={onClose} title={title}>
       <div className="space-y-5">
-        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{description}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={onClose} disabled={isPending}>
             Cancel

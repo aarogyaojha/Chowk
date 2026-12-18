@@ -15,10 +15,7 @@ export function Tabs({
   onChange: (id: string) => void;
 }) {
   return (
-    <div
-      role="tablist"
-      className="flex gap-1 overflow-x-auto border-b border-[var(--border-subtle)] pb-1"
-    >
+    <div role="tablist" className="flex gap-2 overflow-x-auto border-b border-border pb-2">
       {tabs.map((tab) => {
         const active = tab.id === activeTab;
         return (
@@ -28,10 +25,10 @@ export function Tabs({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(tab.id)}
-            className={`inline-flex min-h-11 shrink-0 items-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+            className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-4 py-2 text-sm font-medium transition-colors duration-150 ${
               active
-                ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                : "text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
+                ? "bg-accent-surface text-primary-text"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
             {tab.label}

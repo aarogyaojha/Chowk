@@ -3,11 +3,11 @@ import type { HTMLAttributes } from "react";
 export type BadgeVariant = "neutral" | "success" | "warning" | "danger" | "info";
 
 const VARIANTS: Record<BadgeVariant, string> = {
-  neutral: "bg-[var(--surface-muted)] text-[var(--text-primary)] border-[var(--border-subtle)]",
-  success: "bg-green-100 text-green-900 border-green-200",
-  warning: "bg-amber-100 text-amber-900 border-amber-200",
-  danger: "bg-red-100 text-red-900 border-red-200",
-  info: "bg-blue-100 text-blue-900 border-blue-200",
+  neutral: "bg-muted text-foreground border-border",
+  success: "bg-[var(--status-ready-bg)] text-[var(--status-ready-fg)] border-transparent",
+  warning: "bg-[var(--status-progress-bg)] text-[var(--status-progress-fg)] border-transparent",
+  danger: "bg-destructive/15 text-destructive border-destructive/30",
+  info: "bg-[var(--status-received-bg)] text-[var(--status-received-fg)] border-transparent",
 };
 
 export function Badge({
@@ -17,7 +17,7 @@ export function Badge({
 }: HTMLAttributes<HTMLSpanElement> & { variant?: BadgeVariant }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );

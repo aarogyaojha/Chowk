@@ -18,14 +18,14 @@ export function Select({ label, error, options, id, className = "", ...props }: 
   return (
     <div className="space-y-1.5">
       {label ? (
-        <label htmlFor={selectId} className="block text-sm font-medium text-[var(--text-primary)]">
+        <label htmlFor={selectId} className="block text-sm font-medium text-foreground">
           {label}
         </label>
       ) : null}
       <select
         id={selectId}
-        className={`min-h-11 w-full rounded-lg border bg-[var(--surface-card)] px-3.5 py-2 text-base text-[var(--text-primary)] disabled:cursor-not-allowed disabled:bg-[var(--surface-muted)] ${
-          error ? "border-red-600" : "border-[var(--border-subtle)]"
+        className={`min-h-11 w-full rounded-[10px] border bg-card px-3.5 py-2 text-base text-foreground disabled:cursor-not-allowed disabled:bg-muted md:min-h-10 ${
+          error ? "border-destructive" : "border-input"
         } ${className}`}
         aria-invalid={error ? true : undefined}
         {...props}
@@ -36,7 +36,7 @@ export function Select({ label, error, options, id, className = "", ...props }: 
           </option>
         ))}
       </select>
-      {error ? <p className="text-xs font-medium text-red-700">{error}</p> : null}
+      {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
     </div>
   );
 }

@@ -7,13 +7,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary:
-    "bg-[var(--accent)] text-[var(--accent-contrast)] hover:bg-[var(--accent-hover)] border-transparent",
-  secondary:
-    "bg-[var(--surface-card)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--surface-muted)]",
-  danger: "bg-red-700 text-white border-transparent hover:bg-red-800",
-  ghost:
-    "bg-transparent text-[var(--text-primary)] border-transparent hover:bg-[var(--surface-muted)]",
+  primary: "bg-primary text-primary-foreground hover:bg-primary-hover border-transparent",
+  secondary: "bg-card text-foreground border-input hover:bg-muted",
+  danger: "bg-destructive text-white border-transparent hover:opacity-90",
+  ghost: "bg-transparent text-foreground border-transparent hover:bg-muted",
 };
 
 export function Button({
@@ -27,7 +24,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled}
-      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full border px-6 py-2.5 text-base font-medium transition-transform duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );

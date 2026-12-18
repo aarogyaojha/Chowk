@@ -13,7 +13,7 @@ export function Pagination({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-      <p className="text-sm text-[var(--text-secondary)]">
+      <p className="text-sm text-muted-foreground">
         Page {page} of {totalPages}
       </p>
       <div className="flex gap-2">

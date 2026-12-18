@@ -45,12 +45,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg ${
+            className={`pointer-events-auto flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm font-medium ${
               toast.variant === "success"
-                ? "border-green-200 bg-green-50 text-green-900"
+                ? "border-transparent bg-[var(--status-ready-bg)] text-[var(--status-ready-fg)]"
                 : toast.variant === "error"
-                  ? "border-red-200 bg-red-50 text-red-900"
-                  : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)]"
+                  ? "border-destructive/30 bg-card text-destructive"
+                  : "border-border bg-card text-foreground"
             }`}
           >
             <span>{toast.message}</span>
@@ -58,7 +58,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => dismiss(toast.id)}
               aria-label="Dismiss notification"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-xs font-semibold hover:bg-black/5"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-xs font-semibold hover:bg-muted"
             >
               Close
             </button>
