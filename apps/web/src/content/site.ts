@@ -310,32 +310,97 @@ export const SITE = {
   },
   about: {
     eyebrow: "About Qevyra",
-    headline: "Practical digital tools for local businesses in Nepal.",
+    headline: "Digitalization, made simple.",
     intro:
       "Qevyra builds clean websites and everyday tools—Track, Book and Menu—for shops, workshops, restaurants and hotels.",
-    storyTitle: "Why we built Qevyra",
+    primaryCta: "Book a free demo",
+    storyTitle: "Our story",
     storyBody:
       "[PLACEHOLDER: Add a short paragraph about your team, why you started Qevyra in Nepal, and how you work with local business owners.]",
+    valuesEyebrow: "Our values",
+    valuesHeadline: "How we work with you",
     values: [
       {
-        title: "No app required",
-        body: "Your customers only need a browser and a link or QR code.",
+        title: "Simple first",
+        body: "No training manuals or crowded screens. Everything is clear on the first tap.",
       },
       {
-        title: "Start small",
-        body: "Begin with a website or a single tool and add more as you grow.",
+        title: "Reliable",
+        body: "Built to work every day on mobile data, so your counter never slows down.",
       },
       {
-        title: "Built for phones",
-        body: "Designed for owners and customers using mobile phones every day.",
+        title: "Honest",
+        body: "Clear scope, clear pricing and tools that solve real daily problems.",
+      },
+      {
+        title: "Grows with you",
+        body: "Start with a website or a single tool, and add more when your shop is ready.",
       },
     ],
+    teamEyebrow: "Team",
+    teamHeadline: "People behind Qevyra",
+    team: [
+      { name: "[NAME]", role: "[ROLE]" },
+      { name: "[NAME]", role: "[ROLE]" },
+      { name: "[NAME]", role: "[ROLE]" },
+    ],
+    locationLabel: "Based in",
   },
   contactPage: {
     eyebrow: "Contact",
-    headline: "Book a free demo",
+    headline: "Let's talk.",
     subline:
-      "See how Qevyra works for your shop, garage, salon, restaurant or hotel. Reach out directly using the details below.",
+      "Tell us about your shop, garage, salon, restaurant or hotel. We will reply with a simple plan and a free demo.",
+    formTitle: "Send a message",
+    formSuccessTitle: "Thanks — we received your note.",
+    formSuccessBody: "We will reach out on your phone or WhatsApp soon.",
+    directTitle: "Talk to us directly",
+    whatsappCta: "Chat on WhatsApp",
+    needOptions: [
+      { value: "website", label: "Website" },
+      { value: "track", label: "Track" },
+      { value: "book", label: "Book" },
+      { value: "menu", label: "Menu" },
+      { value: "not_sure", label: "Not sure" },
+    ],
+  },
+  privacyPage: {
+    eyebrow: "Legal",
+    headline: "Privacy Policy",
+    lead: "[PLACEHOLDER: Summary of how Qevyra handles contact details and customer service data.]",
+    sections: [
+      {
+        title: "Information we collect",
+        body: "[PLACEHOLDER: Describe what details are collected when a business or customer uses Qevyra.]",
+      },
+      {
+        title: "How we use information",
+        body: "[PLACEHOLDER: Explain that data is used to provide websites, order tracking, bookings and support.]",
+      },
+      {
+        title: "Contact",
+        body: "[PLACEHOLDER: Explain how to reach Qevyra for privacy questions or data removal requests.]",
+      },
+    ],
+  },
+  termsPage: {
+    eyebrow: "Legal",
+    headline: "Terms of Service",
+    lead: "[PLACEHOLDER: Plain-language terms for using Qevyra websites and tools.]",
+    sections: [
+      {
+        title: "Using Qevyra",
+        body: "[PLACEHOLDER: Outline service scope, business account responsibilities and acceptable use.]",
+      },
+      {
+        title: "Content and availability",
+        body: "[PLACEHOLDER: Clarify ownership of business content and service uptime expectations.]",
+      },
+      {
+        title: "Changes and support",
+        body: "[PLACEHOLDER: Note how updates to these terms are communicated.]",
+      },
+    ],
   },
   webPage: {
     eyebrow: "Qevyra Web",
