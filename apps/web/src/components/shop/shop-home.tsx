@@ -2,7 +2,7 @@ import Link from "next/link";
 import { templateHas, type PublicShop } from "@chowk/shared";
 import { Section } from "../ui/section";
 import { localized, telHref, whatsappHref } from "../../lib/shop-helpers";
-import { buildShopThemeStyle } from "../../lib/theme";
+import { buildShopThemeCssVars } from "../../lib/theme";
 import { AdSlot } from "./ad-slot";
 import { ItemCard } from "./item-card";
 import { ShopFooter } from "./shop-footer";
@@ -153,10 +153,13 @@ export function ShopHome({
       ? [featuredSection, storySection, trackCardSection, callToBookSection]
       : [whatWeDoSection, storySection, featuredSection, callToBookSection];
 
+  const themeStyle = buildShopThemeCssVars(shop.themeColor);
+
   return (
     <div
       data-template={shop.templateType}
-      style={buildShopThemeStyle(shop.themeColor)}
+      data-org-theme={themeStyle ? "custom" : undefined}
+      style={themeStyle}
       className="flex min-h-dvh flex-col bg-background text-foreground"
     >
       <ShopHeader shop={shop} lang={lang} basePath={`/${shop.slug}`} />

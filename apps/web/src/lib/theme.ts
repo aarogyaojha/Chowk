@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { isValidHexColor, normalizeHexColor } from "@chowk/shared";
+import { isValidHexColor } from "@chowk/shared";
 
 const LIGHT_BG = "#FFFFFF";
 const DARK_BG = "#0B0B1F";
@@ -238,18 +238,28 @@ export function deriveShopTheme(inputHex?: string | null): DerivedShopTheme {
   };
 }
 
-// Legacy helper kept until Step 9 replaces it with the server-rendered wrapper.
-export function getContrastColor(hex: string): "#ffffff" | "#1c1917" {
-  return contrastRatio("#ffffff", hex) >= 4.5 ? "#ffffff" : "#1c1917";
-}
-
-export function buildShopThemeStyle(themeColor?: string | null): CSSProperties | undefined {
+export function buildShopThemeCssVars(themeColor?: string | null): CSSProperties | undefined {
   if (!themeColor || !isValidHexColor(themeColor)) {
     return undefined;
   }
-  const normalized = normalizeHexColor(themeColor);
+  const derived = deriveShopTheme(themeColor);
+  if (derived.isDefault) {
+    return undefined;
+  }
   return {
-    "--accent": normalized,
-    "--accent-contrast": getContrastColor(normalized),
+    "--shop-primary-light": derived.light.primary,
+    "--shop-primary-hover-light": derived.light.primaryHover,
+    "--shop-primary-fg-light": derived.light.primaryForeground,
+    "--shop-primary-text-light": derived.light.primaryText,
+    "--shop-accent-surface-light": derived.light.accentSurface,
+    "--shop-ring-light": derived.light.ring,
+    "--shop-brand-gradient-light": derived.light.brandGradient,
+    "--shop-primary-dark": derived.dark.primary,
+    "--shop-primary-hover-dark": derived.dark.primaryHover,
+    "--shop-primary-fg-dark": derived.dark.primaryForeground,
+    "--shop-primary-text-dark": derived.dark.primaryText,
+    "--shop-accent-surface-dark": derived.dark.accentSurface,
+    "--shop-ring-dark": derived.dark.ring,
+    "--shop-brand-gradient-dark": derived.dark.brandGradient,
   } as CSSProperties;
 }

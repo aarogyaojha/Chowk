@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { contrastRatio, DEFAULT_SHOP_THEME, deriveShopTheme } from "./theme";
+import { buildShopThemeCssVars, contrastRatio, DEFAULT_SHOP_THEME, deriveShopTheme } from "./theme";
 
 const LIGHT_BG = "#FFFFFF";
 const DARK_BG = "#0B0B1F";
@@ -65,4 +65,16 @@ test("deriveShopTheme falls back to default for invalid or empty input", () => {
   assert.deepEqual(deriveShopTheme(""), DEFAULT_SHOP_THEME);
   assert.deepEqual(deriveShopTheme("not-a-hex"), DEFAULT_SHOP_THEME);
   assert.deepEqual(deriveShopTheme("#fff;}body{display:none"), DEFAULT_SHOP_THEME);
+});
+
+test("buildShopThemeCssVars returns sanitized variables and undefined for default or injection", () => {
+  assert.equal(buildShopThemeCssVars(undefined), undefined);
+  assert.equal(buildShopThemeCssVars("#6D28D9"), undefined);
+  assert.equal(buildShopThemeCssVars("#fff;}body{display:none"), undefined);
+
+  const vars = buildShopThemeCssVars("#2563eb") as Record<string, string>;
+  assert.ok(vars);
+  assert.match(vars["--shop-primary-light"], /^#[0-9A-F]{6}$/);
+  assert.match(vars["--shop-primary-dark"], /^#[0-9A-F]{6}$/);
+  assert.match(vars["--shop-brand-gradient-light"], /^linear-gradient\(135deg,/);
 });

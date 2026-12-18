@@ -147,6 +147,26 @@
   --accent-ink: color-mix(in srgb, var(--accent) 32%, #ffffff);
 }
 
+[data-org-theme="custom"] {
+  --primary: var(--shop-primary-light);
+  --primary-hover: var(--shop-primary-hover-light);
+  --primary-foreground: var(--shop-primary-fg-light);
+  --primary-text: var(--shop-primary-text-light);
+  --accent-surface: var(--shop-accent-surface-light);
+  --ring: var(--shop-ring-light);
+  --brand-gradient: var(--shop-brand-gradient-light);
+}
+
+.dark [data-org-theme="custom"] {
+  --primary: var(--shop-primary-dark);
+  --primary-hover: var(--shop-primary-hover-dark);
+  --primary-foreground: var(--shop-primary-fg-dark);
+  --primary-text: var(--shop-primary-text-dark);
+  --accent-surface: var(--shop-accent-surface-dark);
+  --ring: var(--shop-ring-dark);
+  --brand-gradient: var(--shop-brand-gradient-dark);
+}
+
 * {
   box-sizing: border-box;
 }

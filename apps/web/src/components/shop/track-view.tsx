@@ -4,15 +4,23 @@ import { Section } from "../ui/section";
 import { ShopFooter } from "./shop-footer";
 import { ShopHeader } from "./shop-header";
 import { TrackClient } from "./track-client";
-import { buildShopThemeStyle } from "../../lib/theme";
+import { buildShopThemeCssVars } from "../../lib/theme";
 
 export function TrackView({ shop, lang }: { shop: PublicShop; lang: string }) {
+  const themeStyle = buildShopThemeCssVars(shop.themeColor);
+
   return (
     <div
       data-template={shop.templateType}
-      style={buildShopThemeStyle(shop.themeColor)}
+      data-org-theme={themeStyle ? "custom" : undefined}
+      style={themeStyle}
       className="flex min-h-dvh flex-col bg-background text-foreground"
     >
+      <div
+        className="h-1.5 w-full"
+        style={{ background: "var(--brand-gradient)" }}
+        aria-hidden="true"
+      />
       <ShopHeader shop={shop} lang={lang} basePath={`/${shop.slug}/track`} />
 
       <main id="main-content" className="flex-1">

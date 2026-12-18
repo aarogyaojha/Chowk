@@ -3,7 +3,7 @@ import type { PublicCatalog, PublicShop } from "@chowk/shared";
 import { Container } from "../ui/container";
 import { Section } from "../ui/section";
 import { groupItemsByCategory, localized, telHref } from "../../lib/shop-helpers";
-import { buildShopThemeStyle } from "../../lib/theme";
+import { buildShopThemeCssVars } from "../../lib/theme";
 import { AdSlot } from "./ad-slot";
 import { ItemCard } from "./item-card";
 import { ShopFooter } from "./shop-footer";
@@ -26,10 +26,13 @@ export function CatalogView({
   const groups = groupItemsByCategory(catalog.categories, catalog.items);
   const phoneLink = telHref(shop.contact?.phone);
 
+  const themeStyle = buildShopThemeCssVars(shop.themeColor);
+
   return (
     <div
       data-template={shop.templateType}
-      style={buildShopThemeStyle(shop.themeColor)}
+      data-org-theme={themeStyle ? "custom" : undefined}
+      style={themeStyle}
       className="flex min-h-dvh flex-col bg-background text-foreground"
     >
       <ShopHeader
