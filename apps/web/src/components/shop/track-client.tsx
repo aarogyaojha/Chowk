@@ -78,7 +78,7 @@ export function TrackClient({ slug, lang }: { slug: string; lang: string }) {
       {errorMessage ? (
         <div
           role="alert"
-          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
+          className="rounded-2xl border border-transparent bg-[var(--status-progress-bg)] px-4 py-3 text-sm font-medium text-[var(--status-progress-fg)]"
         >
           {errorMessage}
         </div>
@@ -89,14 +89,14 @@ export function TrackClient({ slug, lang }: { slug: string; lang: string }) {
           {results.map((job) => (
             <div
               key={job.trackingNo}
-              className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4 sm:p-5"
+              className="space-y-4 rounded-xl border border-border bg-background p-4 sm:p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     {job.trackingNo}
                   </p>
-                  <h2 className="text-lg font-bold text-[var(--text-primary)]">{job.title}</h2>
+                  <h2 className="text-lg font-bold text-foreground">{job.title}</h2>
                 </div>
                 <Badge variant={STATUS_BADGE[job.status]}>{job.status}</Badge>
               </div>
@@ -110,10 +110,10 @@ export function TrackClient({ slug, lang }: { slug: string; lang: string }) {
                         aria-hidden="true"
                         className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                           step.done
-                            ? "bg-green-700 text-white"
+                            ? "bg-success text-white"
                             : isActive
-                              ? "bg-[var(--accent)] text-[var(--accent-contrast)] ring-4 ring-[var(--accent-soft)]"
-                              : "border-2 border-[var(--border-subtle)] bg-[var(--surface-card)] text-transparent"
+                              ? "bg-primary text-primary-foreground ring-4 ring-accent-surface"
+                              : "border-2 border-border bg-card text-transparent"
                         }`}
                       >
                         {step.done ? "✓" : isActive ? "●" : ""}
@@ -122,14 +122,14 @@ export function TrackClient({ slug, lang }: { slug: string; lang: string }) {
                         <p
                           className={`text-sm ${
                             step.done || isActive
-                              ? "font-semibold text-[var(--text-primary)]"
-                              : "text-[var(--text-secondary)]"
+                              ? "font-semibold text-foreground"
+                              : "text-muted-foreground"
                           }`}
                         >
                           {localized(step.name, lang)}
                         </p>
                         {step.completedAt ? (
-                          <p className="text-xs text-[var(--text-secondary)]">
+                          <p className="text-xs text-muted-foreground">
                             {new Date(step.completedAt).toLocaleString()}
                           </p>
                         ) : null}
@@ -139,20 +139,18 @@ export function TrackClient({ slug, lang }: { slug: string; lang: string }) {
                 })}
               </ol>
 
-              <div className="border-t border-[var(--border-subtle)] pt-3 text-sm">
+              <div className="border-t border-border pt-3 text-sm">
                 {job.status === "COMPLETED" ? (
                   <div className="space-y-1">
                     {job.price !== undefined ? (
-                      <p className="font-semibold text-[var(--text-primary)]">
+                      <p className="font-semibold text-foreground">
                         {lang === "ne" ? "मूल्य:" : "Price:"} {formatPrice(job.price)}
                       </p>
                     ) : null}
-                    {job.billNote ? (
-                      <p className="text-[var(--text-secondary)]">{job.billNote}</p>
-                    ) : null}
+                    {job.billNote ? <p className="text-muted-foreground">{job.billNote}</p> : null}
                   </div>
                 ) : (
-                  <p className="text-xs font-medium text-[var(--text-secondary)]">
+                  <p className="text-xs font-medium text-muted-foreground">
                     {lang === "ne"
                       ? "सेवा पूरा भएपछि मात्र मूल्य र बिल देखिनेछ।"
                       : "Price and bill appear once your service is complete."}

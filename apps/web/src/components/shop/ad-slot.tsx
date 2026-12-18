@@ -9,9 +9,7 @@ export async function AdSlot({ slug, lang }: { slug: string; lang: string }) {
   return (
     <Section aria-label={lang === "ne" ? "प्रायोजित विज्ञापन" : "Sponsored ads"}>
       <div className="space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-          Ad
-        </p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Ad</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ads.slice(0, 3).map((ad, idx) => {
             const title = localized(ad.title, lang);
@@ -21,9 +19,9 @@ export async function AdSlot({ slug, lang }: { slug: string; lang: string }) {
                 href={ad.linkUrl}
                 target="_blank"
                 rel="sponsored noopener"
-                className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] transition-shadow hover:shadow-md"
+                className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-ring"
               >
-                <div className="aspect-[16/10] w-full overflow-hidden bg-[var(--surface-muted)]">
+                <div className="aspect-[16/10] w-full overflow-hidden bg-muted">
                   <img
                     src={ad.imageUrl}
                     alt={title}
@@ -32,10 +30,10 @@ export async function AdSlot({ slug, lang }: { slug: string; lang: string }) {
                   />
                 </div>
                 <div className="flex items-center justify-between gap-2 p-3">
-                  <span className="text-sm font-semibold text-[var(--text-primary)] group-hover:underline">
+                  <span className="text-sm font-semibold text-foreground group-hover:underline">
                     {title}
                   </span>
-                  <span className="shrink-0 rounded bg-[var(--surface-muted)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+                  <span className="shrink-0 rounded bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                     Ad
                   </span>
                 </div>

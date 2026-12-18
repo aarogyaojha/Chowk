@@ -41,12 +41,12 @@ export function ShopHeader({ shop, lang, basePath, extraQuery }: ShopHeaderProps
   const nextLangLabel = nextLang === "ne" ? "नेपाली" : nextLang === "en" ? "English" : nextLang;
 
   return (
-    <header className="border-b border-[var(--border-subtle)] bg-[var(--surface-card)]">
+    <header className="border-b border-border bg-card">
       <Container className="py-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             {shop.logoUrl ? (
-              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)]">
+              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
                 <img
                   src={shop.logoUrl}
                   alt={`${name} logo`}
@@ -58,12 +58,12 @@ export function ShopHeader({ shop, lang, basePath, extraQuery }: ShopHeaderProps
             <div className="min-w-0">
               <Link
                 href={`/${shop.slug}?lang=${lang}`}
-                className="inline-flex min-h-11 items-center text-lg font-bold tracking-tight text-[var(--text-primary)] hover:underline"
+                className="inline-flex min-h-11 items-center text-lg font-bold tracking-tight text-foreground hover:underline"
               >
                 <span className="truncate">{name}</span>
               </Link>
               {shortDescription ? (
-                <p className="text-sm text-[var(--text-secondary)]">{shortDescription}</p>
+                <p className="text-sm text-muted-foreground">{shortDescription}</p>
               ) : null}
             </div>
           </div>
@@ -72,7 +72,7 @@ export function ShopHeader({ shop, lang, basePath, extraQuery }: ShopHeaderProps
             {phoneLink ? (
               <a
                 href={phoneLink}
-                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-contrast)] transition-colors hover:bg-[var(--accent-hover)]"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
               >
                 {lang === "ne" ? "फोन गर्नुहोस्" : "Call now"}
               </a>
@@ -82,7 +82,7 @@ export function ShopHeader({ shop, lang, basePath, extraQuery }: ShopHeaderProps
                 href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-muted)]"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
               >
                 WhatsApp
               </a>
@@ -92,7 +92,7 @@ export function ShopHeader({ shop, lang, basePath, extraQuery }: ShopHeaderProps
                 href={locationLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-muted)]"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
               >
                 {lang === "ne" ? "ठेगाना हेर्नुहोस्" : "See location"}
               </a>
@@ -102,7 +102,7 @@ export function ShopHeader({ shop, lang, basePath, extraQuery }: ShopHeaderProps
                 href={websiteLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-muted)]"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
               >
                 {lang === "ne" ? "वेबसाइट" : "Website"}
               </a>
@@ -110,7 +110,7 @@ export function ShopHeader({ shop, lang, basePath, extraQuery }: ShopHeaderProps
             {nextLang ? (
               <Link
                 href={buildLangHref(basePath, nextLang, extraQuery)}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-soft)]"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-muted px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent-surface"
               >
                 {nextLangLabel}
               </Link>

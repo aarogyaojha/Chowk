@@ -9,18 +9,18 @@ export function ShopHero({ shop, lang }: { shop: PublicShop; lang: string }) {
   const about = localized(shop.about, lang);
 
   return (
-    <Section className="bg-[var(--surface-card)] border-b border-[var(--border-subtle)]">
+    <Section className="bg-card border-b border-border">
       <div className="grid gap-6 md:grid-cols-2 md:items-center">
         <div className="space-y-3">
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl md:text-4xl">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl">
             {welcome}
           </h1>
           {about ? (
-            <p className="text-base leading-relaxed text-[var(--text-secondary)]">{about}</p>
+            <p className="text-base leading-relaxed text-muted-foreground">{about}</p>
           ) : null}
         </div>
         {shop.heroImageUrl ? (
-          <div className="aspect-[12/7] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-muted)]">
+          <div className="aspect-[12/7] w-full overflow-hidden rounded-2xl border border-border bg-muted">
             <img
               src={shop.heroImageUrl}
               alt={name}

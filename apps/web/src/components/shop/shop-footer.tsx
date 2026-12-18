@@ -22,14 +22,12 @@ function OpeningHoursBlock({ hours, lang }: { hours: PublicShopHours[]; lang: st
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <h2 className="text-base font-semibold text-[var(--text-primary)]">
+        <h2 className="text-base font-semibold text-foreground">
           {lang === "ne" ? "खुल्ने समय" : "Opening hours"}
         </h2>
         <span
           className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-            openNow
-              ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-              : "bg-[var(--surface-muted)] text-[var(--text-secondary)]"
+            openNow ? "bg-accent-surface text-primary-text" : "bg-muted text-muted-foreground"
           }`}
         >
           {openNow
@@ -44,10 +42,8 @@ function OpeningHoursBlock({ hours, lang }: { hours: PublicShopHours[]; lang: st
       <dl className="space-y-1 text-sm">
         {sorted.map((entry) => (
           <div key={entry.day} className="flex justify-between gap-4">
-            <dt className="font-medium text-[var(--text-primary)]">
-              {dayNames[entry.day] ?? entry.day}
-            </dt>
-            <dd className="text-[var(--text-secondary)]">
+            <dt className="font-medium text-foreground">{dayNames[entry.day] ?? entry.day}</dt>
+            <dd className="text-muted-foreground">
               {entry.closed ? (lang === "ne" ? "बन्द" : "Closed") : `${entry.open} – ${entry.close}`}
             </dd>
           </div>
@@ -79,18 +75,18 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-[var(--border-subtle)] bg-[var(--surface-card)]">
+    <footer className="border-t border-border bg-card">
       <Container className="py-8">
         {config.footerVariant === "full" ? (
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {address || locationLink || hasCoords ? (
               <div className="space-y-3">
-                <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                <h2 className="text-base font-semibold text-foreground">
                   {lang === "ne" ? "हामीलाई भेट्नुहोस्" : "Visit us"}
                 </h2>
-                {address ? <p className="text-sm text-[var(--text-secondary)]">{address}</p> : null}
+                {address ? <p className="text-sm text-muted-foreground">{address}</p> : null}
                 {hasCoords ? (
-                  <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)]">
+                  <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-border bg-muted">
                     <iframe
                       title={`${name} map`}
                       loading="lazy"
@@ -110,7 +106,7 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
                     href={locationLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--accent-ink)] underline"
+                    className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-text underline"
                   >
                     {lang === "ne" ? "नक्सामा हेर्नुहोस्" : "Open in maps"}
                   </a>
@@ -121,7 +117,7 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
             <div className="space-y-6">
               {phoneLink || waLink || shop.contact?.email ? (
                 <div className="space-y-2">
-                  <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                  <h2 className="text-base font-semibold text-foreground">
                     {lang === "ne" ? "सम्पर्क गर्नुहोस्" : "Contact us"}
                   </h2>
                   <ul className="space-y-1 text-sm">
@@ -129,7 +125,7 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
                       <li>
                         <a
                           href={phoneLink}
-                          className="inline-flex min-h-11 items-center text-[var(--text-primary)] underline"
+                          className="inline-flex min-h-11 items-center text-foreground underline"
                         >
                           {shop.contact?.phone}
                         </a>
@@ -141,7 +137,7 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
                           href={waLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-11 items-center text-[var(--text-primary)] underline"
+                          className="inline-flex min-h-11 items-center text-foreground underline"
                         >
                           WhatsApp: {shop.contact?.whatsapp}
                         </a>
@@ -151,7 +147,7 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
                       <li>
                         <a
                           href={`mailto:${shop.contact.email}`}
-                          className="inline-flex min-h-11 items-center text-[var(--text-primary)] underline"
+                          className="inline-flex min-h-11 items-center text-foreground underline"
                         >
                           {shop.contact.email}
                         </a>
@@ -167,7 +163,7 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
                     href={shop.googleReviewUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-subtle)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+                    className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted"
                   >
                     {lang === "ne" ? "Google मा समीक्षा दिनुहोस्" : "Review us on Google"}
                   </a>
@@ -176,7 +172,7 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
 
               {socialLinks.length > 0 ? (
                 <div className="space-y-2">
-                  <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                  <h2 className="text-base font-semibold text-foreground">
                     {lang === "ne" ? "हामीलाई फलो गर्नुहोस्" : "Follow us"}
                   </h2>
                   <div className="flex flex-wrap gap-2">
@@ -186,7 +182,7 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
                         href={social.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+                        className="inline-flex min-h-11 items-center rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
                       >
                         {social.label}
                       </a>
@@ -207,10 +203,8 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
         ) : null}
 
         <div
-          className={`flex flex-col gap-2 text-sm text-[var(--text-secondary)] sm:flex-row sm:items-center sm:justify-between ${
-            config.footerVariant !== "compact"
-              ? "mt-8 border-t border-[var(--border-subtle)] pt-6"
-              : ""
+          className={`flex flex-col gap-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between ${
+            config.footerVariant !== "compact" ? "mt-8 border-t border-border pt-6" : ""
           }`}
         >
           <p>
@@ -222,7 +216,7 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
                 href={websiteLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center font-medium text-[var(--accent-ink)] underline"
+                className="inline-flex min-h-11 items-center font-medium text-primary-text underline"
               >
                 {lang === "ne" ? "वेबसाइट हेर्नुहोस्" : "Visit website"}
               </a>

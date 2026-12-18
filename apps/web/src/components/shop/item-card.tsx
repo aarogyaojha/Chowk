@@ -14,9 +14,9 @@ export function ItemCard({ item, lang }: { item: ItemCardData; lang: string }) {
   const priceLabel = formatPrice(item.price);
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-xs">
+    <article className="flex flex-col overflow-hidden rounded-xl border border-border bg-card">
       {item.imageUrl ? (
-        <div className="aspect-[4/3] w-full overflow-hidden bg-[var(--surface-muted)]">
+        <div className="aspect-[4/3] w-full overflow-hidden bg-muted">
           <img
             src={item.imageUrl}
             alt={title}
@@ -27,24 +27,20 @@ export function ItemCard({ item, lang }: { item: ItemCardData; lang: string }) {
       ) : null}
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-base font-semibold leading-snug text-[var(--text-primary)]">
-            {title}
-          </h3>
+          <h3 className="text-base font-semibold leading-snug text-foreground">{title}</h3>
           {priceLabel ? (
-            <span className="shrink-0 text-sm font-semibold text-[var(--accent-ink)]">
-              {priceLabel}
-            </span>
+            <span className="shrink-0 text-sm font-semibold text-primary-text">{priceLabel}</span>
           ) : null}
         </div>
         {description ? (
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{description}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
         ) : null}
         {item.tags.length > 0 ? (
           <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
             {item.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent-ink)]"
+                className="rounded-full bg-accent-surface px-2.5 py-0.5 text-xs font-medium text-primary-text"
               >
                 {tag}
               </span>

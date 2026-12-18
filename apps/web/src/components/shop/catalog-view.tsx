@@ -30,7 +30,7 @@ export function CatalogView({
     <div
       data-template={shop.templateType}
       style={buildShopThemeStyle(shop.themeColor)}
-      className="flex min-h-dvh flex-col bg-[var(--surface-bg)] text-[var(--text-primary)]"
+      className="flex min-h-dvh flex-col bg-background text-foreground"
     >
       <ShopHeader
         shop={shop}
@@ -40,29 +40,27 @@ export function CatalogView({
       />
 
       <main id="main-content" className="flex-1">
-        <div className="border-b border-[var(--border-subtle)] bg-[var(--surface-card)]">
+        <div className="border-b border-border bg-card">
           <Container className="py-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
-                  {title}
-                </h1>
+                <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{title}</h1>
                 {shop.templateType === "MENU_QR" && table ? (
-                  <span className="inline-flex min-h-8 items-center rounded-full bg-[var(--accent-soft)] px-3 py-1 text-sm font-semibold text-[var(--accent-ink)]">
+                  <span className="inline-flex min-h-8 items-center rounded-full bg-accent-surface px-3 py-1 text-sm font-semibold text-primary-text">
                     {lang === "ne" ? `टेबल ${table}` : `Table ${table}`}
                   </span>
                 ) : null}
               </div>
               <Link
                 href={`/${shop.slug}?lang=${lang}`}
-                className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-subtle)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+                className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted"
               >
                 {lang === "ne" ? "पसलमा फर्कनुहोस्" : "Back to shop"}
               </Link>
             </div>
 
             {shop.templateType === "MENU_QR" ? (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[var(--accent-soft)] px-4 py-3 text-sm font-medium text-[var(--accent-ink)]">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-accent-surface px-4 py-3 text-sm font-medium text-primary-text">
                 <span>
                   {lang === "ne"
                     ? "मेनु हेर्न मात्र मिल्छ, बुक गर्न फोन गर्नुहोस्"
@@ -71,7 +69,7 @@ export function CatalogView({
                 {phoneLink ? (
                   <a
                     href={phoneLink}
-                    className="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-contrast)] hover:bg-[var(--accent-hover)]"
+                    className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
                   >
                     {lang === "ne" ? "फोन गर्नुहोस्" : "Call to book"}
                   </a>
@@ -85,7 +83,7 @@ export function CatalogView({
           <>
             <nav
               aria-label={lang === "ne" ? "श्रेणीहरू" : "Categories"}
-              className="sticky top-0 z-10 border-b border-[var(--border-subtle)] bg-[var(--surface-card)]/95 backdrop-blur"
+              className="sticky top-0 z-10 border-b border-border bg-card/95 backdrop-blur"
             >
               <Container className="py-2">
                 <div className="flex gap-2 overflow-x-auto pb-1">
@@ -100,7 +98,7 @@ export function CatalogView({
                       <a
                         key={id}
                         href={`#${id}`}
-                        className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)]"
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-border bg-muted px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent-surface hover:text-primary-text"
                       >
                         {label}
                       </a>
@@ -120,7 +118,7 @@ export function CatalogView({
               return (
                 <Section key={id} id={id} className="scroll-mt-20">
                   <div className="space-y-4">
-                    <h2 className="text-xl font-bold text-[var(--text-primary)]">{label}</h2>
+                    <h2 className="text-xl font-bold text-foreground">{label}</h2>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {group.items.map((item) => (
                         <ItemCard key={item.id} item={item} lang={lang} />
@@ -133,8 +131,8 @@ export function CatalogView({
           </>
         ) : (
           <Section>
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-8 text-center">
-              <p className="text-base font-medium text-[var(--text-secondary)]">
+            <div className="rounded-2xl border border-border bg-card p-8 text-center">
+              <p className="text-base font-medium text-muted-foreground">
                 {lang === "ne" ? "अहिले कुनै सामग्री उपलब्ध छैन।" : "No items are listed yet."}
               </p>
             </div>
