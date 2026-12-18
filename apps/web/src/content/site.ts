@@ -337,4 +337,217 @@ export const SITE = {
     subline:
       "See how Qevyra works for your shop, garage, salon, restaurant or hotel. Reach out directly using the details below.",
   },
+  webPage: {
+    eyebrow: "Qevyra Web",
+    headline: "A website that makes your business look as good as it is.",
+    lead: "We build a fast, mobile-friendly site with your services, hours, map link and direct WhatsApp button.",
+    primaryCta: "Book a free demo",
+    secondaryCta: "See how it works",
+    whatYouGet: {
+      eyebrow: "What you get",
+      headline: "Everything customers look for, in one clean link.",
+      cards: [
+        {
+          title: "Mobile-first design",
+          body: "Loads quickly on mobile data and reads clearly on any phone screen.",
+        },
+        {
+          title: "Your info, always clear",
+          body: "Opening hours, services, prices, map link and direct call or WhatsApp buttons.",
+        },
+        {
+          title: "Ready to grow",
+          body: "Add Track, Book or Menu later without rebuilding your website from scratch.",
+        },
+      ],
+    },
+    process: {
+      eyebrow: "How we build it",
+      headline: "From first call to live site, handled for you.",
+      steps: [
+        {
+          number: "1",
+          title: "Talk",
+          body: "Tell us about your business, services and customers in a short call or chat.",
+        },
+        {
+          number: "2",
+          title: "Build",
+          body: "We write, design and set up your pages in English, Nepali or both.",
+        },
+        {
+          number: "3",
+          title: "Launch",
+          body: "Review your site, share the link and start sending customers to one place.",
+        },
+      ],
+    },
+    work: {
+      eyebrow: "Work",
+      headline: "Recent websites",
+      cards: [
+        {
+          tag: "[PLACEHOLDER]",
+          title: "[PLACEHOLDER: Service workshop]",
+          body: "[PLACEHOLDER: Short summary of the website built for a local repair or service shop.]",
+        },
+        {
+          tag: "[PLACEHOLDER]",
+          title: "[PLACEHOLDER: Restaurant & cafe]",
+          body: "[PLACEHOLDER: Short summary of the website built for a restaurant or cafe.]",
+        },
+        {
+          tag: "[PLACEHOLDER]",
+          title: "[PLACEHOLDER: Retail & tailoring]",
+          body: "[PLACEHOLDER: Short summary of the website built for a local store or tailor.]",
+        },
+      ],
+    },
+    faq: [
+      {
+        question: "Do I need to write all the text myself?",
+        answer: "No. We help structure your services, hours and contact details during setup.",
+      },
+      {
+        question: "Can it work in Nepali and English?",
+        answer: "Yes. We can set up both English and Nepali on your pages.",
+      },
+      {
+        question: "Can I add tracking or menus later?",
+        answer:
+          "Yes. Your website is built to connect with Qevyra Track, Book or Menu whenever you are ready.",
+      },
+    ],
+  },
+  trackPage: {
+    eyebrow: "Qevyra Track",
+    headline: "No more “is it ready?” calls.",
+    lead: "Customers follow their repair or order from their phone using a link or QR code. Your team works without interruptions.",
+    primaryCta: "Book a free demo",
+    secondaryCta: "See a live example",
+    problem: {
+      eyebrow: "The problem",
+      headline: "Your counter spends half the day answering status calls.",
+      body: "Garages, repair shops, tailors and dry cleaners stop work every few minutes to check where an item is and call customers back.",
+    },
+    showcase: {
+      customerEyebrow: "How customers see it",
+      customerHeadline: "Live progress on any phone.",
+      teamEyebrow: "How your team uses it",
+      teamHeadline: "Three simple habits at the counter.",
+      teamSteps: [
+        {
+          number: "1",
+          title: "Create a ticket",
+          body: "Enter the customer name, phone and item in seconds.",
+        },
+        {
+          number: "2",
+          title: "Update in one tap",
+          body: "Move the job to the next stage as your team works on it.",
+        },
+        {
+          number: "3",
+          title: "Share a link or QR",
+          body: "Hand over a receipt link or counter QR so customers check progress anytime.",
+        },
+      ],
+    },
+    benefits: {
+      eyebrow: "Benefits",
+      headline: "Built for busy counters.",
+      cards: [
+        {
+          title: "Fewer calls",
+          body: "Customers check their phone instead of calling your counter ten times a day.",
+        },
+        {
+          title: "Your own stage names",
+          body: "Use the exact steps your shop already follows, from 2 stages up to 10.",
+        },
+        {
+          title: "No app needed",
+          body: "Works in any phone browser. Nothing for your customers to download.",
+        },
+      ],
+    },
+    whoItIsFor: {
+      eyebrow: "Who it's for",
+      headline: "Made for service businesses.",
+      chips: [
+        "Garages & auto care",
+        "Phone & laptop repair",
+        "Tailors & boutiques",
+        "Dry cleaners & laundry",
+        "Watch & appliance service",
+      ],
+    },
+    faq: [
+      {
+        question: "Do customers need to install an app?",
+        answer: "No. They open the link or scan the QR code in their phone browser.",
+      },
+      {
+        question: "Can I customize the status steps?",
+        answer: "Yes. Name each stage to match how your workshop or store runs.",
+      },
+      {
+        question: "How do customers look up their ticket?",
+        answer: "By scanning the QR code or entering their ticket code on your tracking page.",
+      },
+      {
+        question: "Can we show the final bill when it is ready?",
+        answer: "Yes. You can reveal the final amount once the job is marked ready or completed.",
+      },
+    ],
+  },
+  howItWorksPage: {
+    eyebrow: "How it works",
+    headline: "Three steps. No training.",
+    lead: "We handle the setup so your team can start using your website and tools right away.",
+    primaryCta: "Book a free demo",
+    steps: [
+      {
+        number: "1",
+        title: "We build and set up",
+        body: "Your website and the tools you choose, ready for your business.",
+      },
+      {
+        number: "2",
+        title: "You share a link or QR",
+        body: "On the receipt, at the counter, or on the table.",
+      },
+      {
+        number: "3",
+        title: "Customers help themselves",
+        body: "They see the status or find your details on their phone without calling.",
+      },
+    ],
+    timeline: {
+      eyebrow: "Timeline",
+      headline: "From first chat to live",
+      items: [
+        {
+          stage: "Talk",
+          timing: "[PLACEHOLDER: Timing]",
+          body: "We learn how your shop works and what your customers ask most.",
+        },
+        {
+          stage: "Set up",
+          timing: "[PLACEHOLDER: Timing]",
+          body: "We build your site, configure your stages or menu, and test everything.",
+        },
+        {
+          stage: "Go live",
+          timing: "[PLACEHOLDER: Timing]",
+          body: "You get your live link, QR codes and a quick walkthrough for your team.",
+        },
+        {
+          stage: "Support",
+          timing: "[PLACEHOLDER: Timing]",
+          body: "Need an update to hours, prices or stages? Reach out anytime.",
+        },
+      ],
+    },
+  },
 } as const;
