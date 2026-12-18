@@ -50,3 +50,8 @@ Empty sections and buttons with missing contact/location data are hidden. `AdSlo
 
 - `ShopHome`, `/[slug]/catalog`, and `/[slug]/track` check `templateHas(shop.templateType, feature)`. When off, `/[slug]/catalog` and `/[slug]/track` return `notFound()`.
 - For `GENERAL` shops with no `featuredItems`, `ShopHome` falls back to the first 6 available catalog items.
+
+## Theming and dark mode
+
+- Each shop can set an optional 6-digit hex `themeColor` (falling back to the template's default accent in `globals.css`); `buildShopThemeStyle` (`apps/web/src/lib/theme.ts`) derives `--accent` and `--accent-contrast` inline, and CSS `color-mix` derives `--accent-hover`, `--accent-soft`, and `--accent-ink` for both light and dark modes.
+- `ThemeProvider` (`apps/web/src/lib/theme-context.tsx`) and `ThemeToggle` (`apps/web/src/components/ui/theme-toggle.tsx`) manage `.dark` on `<html>` with `localStorage` (`chowk-theme`) persistence and system-preference fallback.

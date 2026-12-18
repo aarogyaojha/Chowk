@@ -5,7 +5,11 @@ import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   BUSINESS_TYPES,
+  DEFAULT_TEMPLATE_COLORS,
+  SHOP_THEME_PRESETS,
   ShopStatus,
+  isValidHexColor,
+  normalizeHexColor,
   templateHas,
   validateSlug,
   type BusinessType,
@@ -129,6 +133,7 @@ export function ShopProfileEditor({
   const [googleReviewUrl, setGoogleReviewUrl] = useState(shop.googleReviewUrl ?? "");
   const [logoUrl, setLogoUrl] = useState(shop.logoUrl ?? "");
   const [heroImageUrl, setHeroImageUrl] = useState(shop.heroImageUrl ?? "");
+  const [themeColor, setThemeColor] = useState(shop.themeColor ?? "");
 
   // Danger zone
   const [confirmSuspend, setConfirmSuspend] = useState(false);
@@ -221,6 +226,11 @@ export function ShopProfileEditor({
 
   const handleSaveSocial = (e: FormEvent) => {
     e.preventDefault();
+    const trimmedColor = themeColor.trim();
+    if (trimmedColor && !isValidHexColor(trimmedColor)) {
+      setFieldErrors({ themeColor: "Use a valid 6-digit hex color like #15803d." });
+      return;
+    }
     saveMutation.mutate({
       social: {
         ...(facebook.trim() ? { facebook: facebook.trim() } : {}),
@@ -231,6 +241,7 @@ export function ShopProfileEditor({
       ...(googleReviewUrl.trim() ? { googleReviewUrl: googleReviewUrl.trim() } : {}),
       ...(logoUrl.trim() ? { logoUrl: logoUrl.trim() } : {}),
       ...(heroImageUrl.trim() ? { heroImageUrl: heroImageUrl.trim() } : {}),
+      themeColor: trimmedColor ? normalizeHexColor(trimmedColor) : null,
     });
   };
 
@@ -284,6 +295,74 @@ export function ShopProfileEditor({
                 />
               </div>
             </div>
+            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">Brand colour</p>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Used for buttons, badges, and highlights on your public shop site. Leave blank
+                    for template default ({DEFAULT_TEMPLATE_COLORS[shop.templateType]}).
+                  </p>
+                </div>
+                {themeColor ? (
+                  <Button type="button" variant="secondary" onClick={() => setThemeColor("")}>
+                    Use template default
+                  </Button>
+                ) : null}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {SHOP_THEME_PRESETS.map((preset) => {
+                  const selected = themeColor.trim().toLowerCase() === preset.hex;
+                  return (
+                    <button
+                      key={preset.hex}
+                      type="button"
+                      onClick={() => setThemeColor(preset.hex)}
+                      aria-label={`Select ${preset.name} (${preset.hex})`}
+                      title={`${preset.name} (${preset.hex})`}
+                      className={`inline-flex h-11 w-11 items-center justify-center rounded-full border-2 transition-transform hover:scale-105 ${
+                        selected
+                          ? "border-[var(--text-primary)] ring-2 ring-[var(--text-primary)]/30"
+                          : "border-[var(--border-subtle)]"
+                      }`}
+                      style={{ backgroundColor: preset.hex }}
+                    >
+                      {selected ? (
+                        <span className="h-2.5 w-2.5 rounded-full bg-white shadow-xs" />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="flex flex-col gap-1.5 text-sm font-medium text-[var(--text-primary)]">
+                  <span>Picker</span>
+                  <input
+                    type="color"
+                    aria-label="Custom brand colour picker"
+                    value={
+                      isValidHexColor(themeColor)
+                        ? normalizeHexColor(themeColor)
+                        : DEFAULT_TEMPLATE_COLORS[shop.templateType]
+                    }
+                    onChange={(e) => setThemeColor(e.target.value)}
+                    className="h-11 w-16 cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1"
+                  />
+                </label>
+                <div className="min-w-40 flex-1">
+                  <Input
+                    label="Hex colour"
+                    placeholder={DEFAULT_TEMPLATE_COLORS[shop.templateType]}
+                    value={themeColor}
+                    onChange={(e) => setThemeColor(e.target.value)}
+                    error={fieldErrors.themeColor}
+                  />
+                </div>
+              </div>
+            </div>
+
             {canEditProfile ? (
               <div className="flex justify-end">
                 <Button type="submit" disabled={saveMutation.isPending}>
@@ -361,6 +440,74 @@ export function ShopProfileEditor({
                 onChange={(e) => setStoryNe(e.target.value)}
               />
             </div>
+            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">Brand colour</p>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Used for buttons, badges, and highlights on your public shop site. Leave blank
+                    for template default ({DEFAULT_TEMPLATE_COLORS[shop.templateType]}).
+                  </p>
+                </div>
+                {themeColor ? (
+                  <Button type="button" variant="secondary" onClick={() => setThemeColor("")}>
+                    Use template default
+                  </Button>
+                ) : null}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {SHOP_THEME_PRESETS.map((preset) => {
+                  const selected = themeColor.trim().toLowerCase() === preset.hex;
+                  return (
+                    <button
+                      key={preset.hex}
+                      type="button"
+                      onClick={() => setThemeColor(preset.hex)}
+                      aria-label={`Select ${preset.name} (${preset.hex})`}
+                      title={`${preset.name} (${preset.hex})`}
+                      className={`inline-flex h-11 w-11 items-center justify-center rounded-full border-2 transition-transform hover:scale-105 ${
+                        selected
+                          ? "border-[var(--text-primary)] ring-2 ring-[var(--text-primary)]/30"
+                          : "border-[var(--border-subtle)]"
+                      }`}
+                      style={{ backgroundColor: preset.hex }}
+                    >
+                      {selected ? (
+                        <span className="h-2.5 w-2.5 rounded-full bg-white shadow-xs" />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="flex flex-col gap-1.5 text-sm font-medium text-[var(--text-primary)]">
+                  <span>Picker</span>
+                  <input
+                    type="color"
+                    aria-label="Custom brand colour picker"
+                    value={
+                      isValidHexColor(themeColor)
+                        ? normalizeHexColor(themeColor)
+                        : DEFAULT_TEMPLATE_COLORS[shop.templateType]
+                    }
+                    onChange={(e) => setThemeColor(e.target.value)}
+                    className="h-11 w-16 cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1"
+                  />
+                </label>
+                <div className="min-w-40 flex-1">
+                  <Input
+                    label="Hex colour"
+                    placeholder={DEFAULT_TEMPLATE_COLORS[shop.templateType]}
+                    value={themeColor}
+                    onChange={(e) => setThemeColor(e.target.value)}
+                    error={fieldErrors.themeColor}
+                  />
+                </div>
+              </div>
+            </div>
+
             {canEditProfile ? (
               <div className="flex justify-end">
                 <Button type="submit" disabled={saveMutation.isPending}>
@@ -425,6 +572,74 @@ export function ShopProfileEditor({
                 onChange={(e) => setLng(e.target.value)}
               />
             </div>
+            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">Brand colour</p>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Used for buttons, badges, and highlights on your public shop site. Leave blank
+                    for template default ({DEFAULT_TEMPLATE_COLORS[shop.templateType]}).
+                  </p>
+                </div>
+                {themeColor ? (
+                  <Button type="button" variant="secondary" onClick={() => setThemeColor("")}>
+                    Use template default
+                  </Button>
+                ) : null}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {SHOP_THEME_PRESETS.map((preset) => {
+                  const selected = themeColor.trim().toLowerCase() === preset.hex;
+                  return (
+                    <button
+                      key={preset.hex}
+                      type="button"
+                      onClick={() => setThemeColor(preset.hex)}
+                      aria-label={`Select ${preset.name} (${preset.hex})`}
+                      title={`${preset.name} (${preset.hex})`}
+                      className={`inline-flex h-11 w-11 items-center justify-center rounded-full border-2 transition-transform hover:scale-105 ${
+                        selected
+                          ? "border-[var(--text-primary)] ring-2 ring-[var(--text-primary)]/30"
+                          : "border-[var(--border-subtle)]"
+                      }`}
+                      style={{ backgroundColor: preset.hex }}
+                    >
+                      {selected ? (
+                        <span className="h-2.5 w-2.5 rounded-full bg-white shadow-xs" />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="flex flex-col gap-1.5 text-sm font-medium text-[var(--text-primary)]">
+                  <span>Picker</span>
+                  <input
+                    type="color"
+                    aria-label="Custom brand colour picker"
+                    value={
+                      isValidHexColor(themeColor)
+                        ? normalizeHexColor(themeColor)
+                        : DEFAULT_TEMPLATE_COLORS[shop.templateType]
+                    }
+                    onChange={(e) => setThemeColor(e.target.value)}
+                    className="h-11 w-16 cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1"
+                  />
+                </label>
+                <div className="min-w-40 flex-1">
+                  <Input
+                    label="Hex colour"
+                    placeholder={DEFAULT_TEMPLATE_COLORS[shop.templateType]}
+                    value={themeColor}
+                    onChange={(e) => setThemeColor(e.target.value)}
+                    error={fieldErrors.themeColor}
+                  />
+                </div>
+              </div>
+            </div>
+
             {canEditProfile ? (
               <div className="flex justify-end">
                 <Button type="submit" disabled={saveMutation.isPending}>
@@ -480,6 +695,74 @@ export function ShopProfileEditor({
                 </div>
               ))}
             </div>
+            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">Brand colour</p>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Used for buttons, badges, and highlights on your public shop site. Leave blank
+                    for template default ({DEFAULT_TEMPLATE_COLORS[shop.templateType]}).
+                  </p>
+                </div>
+                {themeColor ? (
+                  <Button type="button" variant="secondary" onClick={() => setThemeColor("")}>
+                    Use template default
+                  </Button>
+                ) : null}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {SHOP_THEME_PRESETS.map((preset) => {
+                  const selected = themeColor.trim().toLowerCase() === preset.hex;
+                  return (
+                    <button
+                      key={preset.hex}
+                      type="button"
+                      onClick={() => setThemeColor(preset.hex)}
+                      aria-label={`Select ${preset.name} (${preset.hex})`}
+                      title={`${preset.name} (${preset.hex})`}
+                      className={`inline-flex h-11 w-11 items-center justify-center rounded-full border-2 transition-transform hover:scale-105 ${
+                        selected
+                          ? "border-[var(--text-primary)] ring-2 ring-[var(--text-primary)]/30"
+                          : "border-[var(--border-subtle)]"
+                      }`}
+                      style={{ backgroundColor: preset.hex }}
+                    >
+                      {selected ? (
+                        <span className="h-2.5 w-2.5 rounded-full bg-white shadow-xs" />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="flex flex-col gap-1.5 text-sm font-medium text-[var(--text-primary)]">
+                  <span>Picker</span>
+                  <input
+                    type="color"
+                    aria-label="Custom brand colour picker"
+                    value={
+                      isValidHexColor(themeColor)
+                        ? normalizeHexColor(themeColor)
+                        : DEFAULT_TEMPLATE_COLORS[shop.templateType]
+                    }
+                    onChange={(e) => setThemeColor(e.target.value)}
+                    className="h-11 w-16 cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1"
+                  />
+                </label>
+                <div className="min-w-40 flex-1">
+                  <Input
+                    label="Hex colour"
+                    placeholder={DEFAULT_TEMPLATE_COLORS[shop.templateType]}
+                    value={themeColor}
+                    onChange={(e) => setThemeColor(e.target.value)}
+                    error={fieldErrors.themeColor}
+                  />
+                </div>
+              </div>
+            </div>
+
             {canEditProfile ? (
               <div className="flex justify-end">
                 <Button type="submit" disabled={saveMutation.isPending}>
@@ -564,6 +847,74 @@ export function ShopProfileEditor({
                     />
                   </div>
                 ) : null}
+              </div>
+            </div>
+
+            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">Brand colour</p>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Used for buttons, badges, and highlights on your public shop site. Leave blank
+                    for template default ({DEFAULT_TEMPLATE_COLORS[shop.templateType]}).
+                  </p>
+                </div>
+                {themeColor ? (
+                  <Button type="button" variant="secondary" onClick={() => setThemeColor("")}>
+                    Use template default
+                  </Button>
+                ) : null}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {SHOP_THEME_PRESETS.map((preset) => {
+                  const selected = themeColor.trim().toLowerCase() === preset.hex;
+                  return (
+                    <button
+                      key={preset.hex}
+                      type="button"
+                      onClick={() => setThemeColor(preset.hex)}
+                      aria-label={`Select ${preset.name} (${preset.hex})`}
+                      title={`${preset.name} (${preset.hex})`}
+                      className={`inline-flex h-11 w-11 items-center justify-center rounded-full border-2 transition-transform hover:scale-105 ${
+                        selected
+                          ? "border-[var(--text-primary)] ring-2 ring-[var(--text-primary)]/30"
+                          : "border-[var(--border-subtle)]"
+                      }`}
+                      style={{ backgroundColor: preset.hex }}
+                    >
+                      {selected ? (
+                        <span className="h-2.5 w-2.5 rounded-full bg-white shadow-xs" />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="flex flex-col gap-1.5 text-sm font-medium text-[var(--text-primary)]">
+                  <span>Picker</span>
+                  <input
+                    type="color"
+                    aria-label="Custom brand colour picker"
+                    value={
+                      isValidHexColor(themeColor)
+                        ? normalizeHexColor(themeColor)
+                        : DEFAULT_TEMPLATE_COLORS[shop.templateType]
+                    }
+                    onChange={(e) => setThemeColor(e.target.value)}
+                    className="h-11 w-16 cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1"
+                  />
+                </label>
+                <div className="min-w-40 flex-1">
+                  <Input
+                    label="Hex colour"
+                    placeholder={DEFAULT_TEMPLATE_COLORS[shop.templateType]}
+                    value={themeColor}
+                    onChange={(e) => setThemeColor(e.target.value)}
+                    error={fieldErrors.themeColor}
+                  />
+                </div>
               </div>
             </div>
 

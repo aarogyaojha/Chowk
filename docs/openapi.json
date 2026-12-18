@@ -702,6 +702,11 @@
             ],
             "type": "string"
           },
+          "themeColor": {
+            "example": "#15803d",
+            "nullable": true,
+            "type": "string"
+          },
           "welcome": {
             "type": "object"
           },
@@ -1294,6 +1299,10 @@
             ],
             "type": "string"
           },
+          "themeColor": {
+            "example": "#15803d",
+            "type": "string"
+          },
           "welcome": {
             "type": "object"
           },
@@ -1444,7 +1453,7 @@
             "items": {
               "$ref": "#/components/schemas/TrackingStepInputDto"
             },
-            "maxItems": 10,
+            "maxItems": 12,
             "minItems": 2,
             "type": "array"
           }
@@ -1748,6 +1757,11 @@
             ],
             "type": "string"
           },
+          "themeColor": {
+            "example": "#15803d",
+            "nullable": true,
+            "type": "string"
+          },
           "welcome": {
             "type": "object"
           },
@@ -1831,6 +1845,10 @@
               "TRACKING",
               "MENU_QR"
             ],
+            "type": "string"
+          },
+          "themeColor": {
+            "example": "#15803d",
             "type": "string"
           },
           "updatedAt": {
@@ -2244,6 +2262,11 @@
               "TRACKING",
               "MENU_QR"
             ],
+            "type": "string"
+          },
+          "themeColor": {
+            "example": "#15803d",
+            "nullable": true,
             "type": "string"
           },
           "welcome": {

@@ -38,6 +38,7 @@ export interface ShopRecord {
   story?: Record<string, string>;
   logoUrl?: string;
   heroImageUrl?: string;
+  themeColor?: string;
   templateType: `${TemplateType}`;
   businessType: BusinessType;
   status: `${ShopStatus}`;
@@ -101,6 +102,7 @@ export interface UpdateShopInput {
   story?: Record<string, string>;
   logoUrl?: string;
   heroImageUrl?: string;
+  themeColor?: string | null;
   businessType?: BusinessType;
   status?: `${ShopStatus}`;
   contact?: ShopContact;

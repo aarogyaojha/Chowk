@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Container } from "../components/ui/container";
+import { ThemeToggle } from "../components/ui/theme-toggle";
 
 const DEMO_SHOPS = [
   { slug: "ram-kirana", name: "Ram's Kirana", template: "GENERAL" },
@@ -12,11 +13,14 @@ export default function HomePage() {
     <main className="flex min-h-dvh items-center bg-[var(--surface-bg)] text-[var(--text-primary)]">
       <Container className="py-12">
         <div className="mx-auto max-w-2xl space-y-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 sm:p-8">
-          <div className="space-y-2">
-            <h1 className="text-3xl font-bold tracking-tight">Chowk</h1>
-            <p className="text-base text-[var(--text-secondary)]">
-              Multi-tenant shop site builder for local businesses.
-            </p>
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-2">
+              <h1 className="text-3xl font-bold tracking-tight">Chowk</h1>
+              <p className="text-base text-[var(--text-secondary)]">
+                Multi-tenant shop site builder for local businesses.
+              </p>
+            </div>
+            <ThemeToggle />
           </div>
 
           <div className="flex flex-wrap gap-3">

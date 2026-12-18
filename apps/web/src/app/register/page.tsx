@@ -8,6 +8,7 @@ import { Button } from "../../components/ui/button";
 import { Card } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import { Spinner } from "../../components/ui/spinner";
+import { ThemeToggle } from "../../components/ui/theme-toggle";
 import { Textarea } from "../../components/ui/textarea";
 import { apiFetch } from "../../lib/api-client";
 import { extractFieldErrors, friendlyErrorMessage } from "../../lib/error-helpers";
@@ -74,11 +75,14 @@ export default function RegisterPage() {
     <main className="flex min-h-dvh items-center justify-center bg-[var(--surface-bg)] p-4">
       <div className="w-full max-w-md space-y-4">
         <Card className="space-y-6 p-6 sm:p-8">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">Create an account</h1>
-            <p className="text-sm text-[var(--text-secondary)]">
-              Submit your details for administrator approval.
-            </p>
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1">
+              <h1 className="text-2xl font-bold text-[var(--text-primary)]">Create an account</h1>
+              <p className="text-sm text-[var(--text-secondary)]">
+                Submit your details for administrator approval.
+              </p>
+            </div>
+            <ThemeToggle />
           </div>
 
           {!settings?.selfRegistrationEnabled ? (

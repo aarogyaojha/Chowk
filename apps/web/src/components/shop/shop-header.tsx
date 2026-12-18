@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { PublicShop } from "@chowk/shared";
 import { Container } from "../ui/container";
+import { ThemeToggle } from "../ui/theme-toggle";
 import { localized, mapHref, telHref, whatsappHref } from "../../lib/shop-helpers";
 import { TEMPLATE_CONFIG } from "./template-config";
 
@@ -103,6 +104,7 @@ export function ShopHeader({ shop, lang, basePath, extraQuery }: ShopHeaderProps
                 {nextLangLabel}
               </Link>
             ) : null}
+            <ThemeToggle />
           </nav>
         </div>
       </Container>

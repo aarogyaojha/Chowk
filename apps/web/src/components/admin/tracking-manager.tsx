@@ -332,7 +332,7 @@ export function TrackingManager({ shopId, shopSlug }: { shopId: string; shopSlug
                           ? "bg-green-700 text-white"
                           : active
                             ? "bg-[var(--accent)] text-white"
-                            : "border border-stone-300 bg-white text-transparent"
+                            : "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-transparent"
                       }`}
                     >
                       {done ? "✓" : active ? "●" : ""}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { templateHas, type PublicShop } from "@chowk/shared";
 import { Section } from "../ui/section";
 import { localized, telHref, whatsappHref } from "../../lib/shop-helpers";
+import { buildShopThemeStyle } from "../../lib/theme";
 import { AdSlot } from "./ad-slot";
 import { ItemCard } from "./item-card";
 import { ShopFooter } from "./shop-footer";
@@ -140,7 +141,7 @@ export function ShopHome({
                 href={waLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--accent-ink)]/20 bg-[var(--surface-card)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition-colors hover:bg-white"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--accent-ink)]/20 bg-[var(--surface-card)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--surface-muted)]"
               >
                 WhatsApp
               </a>
@@ -158,6 +159,7 @@ export function ShopHome({
   return (
     <div
       data-template={shop.templateType}
+      style={buildShopThemeStyle(shop.themeColor)}
       className="flex min-h-dvh flex-col bg-[var(--surface-bg)] text-[var(--text-primary)]"
     >
       <ShopHeader shop={shop} lang={lang} basePath={`/${shop.slug}`} />

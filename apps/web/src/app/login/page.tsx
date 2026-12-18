@@ -10,6 +10,7 @@ import { Button } from "../../components/ui/button";
 import { Card } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import { Spinner } from "../../components/ui/spinner";
+import { ThemeToggle } from "../../components/ui/theme-toggle";
 import { useAuth } from "../../lib/auth-context";
 import { extractFieldErrors, friendlyErrorMessage } from "../../lib/error-helpers";
 
@@ -62,11 +63,14 @@ export default function LoginPage() {
     <main className="flex min-h-dvh items-center justify-center bg-[var(--surface-bg)] p-4">
       <div className="w-full max-w-md space-y-4">
         <Card className="space-y-6 p-6 sm:p-8">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">Sign in to Chowk</h1>
-            <p className="text-sm text-[var(--text-secondary)]">
-              Use your email or phone number and password.
-            </p>
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1">
+              <h1 className="text-2xl font-bold text-[var(--text-primary)]">Sign in to Chowk</h1>
+              <p className="text-sm text-[var(--text-secondary)]">
+                Use your email or phone number and password.
+              </p>
+            </div>
+            <ThemeToggle />
           </div>
 
           {errorMessage ? (

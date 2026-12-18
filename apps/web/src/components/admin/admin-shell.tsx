@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "../../lib/auth-context";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
+import { ThemeToggle } from "../ui/theme-toggle";
 
 export interface NavItem {
   href: string;
@@ -143,7 +144,8 @@ export function AdminShell({
               {title}
             </span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
             <span className="truncate text-sm font-medium text-[var(--text-primary)]">
               {user.name}
             </span>

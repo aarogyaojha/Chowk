@@ -3,7 +3,7 @@ import type { HTMLAttributes } from "react";
 export type BadgeVariant = "neutral" | "success" | "warning" | "danger" | "info";
 
 const VARIANTS: Record<BadgeVariant, string> = {
-  neutral: "bg-stone-100 text-stone-800 border-stone-200",
+  neutral: "bg-[var(--surface-muted)] text-[var(--text-primary)] border-[var(--border-subtle)]",
   success: "bg-green-100 text-green-900 border-green-200",
   warning: "bg-amber-100 text-amber-900 border-amber-200",
   danger: "bg-red-100 text-red-900 border-red-200",

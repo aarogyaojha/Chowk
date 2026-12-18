@@ -586,7 +586,7 @@ export default function SuperadminUsersPage() {
                               : prev.filter((x) => x !== p.key),
                           );
                         }}
-                        className="min-h-8 rounded border border-[var(--border-subtle)] bg-white px-2 py-1"
+                        className="min-h-8 rounded border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 py-1"
                       >
                         <option value="inherit">Inherit</option>
                         <option value="grant">Grant</option>

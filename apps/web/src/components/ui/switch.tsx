@@ -27,7 +27,7 @@ export function Switch({ checked, onChange, label, disabled = false }: SwitchPro
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border-2 border-transparent transition-colors ${
-          checked ? "bg-[var(--accent)]" : "bg-stone-300"
+          checked ? "bg-[var(--accent)]" : "bg-[var(--border-subtle)]"
         }`}
       >
         <span

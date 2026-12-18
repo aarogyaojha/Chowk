@@ -30,3 +30,4 @@
 ## Template feature gating
 
 - `AdminLayout`, `AdminPage`, `ShopProfileEditor`, `/admin/catalog`, `/admin/tracking`, and `/admin/qr` gate catalog, tracking, and QR UI via `templateHas(templateType, feature)` (see `docs/deferred-features.md`).
+- `ShopProfileEditor` ("Social & Images" tab) includes a brand colour picker (`SHOP_THEME_PRESETS`, `<input type="color">`, hex input, and template-default reset) for `themeColor`, and `AdminShell` includes `ThemeToggle` for light/dark mode.

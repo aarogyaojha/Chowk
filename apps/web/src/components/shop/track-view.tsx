@@ -4,11 +4,13 @@ import { Section } from "../ui/section";
 import { ShopFooter } from "./shop-footer";
 import { ShopHeader } from "./shop-header";
 import { TrackClient } from "./track-client";
+import { buildShopThemeStyle } from "../../lib/theme";
 
 export function TrackView({ shop, lang }: { shop: PublicShop; lang: string }) {
   return (
     <div
       data-template={shop.templateType}
+      style={buildShopThemeStyle(shop.themeColor)}
       className="flex min-h-dvh flex-col bg-[var(--surface-bg)] text-[var(--text-primary)]"
     >
       <ShopHeader shop={shop} lang={lang} basePath={`/${shop.slug}/track`} />

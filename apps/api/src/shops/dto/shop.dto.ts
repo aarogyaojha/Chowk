@@ -19,9 +19,16 @@ import {
   Matches,
   Min,
   MinLength,
+  ValidateIf,
   ValidateNested,
 } from "class-validator";
-import { BUSINESS_TYPES, SHOP_LIMITS, ShopStatus, TemplateType } from "@chowk/shared";
+import {
+  BUSINESS_TYPES,
+  SHOP_LIMITS,
+  ShopStatus,
+  THEME_COLOR_REGEX,
+  TemplateType,
+} from "@chowk/shared";
 import { PaginationQueryDto } from "../../common/dto/pagination-query.dto";
 
 export class ShopListQueryDto extends PaginationQueryDto {
@@ -134,6 +141,13 @@ export class CreateShopDto {
   @IsUrl({ protocols: ["http", "https"], require_protocol: true })
   @MaxLength(SHOP_LIMITS.URL)
   heroImageUrl?: string;
+  @ApiPropertyOptional({ example: "#15803d", nullable: true, type: String })
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
+  @ValidateIf((_, value) => value !== null && value !== "")
+  @IsString()
+  @Matches(THEME_COLOR_REGEX)
+  themeColor?: string | null;
   @ApiProperty({ enum: TemplateType }) @IsEnum(TemplateType) templateType!: TemplateType;
   @ApiProperty({ enum: BUSINESS_TYPES }) @IsIn(BUSINESS_TYPES) businessType!: string;
   @ApiPropertyOptional({ enum: ShopStatus }) @IsOptional() @IsEnum(ShopStatus) status?: ShopStatus;

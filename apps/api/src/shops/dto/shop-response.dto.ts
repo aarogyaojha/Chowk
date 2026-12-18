@@ -12,6 +12,7 @@ export class ShopResponseDto {
   @ApiPropertyOptional({ type: Object }) story?: Record<string, string>;
   @ApiPropertyOptional() logoUrl?: string;
   @ApiPropertyOptional() heroImageUrl?: string;
+  @ApiPropertyOptional({ example: "#15803d" }) themeColor?: string;
   @ApiProperty({ enum: TemplateType }) templateType!: TemplateType;
   @ApiProperty() businessType!: string;
   @ApiProperty({ enum: ShopStatus }) status!: ShopStatus;

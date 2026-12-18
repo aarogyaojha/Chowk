@@ -1,6 +1,6 @@
 # Shops and catalog
 
-Shop profiles use `I18nText` fields, a template (`GENERAL`, `TRACKING`, `MENU_QR`), business type, lifecycle status, contact/location, hours, social links, and enabled languages. Shops are soft deleted. Their slug is unique among live shops and reusable after deletion.
+Shop profiles use `I18nText` fields, a template (`GENERAL`, `TRACKING`, `MENU_QR`), business type, lifecycle status, optional `themeColor` (`#RRGGBB` validated against `THEME_COLOR_REGEX`), contact/location, hours, social links, and enabled languages. Shops are soft deleted. Their slug is unique among live shops and reusable after deletion.
 
 Catalog categories are hard deleted. A category with assigned items returns `COMMON_CONFLICT`; callers must move or uncategorize those items first. Items can have no category. Each shop is limited to 100 categories and 2,000 items; bulk item creation accepts at most 200 items. Images are URLs (max 500 characters); file upload is deferred.
 

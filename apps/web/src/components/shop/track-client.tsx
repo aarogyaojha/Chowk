@@ -113,7 +113,7 @@ export function TrackClient({ slug, lang }: { slug: string; lang: string }) {
                             ? "bg-green-700 text-white"
                             : isActive
                               ? "bg-[var(--accent)] text-[var(--accent-contrast)] ring-4 ring-[var(--accent-soft)]"
-                              : "border-2 border-stone-300 bg-white text-transparent"
+                              : "border-2 border-[var(--border-subtle)] bg-[var(--surface-card)] text-transparent"
                         }`}
                       >
                         {step.done ? "✓" : isActive ? "●" : ""}

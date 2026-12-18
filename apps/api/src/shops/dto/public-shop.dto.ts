@@ -59,6 +59,7 @@ export class PublicShopDto {
   @ApiPropertyOptional({ type: Object }) story?: Record<string, string>;
   @ApiPropertyOptional() logoUrl?: string;
   @ApiPropertyOptional() heroImageUrl?: string;
+  @ApiPropertyOptional({ example: "#15803d" }) themeColor?: string;
   @ApiProperty({ enum: TemplateType }) templateType!: TemplateType;
   @ApiProperty({ enum: BUSINESS_TYPES })
   businessType!: BusinessType;

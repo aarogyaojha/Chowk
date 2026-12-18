@@ -14,6 +14,8 @@ import {
   normalizePhone,
   SHOP_LIMITS,
   LANGUAGES,
+  isValidHexColor,
+  normalizeHexColor,
 } from "@chowk/shared";
 import { AppException } from "../common/app-exception";
 import { paginated } from "../common/interceptors/response.interceptor";
@@ -65,6 +67,15 @@ export class ShopsService {
     for (const key of ["logoUrl", "heroImageUrl", "googleReviewUrl"]) {
       if (data[key] && !isValidHttpUrl(data[key]))
         throw new AppException("COMMON_VALIDATION_FAILED");
+    }
+    if (data.themeColor !== undefined) {
+      if (data.themeColor === null || data.themeColor === "") {
+        data.themeColor = undefined;
+      } else if (!isValidHexColor(data.themeColor)) {
+        throw new AppException("COMMON_VALIDATION_FAILED");
+      } else {
+        data.themeColor = normalizeHexColor(data.themeColor);
+      }
     }
     if (data.location?.mapUrl && !isValidHttpUrl(data.location.mapUrl))
       throw new AppException("COMMON_VALIDATION_FAILED");
@@ -486,6 +497,7 @@ export class ShopsService {
       "story",
       "logoUrl",
       "heroImageUrl",
+      "themeColor",
       "templateType",
       "businessType",
       "contact",

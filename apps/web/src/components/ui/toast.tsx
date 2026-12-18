@@ -50,7 +50,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 ? "border-green-200 bg-green-50 text-green-900"
                 : toast.variant === "error"
                   ? "border-red-200 bg-red-50 text-red-900"
-                  : "border-stone-200 bg-white text-stone-900"
+                  : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)]"
             }`}
           >
             <span>{toast.message}</span>

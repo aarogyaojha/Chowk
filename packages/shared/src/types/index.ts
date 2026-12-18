@@ -227,6 +227,7 @@ export interface PublicShop {
   story?: Record<string, string>;
   logoUrl?: string;
   heroImageUrl?: string;
+  themeColor?: string;
   templateType: `${TemplateType}`;
   businessType: BusinessType;
   contact?: PublicShopContact;

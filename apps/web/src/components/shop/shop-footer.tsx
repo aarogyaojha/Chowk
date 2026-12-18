@@ -22,7 +22,7 @@ function OpeningHoursBlock({ hours, lang }: { hours: PublicShopHours[]; lang: st
           className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
             openNow
               ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-              : "bg-stone-200 text-stone-800"
+              : "bg-[var(--surface-muted)] text-[var(--text-secondary)]"
           }`}
         >
           {openNow

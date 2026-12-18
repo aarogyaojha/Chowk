@@ -1,6 +1,12 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { HydratedDocument, Types } from "mongoose";
-import { BUSINESS_TYPES, DEFAULT_LANGUAGE, ShopStatus, TemplateType } from "@chowk/shared";
+import {
+  BUSINESS_TYPES,
+  DEFAULT_LANGUAGE,
+  ShopStatus,
+  THEME_COLOR_REGEX,
+  TemplateType,
+} from "@chowk/shared";
 import { isValidHttpUrl } from "./validators";
 export type ShopDocument = HydratedDocument<Shop>;
 @Schema({ _id: false })
@@ -29,6 +35,8 @@ export class Shop {
   logoUrl?: string;
   @Prop({ maxlength: 500, validate: (v: string) => v == null || isValidHttpUrl(v) })
   heroImageUrl?: string;
+  @Prop({ match: THEME_COLOR_REGEX })
+  themeColor?: string;
   @Prop({ type: String, required: true, enum: Object.values(TemplateType), immutable: true })
   templateType!: TemplateType;
   @Prop({ type: String, required: true, enum: BUSINESS_TYPES }) businessType!: string;
