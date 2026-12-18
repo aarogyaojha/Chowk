@@ -53,20 +53,20 @@ export default function LoginPage() {
 
   if (isLoading) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-[var(--surface-bg)] p-4">
+      <main className="flex min-h-dvh items-center justify-center bg-background p-4">
         <Spinner label="Checking session..." />
       </main>
     );
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-[var(--surface-bg)] p-4">
+    <main className="flex min-h-dvh items-center justify-center bg-background p-4">
       <div className="w-full max-w-md space-y-4">
         <Card className="space-y-6 p-6 sm:p-8">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1">
-              <h1 className="text-2xl font-bold text-[var(--text-primary)]">Sign in to Chowk</h1>
-              <p className="text-sm text-[var(--text-secondary)]">
+              <h1 className="text-2xl font-bold text-foreground">Sign in to Chowk</h1>
+              <p className="text-sm text-muted-foreground">
                 Use your email or phone number and password.
               </p>
             </div>
@@ -76,7 +76,7 @@ export default function LoginPage() {
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+              className="rounded-2xl border border-destructive/30 bg-card px-4 py-3 text-sm font-medium text-destructive"
             >
               {errorMessage}
             </div>
@@ -110,10 +110,10 @@ export default function LoginPage() {
           </form>
 
           {publicSettingsQuery.data?.data.selfRegistrationEnabled ? (
-            <div className="border-t border-[var(--border-subtle)] pt-4 text-center">
+            <div className="border-t border-border pt-4 text-center">
               <Link
                 href="/register"
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--accent-ink)] hover:underline"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-text hover:underline"
               >
                 Create an account
               </Link>
@@ -124,7 +124,7 @@ export default function LoginPage() {
         <div className="text-center">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--text-secondary)] hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:underline"
           >
             Back to home
           </Link>

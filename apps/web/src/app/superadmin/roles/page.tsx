@@ -172,7 +172,7 @@ export default function SuperadminRolesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Roles</h1>
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-muted-foreground">
             System roles are locked; custom roles can be configured by scope.
           </p>
         </div>
@@ -186,14 +186,14 @@ export default function SuperadminRolesPage() {
       ) : (
         <Table>
           <thead>
-            <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-muted)] text-xs font-semibold uppercase text-[var(--text-secondary)]">
+            <tr className="border-b border-border bg-muted text-xs font-semibold uppercase text-muted-foreground">
               <th className="px-4 py-3">Role</th>
               <th className="px-4 py-3">Scope</th>
               <th className="px-4 py-3">Permissions</th>
               <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--border-subtle)]">
+          <tbody className="divide-y divide-border">
             {roles.map((role) => (
               <tr key={role.id}>
                 <td className="px-4 py-3">
@@ -201,12 +201,12 @@ export default function SuperadminRolesPage() {
                     <span className="font-semibold">{role.name}</span>
                     {role.isSystem ? <Badge variant="info">System</Badge> : null}
                   </div>
-                  <p className="text-xs text-[var(--text-secondary)]">
+                  <p className="text-xs text-muted-foreground">
                     {role.slug} · {role.description}
                   </p>
                 </td>
                 <td className="px-4 py-3 font-medium">{role.scope}</td>
-                <td className="px-4 py-3 text-xs text-[var(--text-secondary)]">
+                <td className="px-4 py-3 text-xs text-muted-foreground">
                   {role.permissions.includes("*")
                     ? "All permissions (*)"
                     : `${role.permissions.length} permissions`}
@@ -282,17 +282,17 @@ export default function SuperadminRolesPage() {
 
           <div className="space-y-3">
             <p className="text-sm font-semibold">Permissions ({form.scope})</p>
-            <div className="max-h-64 space-y-3 overflow-y-auto rounded-xl border border-[var(--border-subtle)] p-3">
+            <div className="max-h-64 space-y-3 overflow-y-auto rounded-xl border border-border p-3">
               {groupedPermissions.map(([resource, perms]) => (
                 <div key={resource} className="space-y-1.5">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+                  <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
                     {resource}
                   </p>
                   <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                     {perms.map((perm) => (
                       <label
                         key={perm.key}
-                        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-xs hover:bg-[var(--surface-muted)]"
+                        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-xs hover:bg-muted"
                       >
                         <input
                           type="checkbox"

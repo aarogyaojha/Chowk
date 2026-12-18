@@ -36,8 +36,8 @@ export default function AdminTrackingWorkflowPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Tracking Workflow</h1>
-          <p className="text-sm text-[var(--text-secondary)]">
+          <h1 className="text-2xl font-bold text-foreground">Tracking Workflow</h1>
+          <p className="text-sm text-muted-foreground">
             Configure the steps shown on your public tracking page.
           </p>
         </div>

@@ -98,7 +98,7 @@ export function TrackingWorkflowEditor({ shopId }: { shopId: string }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-bold">Workflow steps</h2>
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-muted-foreground">
               Between {TRACKING_LIMITS.MIN_STEPS} and {TRACKING_LIMITS.MAX_STEPS} steps. Steps used
               by open jobs cannot be removed.
             </p>
@@ -118,7 +118,7 @@ export function TrackingWorkflowEditor({ shopId }: { shopId: string }) {
           {steps.map((step, idx) => (
             <div
               key={step.key}
-              className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--border-subtle)] p-3 sm:grid-cols-3 sm:items-end"
+              className="grid grid-cols-1 gap-3 rounded-xl border border-border p-3 sm:grid-cols-3 sm:items-end"
             >
               <Input
                 label={`Step ${idx + 1} (English)`}

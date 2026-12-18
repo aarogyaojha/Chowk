@@ -34,8 +34,8 @@ export default function AdminQrPage() {
   return (
     <div className="space-y-6">
       <div className="no-print">
-        <h1 className="text-2xl font-bold text-[var(--text-primary)]">Table QR Codes</h1>
-        <p className="text-sm text-[var(--text-secondary)]">
+        <h1 className="text-2xl font-bold text-foreground">Table QR Codes</h1>
+        <p className="text-sm text-muted-foreground">
           Generate and print QR codes for your restaurant tables.
         </p>
       </div>

@@ -131,8 +131,8 @@ export default function NewShopPage() {
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text-primary)]">New shop</h1>
-          <p className="text-sm text-[var(--text-secondary)]">
+          <h1 className="text-2xl font-bold text-foreground">New shop</h1>
+          <p className="text-sm text-muted-foreground">
             Choose a template and configure basic shop details.
           </p>
         </div>
@@ -144,7 +144,7 @@ export default function NewShopPage() {
       {formError ? (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+          className="rounded-2xl border border-destructive/30 bg-card px-4 py-3 text-sm font-medium text-destructive"
         >
           {formError}
         </div>
@@ -167,8 +167,8 @@ export default function NewShopPage() {
                   aria-pressed={selected}
                   className={`flex min-h-11 flex-col gap-1 rounded-xl border p-4 text-left transition-colors ${
                     selected
-                      ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                      : "border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)]"
+                      ? "border-primary bg-accent-surface text-primary-text"
+                      : "border-border bg-card hover:bg-muted"
                   }`}
                 >
                   <span className="text-base font-bold">{card.title}</span>
@@ -213,7 +213,7 @@ export default function NewShopPage() {
             />
           </div>
           <div className="space-y-2">
-            <p className="text-sm font-medium text-[var(--text-primary)]">
+            <p className="text-sm font-medium text-foreground">
               Shop categories (select one or more; ads in these categories are hidden)
             </p>
             <div className="flex flex-wrap gap-2">
@@ -235,8 +235,8 @@ export default function NewShopPage() {
                     }
                     className={`inline-flex min-h-11 items-center rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors ${
                       selected
-                        ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                        : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
+                        ? "border-primary bg-accent-surface text-primary-text"
+                        : "border-border bg-card text-muted-foreground hover:bg-muted"
                     }`}
                   >
                     {category}
@@ -245,7 +245,7 @@ export default function NewShopPage() {
               })}
             </div>
             {fieldErrors.businessTypes ? (
-              <p className="text-xs font-medium text-red-600">{fieldErrors.businessTypes}</p>
+              <p className="text-xs font-medium text-destructive">{fieldErrors.businessTypes}</p>
             ) : null}
           </div>
         </Card>

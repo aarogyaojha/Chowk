@@ -65,20 +65,20 @@ export default function RegisterPage() {
 
   if (settingsQuery.isLoading) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-[var(--surface-bg)] p-4">
+      <main className="flex min-h-dvh items-center justify-center bg-background p-4">
         <Spinner label="Loading registration..." />
       </main>
     );
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-[var(--surface-bg)] p-4">
+    <main className="flex min-h-dvh items-center justify-center bg-background p-4">
       <div className="w-full max-w-md space-y-4">
         <Card className="space-y-6 p-6 sm:p-8">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1">
-              <h1 className="text-2xl font-bold text-[var(--text-primary)]">Create an account</h1>
-              <p className="text-sm text-[var(--text-secondary)]">
+              <h1 className="text-2xl font-bold text-foreground">Create an account</h1>
+              <p className="text-sm text-muted-foreground">
                 Submit your details for administrator approval.
               </p>
             </div>
@@ -89,7 +89,7 @@ export default function RegisterPage() {
             <div className="space-y-4">
               <div
                 role="status"
-                className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
+                className="rounded-2xl border border-transparent bg-[var(--status-progress-bg)] px-4 py-3 text-sm font-medium text-[var(--status-progress-fg)]"
               >
                 Self-registration is currently disabled.
               </div>
@@ -103,7 +103,7 @@ export default function RegisterPage() {
             <div className="space-y-4">
               <div
                 role="status"
-                className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-900"
+                className="rounded-2xl border border-transparent bg-[var(--status-ready-bg)] px-4 py-3 text-sm font-medium text-[var(--status-ready-fg)]"
               >
                 {successMessage}
               </div>
@@ -118,7 +118,7 @@ export default function RegisterPage() {
               {errorMessage ? (
                 <div
                   role="alert"
-                  className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+                  className="rounded-2xl border border-destructive/30 bg-card px-4 py-3 text-sm font-medium text-destructive"
                 >
                   {errorMessage}
                 </div>
@@ -179,7 +179,7 @@ export default function RegisterPage() {
         <div className="text-center">
           <Link
             href="/login"
-            className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--text-secondary)] hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:underline"
           >
             Already have an account? Sign in
           </Link>

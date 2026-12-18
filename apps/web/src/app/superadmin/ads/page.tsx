@@ -160,7 +160,7 @@ export default function SuperadminAdsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Ads</h1>
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-muted-foreground">
             Cross-promoted ads shown on shops of different business types.
           </p>
         </div>
@@ -205,7 +205,7 @@ export default function SuperadminAdsPage() {
         <>
           <Table>
             <thead>
-              <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-muted)] text-xs font-semibold uppercase text-[var(--text-secondary)]">
+              <tr className="border-b border-border bg-muted text-xs font-semibold uppercase text-muted-foreground">
                 <th className="px-4 py-3">Ad</th>
                 <th className="px-4 py-3">Business type</th>
                 <th className="px-4 py-3">Schedule</th>
@@ -213,7 +213,7 @@ export default function SuperadminAdsPage() {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
+            <tbody className="divide-y divide-border">
               {ads.map((ad) => (
                 <tr key={ad._id}>
                   <td className="px-4 py-3">
@@ -225,14 +225,12 @@ export default function SuperadminAdsPage() {
                       />
                       <div>
                         <p className="font-semibold">{ad.title.en}</p>
-                        <p className="text-xs text-[var(--text-secondary)]">{ad.linkUrl}</p>
+                        <p className="text-xs text-muted-foreground">{ad.linkUrl}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-[var(--text-secondary)]">
-                    {ad.advertiserBusinessType}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-[var(--text-secondary)]">
+                  <td className="px-4 py-3 text-muted-foreground">{ad.advertiserBusinessType}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">
                     {ad.startsAt || ad.endsAt
                       ? `${toDateInput(ad.startsAt) || "Now"} → ${toDateInput(ad.endsAt) || "Open"}`
                       : "Always"}
@@ -296,7 +294,7 @@ export default function SuperadminAdsPage() {
             error={fieldErrors.imageUrl}
           />
           {form.imageUrl ? (
-            <div className="aspect-[16/10] w-48 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)]">
+            <div className="aspect-[16/10] w-48 overflow-hidden rounded-lg border border-border bg-muted">
               <img src={form.imageUrl} alt="Ad preview" className="h-full w-full object-cover" />
             </div>
           ) : null}

@@ -37,10 +37,8 @@ export default function SuperadminDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Superadmin Dashboard</h1>
-          <p className="text-sm text-[var(--text-secondary)]">
-            Platform overview and quick actions.
-          </p>
+          <h1 className="text-2xl font-bold text-foreground">Superadmin Dashboard</h1>
+          <p className="text-sm text-muted-foreground">Platform overview and quick actions.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {canReadShops ? (
@@ -58,33 +56,33 @@ export default function SuperadminDashboardPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card className="space-y-1">
-          <p className="text-sm font-medium text-[var(--text-secondary)]">Total shops</p>
+          <p className="text-sm font-medium text-muted-foreground">Total shops</p>
           {totalShopsQuery.isLoading ? (
             <Spinner label="Loading" />
           ) : (
-            <p className="text-3xl font-bold text-[var(--text-primary)]">
+            <p className="text-3xl font-bold text-foreground">
               {canReadShops ? (totalShopsQuery.data?.meta?.total ?? 0) : "—"}
             </p>
           )}
         </Card>
 
         <Card className="space-y-1">
-          <p className="text-sm font-medium text-[var(--text-secondary)]">Active shops</p>
+          <p className="text-sm font-medium text-muted-foreground">Active shops</p>
           {activeShopsQuery.isLoading ? (
             <Spinner label="Loading" />
           ) : (
-            <p className="text-3xl font-bold text-[var(--text-primary)]">
+            <p className="text-3xl font-bold text-foreground">
               {canReadShops ? (activeShopsQuery.data?.meta?.total ?? 0) : "—"}
             </p>
           )}
         </Card>
 
         <Card className="space-y-1">
-          <p className="text-sm font-medium text-[var(--text-secondary)]">Pending users</p>
+          <p className="text-sm font-medium text-muted-foreground">Pending users</p>
           {pendingUsersQuery.isLoading ? (
             <Spinner label="Loading" />
           ) : (
-            <p className="text-3xl font-bold text-[var(--text-primary)]">
+            <p className="text-3xl font-bold text-foreground">
               {canReadUsers ? (pendingUsersQuery.data?.meta?.total ?? 0) : "—"}
             </p>
           )}

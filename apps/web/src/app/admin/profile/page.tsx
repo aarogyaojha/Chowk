@@ -28,8 +28,8 @@ export default function AdminProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[var(--text-primary)]">Shop Profile</h1>
-        <p className="text-sm text-[var(--text-secondary)]">
+        <h1 className="text-2xl font-bold text-foreground">Shop Profile</h1>
+        <p className="text-sm text-muted-foreground">
           Update public text, contact details, opening hours, and images.
         </p>
       </div>

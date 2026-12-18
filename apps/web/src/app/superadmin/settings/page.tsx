@@ -97,14 +97,14 @@ export default function SuperadminSettingsPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Platform Settings</h1>
-        <p className="text-sm text-[var(--text-secondary)]">
+        <p className="text-sm text-muted-foreground">
           Control registration, phone numbers, and SMS verification switches.
         </p>
       </div>
 
       <div
         role="note"
-        className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900"
+        className="rounded-2xl border border-transparent bg-[var(--status-received-bg)] px-4 py-3 text-sm text-[var(--status-received-fg)]"
       >
         SMS notifications require an active <code>SMS_PROVIDER</code> configured on the API server.
       </div>
@@ -112,7 +112,7 @@ export default function SuperadminSettingsPage() {
       {errorBanner ? (
         <div
           role="alert"
-          className="space-y-1 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
+          className="space-y-1 rounded-2xl border border-destructive/30 bg-card px-4 py-3 text-sm text-destructive"
         >
           <p className="font-semibold">{errorBanner}</p>
           {validationDetails.length > 0 ? (
@@ -129,40 +129,38 @@ export default function SuperadminSettingsPage() {
 
       <Card>
         <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="space-y-1 border-b border-[var(--border-subtle)] pb-4">
+          <div className="space-y-1 border-b border-border pb-4">
             <Switch
               checked={draft.selfRegistration.enabled}
               disabled={!canUpdate}
               onChange={(enabled) => setDraft({ ...draft, selfRegistration: { enabled } })}
               label="Allow self-registration (/register)"
             />
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-muted-foreground">
               New accounts start as PENDING and require superadmin approval.
             </p>
           </div>
 
-          <div className="space-y-1 border-b border-[var(--border-subtle)] pb-4">
+          <div className="space-y-1 border-b border-border pb-4">
             <Switch
               checked={draft.phone.enabled}
               disabled={!canUpdate}
               onChange={(enabled) => setDraft({ ...draft, phone: { ...draft.phone, enabled } })}
               label="Enable phone numbers"
             />
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-muted-foreground">
               Allows storing phone numbers and signing in with phone + password.
             </p>
           </div>
 
-          <div className="space-y-1 border-b border-[var(--border-subtle)] pb-4">
+          <div className="space-y-1 border-b border-border pb-4">
             <Switch
               checked={draft.sms.enabled}
               disabled={!canUpdate}
               onChange={(enabled) => setDraft({ ...draft, sms: { enabled } })}
               label="Enable SMS notifications"
             />
-            <p className="text-xs text-[var(--text-secondary)]">
-              Requires phone numbers to be enabled.
-            </p>
+            <p className="text-xs text-muted-foreground">Requires phone numbers to be enabled.</p>
           </div>
 
           <div className="space-y-1">
@@ -177,7 +175,7 @@ export default function SuperadminSettingsPage() {
               }
               label="Require phone OTP verification"
             />
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-muted-foreground">
               Requires both phone numbers and SMS notifications to be enabled.
             </p>
           </div>

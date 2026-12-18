@@ -49,7 +49,7 @@ export function AdminShell({
 
   if (isLoading || !isAuthenticated || !user) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[var(--surface-bg)]">
+      <div className="flex min-h-dvh items-center justify-center bg-background">
         <Spinner label="Loading workspace..." />
       </div>
     );
@@ -60,7 +60,7 @@ export function AdminShell({
     (area === "admin" && user.shopId === null)
   ) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[var(--surface-bg)]">
+      <div className="flex min-h-dvh items-center justify-center bg-background">
         <Spinner label="Redirecting..." />
       </div>
     );
@@ -86,8 +86,8 @@ export function AdminShell({
             href={item.href}
             className={`inline-flex min-h-11 items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
               active
-                ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                : "text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
+                ? "bg-accent-surface text-primary-text"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
             {item.label}
@@ -98,11 +98,11 @@ export function AdminShell({
   );
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[var(--surface-bg)] text-[var(--text-primary)] md:flex-row">
-      <aside className="hidden w-64 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--surface-card)] md:flex md:flex-col">
-        <div className="border-b border-[var(--border-subtle)] px-5 py-4">
+    <div className="flex min-h-dvh flex-col bg-background text-foreground md:flex-row">
+      <aside className="hidden w-64 shrink-0 border-r border-border bg-card md:flex md:flex-col">
+        <div className="border-b border-border px-5 py-4">
           <p className="text-lg font-bold tracking-tight">Chowk</p>
-          <p className="text-xs font-medium text-[var(--text-secondary)]">{title}</p>
+          <p className="text-xs font-medium text-muted-foreground">{title}</p>
         </div>
         {navList}
       </aside>
@@ -114,11 +114,11 @@ export function AdminShell({
             onClick={() => setDrawerOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-50 flex w-64 max-w-[80vw] flex-col bg-[var(--surface-card)] shadow-xl">
-            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
+          <aside className="relative z-50 flex w-64 max-w-[80vw] flex-col bg-card">
+            <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <div>
                 <p className="text-base font-bold">Chowk</p>
-                <p className="text-xs text-[var(--text-secondary)]">{title}</p>
+                <p className="text-xs text-muted-foreground">{title}</p>
               </div>
               <Button variant="ghost" onClick={() => setDrawerOpen(false)} aria-label="Close menu">
                 Close
@@ -130,7 +130,7 @@ export function AdminShell({
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3 sm:px-6">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2">
             <Button
               variant="secondary"
@@ -140,15 +140,11 @@ export function AdminShell({
             >
               Menu
             </Button>
-            <span className="text-sm font-semibold text-[var(--text-secondary)] md:hidden">
-              {title}
-            </span>
+            <span className="text-sm font-semibold text-muted-foreground md:hidden">{title}</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             <ThemeToggle />
-            <span className="truncate text-sm font-medium text-[var(--text-primary)]">
-              {user.name}
-            </span>
+            <span className="truncate text-sm font-medium text-foreground">{user.name}</span>
             <Button variant="secondary" onClick={handleLogout}>
               Log out
             </Button>

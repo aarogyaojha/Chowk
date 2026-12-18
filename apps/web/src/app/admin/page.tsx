@@ -43,23 +43,21 @@ export default function AdminDashboardPage() {
     <div className="space-y-6">
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold text-[var(--text-primary)]">
+          <h1 className="text-2xl font-bold text-foreground">
             {shop ? shop.name.en : "Shop Dashboard"}
           </h1>
           {shop ? (
             <Badge variant={shop.status === "ACTIVE" ? "success" : "warning"}>{shop.status}</Badge>
           ) : null}
         </div>
-        <p className="text-sm text-[var(--text-secondary)]">
-          Manage your shop profile and catalog.
-        </p>
+        <p className="text-sm text-muted-foreground">Manage your shop profile and catalog.</p>
       </div>
 
       {shop ? (
         <Card className="space-y-3">
-          <p className="text-sm font-medium text-[var(--text-secondary)]">Public URL</p>
+          <p className="text-sm font-medium text-muted-foreground">Public URL</p>
           <div className="flex flex-wrap items-center gap-3">
-            <code className="rounded-lg bg-[var(--surface-muted)] px-3 py-2 text-sm font-medium text-[var(--text-primary)]">
+            <code className="rounded-lg bg-muted px-3 py-2 text-sm font-medium text-foreground">
               {publicUrl}
             </code>
             <Button variant="secondary" onClick={handleCopy}>
@@ -69,7 +67,7 @@ export default function AdminDashboardPage() {
               href={`/${shop.slug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-subtle)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted"
             >
               Open public site
             </a>
@@ -82,7 +80,7 @@ export default function AdminDashboardPage() {
           <Card className="flex flex-col justify-between gap-4">
             <div>
               <h2 className="text-lg font-bold">Shop profile</h2>
-              <p className="text-sm text-[var(--text-secondary)]">
+              <p className="text-sm text-muted-foreground">
                 Update descriptions, contact details, hours, and images.
               </p>
             </div>
@@ -98,7 +96,7 @@ export default function AdminDashboardPage() {
           <Card className="flex flex-col justify-between gap-4">
             <div>
               <h2 className="text-lg font-bold">Catalog</h2>
-              <p className="text-sm text-[var(--text-secondary)]">
+              <p className="text-sm text-muted-foreground">
                 Organize categories, add items, or bulk upload menu entries.
               </p>
             </div>

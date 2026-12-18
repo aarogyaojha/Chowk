@@ -43,11 +43,11 @@ export default function SuperadminShopDetailPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">{shop.name.en}</h1>
+            <h1 className="text-2xl font-bold text-foreground">{shop.name.en}</h1>
             <Badge>{shop.templateType}</Badge>
             <Badge variant={shop.status === "ACTIVE" ? "success" : "warning"}>{shop.status}</Badge>
           </div>
-          <p className="text-sm text-[var(--text-secondary)]">/{shop.slug}</p>
+          <p className="text-sm text-muted-foreground">/{shop.slug}</p>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -55,7 +55,7 @@ export default function SuperadminShopDetailPage() {
             href={`/${shop.slug}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+            className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted"
           >
             View site
           </a>

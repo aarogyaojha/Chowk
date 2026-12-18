@@ -354,7 +354,7 @@ export function CatalogEditor({ shopId }: { shopId: string }) {
     <div className="space-y-6">
       <div
         role="status"
-        className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-900"
+        className="rounded-2xl border border-transparent bg-[var(--status-received-bg)] px-4 py-3 text-sm font-medium text-[var(--status-received-fg)]"
       >
         Changes appear on the public site within 30 seconds.
       </div>
@@ -397,9 +397,9 @@ export function CatalogEditor({ shopId }: { shopId: string }) {
         {categoriesQuery.isLoading ? (
           <Spinner label="Loading categories..." />
         ) : categories.length === 0 ? (
-          <p className="text-sm text-[var(--text-secondary)]">No categories yet.</p>
+          <p className="text-sm text-muted-foreground">No categories yet.</p>
         ) : (
-          <ul className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)]">
+          <ul className="divide-y divide-border rounded-xl border border-border">
             {categories.map((cat, idx) => (
               <li
                 key={cat._id}
@@ -408,7 +408,7 @@ export function CatalogEditor({ shopId }: { shopId: string }) {
                 <div>
                   <p className="text-sm font-semibold">{cat.name.en}</p>
                   {cat.name.ne ? (
-                    <p className="text-xs text-[var(--text-secondary)]">{cat.name.ne}</p>
+                    <p className="text-xs text-muted-foreground">{cat.name.ne}</p>
                   ) : null}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -514,7 +514,7 @@ export function CatalogEditor({ shopId }: { shopId: string }) {
         ) : (
           <Table>
             <thead>
-              <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-muted)] text-xs font-semibold uppercase text-[var(--text-secondary)]">
+              <tr className="border-b border-border bg-muted text-xs font-semibold uppercase text-muted-foreground">
                 <th className="px-4 py-3">Item</th>
                 <th className="px-4 py-3">Category</th>
                 <th className="px-4 py-3">Price</th>
@@ -522,7 +522,7 @@ export function CatalogEditor({ shopId }: { shopId: string }) {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
+            <tbody className="divide-y divide-border">
               {items.map((item) => {
                 const cat = item.categoryId ? categoryMap.get(item.categoryId) : null;
                 return (
@@ -539,14 +539,12 @@ export function CatalogEditor({ shopId }: { shopId: string }) {
                         <div>
                           <p className="font-semibold">{item.name.en}</p>
                           {item.name.ne ? (
-                            <p className="text-xs text-[var(--text-secondary)]">{item.name.ne}</p>
+                            <p className="text-xs text-muted-foreground">{item.name.ne}</p>
                           ) : null}
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-[var(--text-secondary)]">
-                      {cat ? cat.name.en : "—"}
-                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">{cat ? cat.name.en : "—"}</td>
                     <td className="px-4 py-3 font-medium">{formatPrice(item.price) ?? "—"}</td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1">
@@ -681,7 +679,7 @@ export function CatalogEditor({ shopId }: { shopId: string }) {
             error={itemErrors.imageUrl}
           />
           {itemForm.imageUrl ? (
-            <div className="aspect-[4/3] w-40 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)]">
+            <div className="aspect-[4/3] w-40 overflow-hidden rounded-lg border border-border bg-muted">
               <img src={itemForm.imageUrl} alt="Preview" className="h-full w-full object-cover" />
             </div>
           ) : null}
@@ -736,7 +734,7 @@ export function CatalogEditor({ shopId }: { shopId: string }) {
           {bulkError ? (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+              className="rounded-2xl border border-destructive/30 bg-card px-4 py-3 text-sm font-medium text-destructive"
             >
               {bulkError}
             </div>

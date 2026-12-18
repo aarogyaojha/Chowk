@@ -75,13 +75,13 @@ export function QrGenerator({ slug, shopName }: { slug: string; shopName: string
           >
             <img src={entry.dataUrl} alt={entry.label} className="h-44 w-44" />
             <div className="min-w-0 w-full">
-              <p className="font-bold text-[var(--text-primary)]">{entry.label}</p>
-              <p className="truncate text-xs text-[var(--text-secondary)]">{entry.url}</p>
+              <p className="font-bold text-foreground">{entry.label}</p>
+              <p className="truncate text-xs text-muted-foreground">{entry.url}</p>
             </div>
             <a
               href={entry.dataUrl}
               download={`${slug}-${entry.id}.png`}
-              className="no-print inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+              className="no-print inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted"
             >
               Download PNG
             </a>

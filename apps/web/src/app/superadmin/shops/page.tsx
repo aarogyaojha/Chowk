@@ -49,10 +49,8 @@ export default function SuperadminShopsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Shops</h1>
-          <p className="text-sm text-[var(--text-secondary)]">
-            Search, filter, and manage all shops.
-          </p>
+          <h1 className="text-2xl font-bold text-foreground">Shops</h1>
+          <p className="text-sm text-muted-foreground">Search, filter, and manage all shops.</p>
         </div>
         {hasPermission("shops:create") ? (
           <Link href="/superadmin/shops/new">
@@ -122,7 +120,7 @@ export default function SuperadminShopsPage() {
         <>
           <Table>
             <thead>
-              <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-muted)] text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+              <tr className="border-b border-border bg-muted text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 <th className="px-4 py-3">Shop</th>
                 <th className="px-4 py-3">Template</th>
                 <th className="px-4 py-3">Business</th>
@@ -130,15 +128,15 @@ export default function SuperadminShopsPage() {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
+            <tbody className="divide-y divide-border">
               {shops.map((shop) => (
-                <tr key={shop._id} className="hover:bg-[var(--surface-muted)]/50">
+                <tr key={shop._id} className="hover:bg-muted/50">
                   <td className="px-4 py-3">
-                    <p className="font-semibold text-[var(--text-primary)]">{shop.name.en}</p>
-                    <p className="text-xs text-[var(--text-secondary)]">/{shop.slug}</p>
+                    <p className="font-semibold text-foreground">{shop.name.en}</p>
+                    <p className="text-xs text-muted-foreground">/{shop.slug}</p>
                   </td>
                   <td className="px-4 py-3 font-medium">{shop.templateType}</td>
-                  <td className="px-4 py-3 text-[var(--text-secondary)]">
+                  <td className="px-4 py-3 text-muted-foreground">
                     {(shop.businessTypes?.length ? shop.businessTypes : [shop.businessType]).join(
                       ", ",
                     )}
@@ -152,7 +150,7 @@ export default function SuperadminShopsPage() {
                         href={`/${shop.slug}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+                        className="inline-flex min-h-11 items-center rounded-lg border border-border px-3 py-2 text-xs font-semibold text-foreground hover:bg-muted"
                       >
                         View site
                       </a>

@@ -26,8 +26,8 @@ export default function AdminCatalogPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[var(--text-primary)]">Catalog</h1>
-        <p className="text-sm text-[var(--text-secondary)]">Manage your categories and items.</p>
+        <h1 className="text-2xl font-bold text-foreground">Catalog</h1>
+        <p className="text-sm text-muted-foreground">Manage your categories and items.</p>
       </div>
       <CatalogEditor shopId={user.shopId} />
     </div>

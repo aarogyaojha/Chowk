@@ -282,7 +282,7 @@ export function ShopProfileEditor({
             </div>
 
             <div className="space-y-2">
-              <p className="text-sm font-medium text-[var(--text-primary)]">
+              <p className="text-sm font-medium text-foreground">
                 Shop categories (ads in these categories are hidden on this shop)
               </p>
               <div className="flex flex-wrap gap-2">
@@ -304,8 +304,8 @@ export function ShopProfileEditor({
                       }}
                       className={`inline-flex min-h-11 items-center rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors ${
                         selected
-                          ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                          : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
+                          ? "border-primary bg-accent-surface text-primary-text"
+                          : "border-border bg-card text-muted-foreground hover:bg-muted"
                       }`}
                     >
                       {category}
@@ -314,7 +314,7 @@ export function ShopProfileEditor({
                 })}
               </div>
               {fieldErrors.businessTypes ? (
-                <p className="text-xs font-medium text-red-600">{fieldErrors.businessTypes}</p>
+                <p className="text-xs font-medium text-destructive">{fieldErrors.businessTypes}</p>
               ) : null}
             </div>
 
@@ -336,11 +336,11 @@ export function ShopProfileEditor({
                 />
               </div>
             </div>
-            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] p-4">
+            <div className="space-y-3 rounded-xl border border-border p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-sm font-semibold text-[var(--text-primary)]">Brand colour</p>
-                  <p className="text-xs text-[var(--text-secondary)]">
+                  <p className="text-sm font-semibold text-foreground">Brand colour</p>
+                  <p className="text-xs text-muted-foreground">
                     Used for buttons, badges, and highlights on your public shop site. Leave blank
                     for template default ({DEFAULT_TEMPLATE_COLORS[shop.templateType]}).
                   </p>
@@ -365,20 +365,18 @@ export function ShopProfileEditor({
                       className={`inline-flex h-11 w-11 items-center justify-center rounded-full border-2 transition-transform hover:scale-105 ${
                         selected
                           ? "border-[var(--text-primary)] ring-2 ring-[var(--text-primary)]/30"
-                          : "border-[var(--border-subtle)]"
+                          : "border-border"
                       }`}
                       style={{ backgroundColor: preset.hex }}
                     >
-                      {selected ? (
-                        <span className="h-2.5 w-2.5 rounded-full bg-white shadow-xs" />
-                      ) : null}
+                      {selected ? <span className="h-2.5 w-2.5 rounded-full bg-white" /> : null}
                     </button>
                   );
                 })}
               </div>
 
               <div className="flex flex-wrap items-end gap-3">
-                <label className="flex flex-col gap-1.5 text-sm font-medium text-[var(--text-primary)]">
+                <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
                   <span>Picker</span>
                   <input
                     type="color"
@@ -389,7 +387,7 @@ export function ShopProfileEditor({
                         : DEFAULT_TEMPLATE_COLORS[shop.templateType]
                     }
                     onChange={(e) => setThemeColor(e.target.value)}
-                    className="h-11 w-16 cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1"
+                    className="h-11 w-16 cursor-pointer rounded-lg border border-border bg-card p-1"
                   />
                 </label>
                 <div className="min-w-40 flex-1">
@@ -481,11 +479,11 @@ export function ShopProfileEditor({
                 onChange={(e) => setStoryNe(e.target.value)}
               />
             </div>
-            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] p-4">
+            <div className="space-y-3 rounded-xl border border-border p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-sm font-semibold text-[var(--text-primary)]">Brand colour</p>
-                  <p className="text-xs text-[var(--text-secondary)]">
+                  <p className="text-sm font-semibold text-foreground">Brand colour</p>
+                  <p className="text-xs text-muted-foreground">
                     Used for buttons, badges, and highlights on your public shop site. Leave blank
                     for template default ({DEFAULT_TEMPLATE_COLORS[shop.templateType]}).
                   </p>
@@ -510,20 +508,18 @@ export function ShopProfileEditor({
                       className={`inline-flex h-11 w-11 items-center justify-center rounded-full border-2 transition-transform hover:scale-105 ${
                         selected
                           ? "border-[var(--text-primary)] ring-2 ring-[var(--text-primary)]/30"
-                          : "border-[var(--border-subtle)]"
+                          : "border-border"
                       }`}
                       style={{ backgroundColor: preset.hex }}
                     >
-                      {selected ? (
-                        <span className="h-2.5 w-2.5 rounded-full bg-white shadow-xs" />
-                      ) : null}
+                      {selected ? <span className="h-2.5 w-2.5 rounded-full bg-white" /> : null}
                     </button>
                   );
                 })}
               </div>
 
               <div className="flex flex-wrap items-end gap-3">
-                <label className="flex flex-col gap-1.5 text-sm font-medium text-[var(--text-primary)]">
+                <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
                   <span>Picker</span>
                   <input
                     type="color"
@@ -534,7 +530,7 @@ export function ShopProfileEditor({
                         : DEFAULT_TEMPLATE_COLORS[shop.templateType]
                     }
                     onChange={(e) => setThemeColor(e.target.value)}
-                    className="h-11 w-16 cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1"
+                    className="h-11 w-16 cursor-pointer rounded-lg border border-border bg-card p-1"
                   />
                 </label>
                 <div className="min-w-40 flex-1">
@@ -613,11 +609,11 @@ export function ShopProfileEditor({
                 onChange={(e) => setLng(e.target.value)}
               />
             </div>
-            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] p-4">
+            <div className="space-y-3 rounded-xl border border-border p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-sm font-semibold text-[var(--text-primary)]">Brand colour</p>
-                  <p className="text-xs text-[var(--text-secondary)]">
+                  <p className="text-sm font-semibold text-foreground">Brand colour</p>
+                  <p className="text-xs text-muted-foreground">
                     Used for buttons, badges, and highlights on your public shop site. Leave blank
                     for template default ({DEFAULT_TEMPLATE_COLORS[shop.templateType]}).
                   </p>
@@ -642,20 +638,18 @@ export function ShopProfileEditor({
                       className={`inline-flex h-11 w-11 items-center justify-center rounded-full border-2 transition-transform hover:scale-105 ${
                         selected
                           ? "border-[var(--text-primary)] ring-2 ring-[var(--text-primary)]/30"
-                          : "border-[var(--border-subtle)]"
+                          : "border-border"
                       }`}
                       style={{ backgroundColor: preset.hex }}
                     >
-                      {selected ? (
-                        <span className="h-2.5 w-2.5 rounded-full bg-white shadow-xs" />
-                      ) : null}
+                      {selected ? <span className="h-2.5 w-2.5 rounded-full bg-white" /> : null}
                     </button>
                   );
                 })}
               </div>
 
               <div className="flex flex-wrap items-end gap-3">
-                <label className="flex flex-col gap-1.5 text-sm font-medium text-[var(--text-primary)]">
+                <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
                   <span>Picker</span>
                   <input
                     type="color"
@@ -666,7 +660,7 @@ export function ShopProfileEditor({
                         : DEFAULT_TEMPLATE_COLORS[shop.templateType]
                     }
                     onChange={(e) => setThemeColor(e.target.value)}
-                    className="h-11 w-16 cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1"
+                    className="h-11 w-16 cursor-pointer rounded-lg border border-border bg-card p-1"
                   />
                 </label>
                 <div className="min-w-40 flex-1">
@@ -699,7 +693,7 @@ export function ShopProfileEditor({
               {hours.map((row, idx) => (
                 <div
                   key={row.day}
-                  className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--border-subtle)] p-3 sm:grid-cols-4 sm:items-center"
+                  className="grid grid-cols-1 gap-3 rounded-xl border border-border p-3 sm:grid-cols-4 sm:items-center"
                 >
                   <span className="text-sm font-semibold">{DAY_LABELS[row.day]}</span>
                   <Input
@@ -736,11 +730,11 @@ export function ShopProfileEditor({
                 </div>
               ))}
             </div>
-            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] p-4">
+            <div className="space-y-3 rounded-xl border border-border p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-sm font-semibold text-[var(--text-primary)]">Brand colour</p>
-                  <p className="text-xs text-[var(--text-secondary)]">
+                  <p className="text-sm font-semibold text-foreground">Brand colour</p>
+                  <p className="text-xs text-muted-foreground">
                     Used for buttons, badges, and highlights on your public shop site. Leave blank
                     for template default ({DEFAULT_TEMPLATE_COLORS[shop.templateType]}).
                   </p>
@@ -765,20 +759,18 @@ export function ShopProfileEditor({
                       className={`inline-flex h-11 w-11 items-center justify-center rounded-full border-2 transition-transform hover:scale-105 ${
                         selected
                           ? "border-[var(--text-primary)] ring-2 ring-[var(--text-primary)]/30"
-                          : "border-[var(--border-subtle)]"
+                          : "border-border"
                       }`}
                       style={{ backgroundColor: preset.hex }}
                     >
-                      {selected ? (
-                        <span className="h-2.5 w-2.5 rounded-full bg-white shadow-xs" />
-                      ) : null}
+                      {selected ? <span className="h-2.5 w-2.5 rounded-full bg-white" /> : null}
                     </button>
                   );
                 })}
               </div>
 
               <div className="flex flex-wrap items-end gap-3">
-                <label className="flex flex-col gap-1.5 text-sm font-medium text-[var(--text-primary)]">
+                <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
                   <span>Picker</span>
                   <input
                     type="color"
@@ -789,7 +781,7 @@ export function ShopProfileEditor({
                         : DEFAULT_TEMPLATE_COLORS[shop.templateType]
                     }
                     onChange={(e) => setThemeColor(e.target.value)}
-                    className="h-11 w-16 cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1"
+                    className="h-11 w-16 cursor-pointer rounded-lg border border-border bg-card p-1"
                   />
                 </label>
                 <div className="min-w-40 flex-1">
@@ -866,7 +858,7 @@ export function ShopProfileEditor({
                   error={fieldErrors.logoUrl}
                 />
                 {logoUrl ? (
-                  <div className="h-20 w-20 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)]">
+                  <div className="h-20 w-20 overflow-hidden rounded-lg border border-border bg-muted">
                     <img src={logoUrl} alt="Logo preview" className="h-full w-full object-cover" />
                   </div>
                 ) : null}
@@ -880,7 +872,7 @@ export function ShopProfileEditor({
                   error={fieldErrors.heroImageUrl}
                 />
                 {heroImageUrl ? (
-                  <div className="aspect-[12/7] w-full max-w-xs overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)]">
+                  <div className="aspect-[12/7] w-full max-w-xs overflow-hidden rounded-lg border border-border bg-muted">
                     <img
                       src={heroImageUrl}
                       alt="Hero preview"
@@ -891,11 +883,11 @@ export function ShopProfileEditor({
               </div>
             </div>
 
-            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] p-4">
+            <div className="space-y-3 rounded-xl border border-border p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-sm font-semibold text-[var(--text-primary)]">Brand colour</p>
-                  <p className="text-xs text-[var(--text-secondary)]">
+                  <p className="text-sm font-semibold text-foreground">Brand colour</p>
+                  <p className="text-xs text-muted-foreground">
                     Used for buttons, badges, and highlights on your public shop site. Leave blank
                     for template default ({DEFAULT_TEMPLATE_COLORS[shop.templateType]}).
                   </p>
@@ -920,20 +912,18 @@ export function ShopProfileEditor({
                       className={`inline-flex h-11 w-11 items-center justify-center rounded-full border-2 transition-transform hover:scale-105 ${
                         selected
                           ? "border-[var(--text-primary)] ring-2 ring-[var(--text-primary)]/30"
-                          : "border-[var(--border-subtle)]"
+                          : "border-border"
                       }`}
                       style={{ backgroundColor: preset.hex }}
                     >
-                      {selected ? (
-                        <span className="h-2.5 w-2.5 rounded-full bg-white shadow-xs" />
-                      ) : null}
+                      {selected ? <span className="h-2.5 w-2.5 rounded-full bg-white" /> : null}
                     </button>
                   );
                 })}
               </div>
 
               <div className="flex flex-wrap items-end gap-3">
-                <label className="flex flex-col gap-1.5 text-sm font-medium text-[var(--text-primary)]">
+                <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
                   <span>Picker</span>
                   <input
                     type="color"
@@ -944,7 +934,7 @@ export function ShopProfileEditor({
                         : DEFAULT_TEMPLATE_COLORS[shop.templateType]
                     }
                     onChange={(e) => setThemeColor(e.target.value)}
-                    className="h-11 w-16 cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1"
+                    className="h-11 w-16 cursor-pointer rounded-lg border border-border bg-card p-1"
                   />
                 </label>
                 <div className="min-w-40 flex-1">
@@ -986,12 +976,12 @@ export function ShopProfileEditor({
       ) : null}
 
       {activeTab === "danger" && mode === "superadmin" ? (
-        <Card className="space-y-4 border-red-200">
-          <h2 className="text-lg font-bold text-red-900">Danger zone</h2>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] p-4">
+        <Card className="space-y-4 border-destructive/30">
+          <h2 className="font-heading text-lg font-semibold text-destructive">Danger zone</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-4">
             <div>
               <p className="font-semibold">Suspend shop</p>
-              <p className="text-sm text-[var(--text-secondary)]">
+              <p className="text-sm text-muted-foreground">
                 Hides the public site while preserving shop data.
               </p>
             </div>
@@ -1003,10 +993,12 @@ export function ShopProfileEditor({
               {shop.status === "SUSPENDED" ? "Already suspended" : "Suspend shop"}
             </Button>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50/40 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
             <div>
-              <p className="font-semibold text-red-900">Delete shop</p>
-              <p className="text-sm text-red-800">Soft-deletes the shop and frees its slug.</p>
+              <p className="font-semibold text-destructive">Delete shop</p>
+              <p className="text-sm text-destructive/80">
+                Soft-deletes the shop and frees its slug.
+              </p>
             </div>
             <Button
               variant="danger"

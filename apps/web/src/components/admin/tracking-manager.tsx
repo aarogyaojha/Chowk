@@ -165,7 +165,7 @@ export function TrackingManager({ shopId, shopSlug }: { shopId: string; shopSlug
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">Service Jobs</h2>
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-muted-foreground">
             Create jobs, advance workflow steps, and record final pricing.
           </p>
         </div>
@@ -206,7 +206,7 @@ export function TrackingManager({ shopId, shopSlug }: { shopId: string; shopSlug
         <>
           <Table>
             <thead>
-              <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-muted)] text-xs font-semibold uppercase text-[var(--text-secondary)]">
+              <tr className="border-b border-border bg-muted text-xs font-semibold uppercase text-muted-foreground">
                 <th className="px-4 py-3">Tracking No</th>
                 <th className="px-4 py-3">Service</th>
                 <th className="px-4 py-3">Customer</th>
@@ -215,7 +215,7 @@ export function TrackingManager({ shopId, shopSlug }: { shopId: string; shopSlug
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
+            <tbody className="divide-y divide-border">
               {jobs.map((job) => {
                 const stepName =
                   steps.find((s) => s.key === job.currentStep)?.name.en ?? job.currentStep;
@@ -225,14 +225,12 @@ export function TrackingManager({ shopId, shopSlug }: { shopId: string; shopSlug
                     <td className="px-4 py-3">
                       <p className="font-semibold">{job.title}</p>
                       {job.price !== undefined ? (
-                        <p className="text-xs text-[var(--text-secondary)]">
-                          {formatPrice(job.price)}
-                        </p>
+                        <p className="text-xs text-muted-foreground">{formatPrice(job.price)}</p>
                       ) : null}
                     </td>
                     <td className="px-4 py-3 text-xs">
                       <p className="font-medium">{job.customerName || "—"}</p>
-                      <p className="text-[var(--text-secondary)]">{job.customerPhone}</p>
+                      <p className="text-muted-foreground">{job.customerPhone}</p>
                     </td>
                     <td className="px-4 py-3 text-xs font-medium">{stepName}</td>
                     <td className="px-4 py-3">
@@ -317,7 +315,7 @@ export function TrackingManager({ shopId, shopSlug }: { shopId: string; shopSlug
               ) : null}
             </div>
 
-            <ol className="space-y-2 rounded-xl border border-[var(--border-subtle)] p-3">
+            <ol className="space-y-2 rounded-xl border border-border p-3">
               {steps.map((step, idx) => {
                 const currentIdx = steps.findIndex((s) => s.key === selectedJob.currentStep);
                 const done =
@@ -329,17 +327,15 @@ export function TrackingManager({ shopId, shopSlug }: { shopId: string; shopSlug
                     <span
                       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                         done
-                          ? "bg-green-700 text-white"
+                          ? "bg-success text-white"
                           : active
-                            ? "bg-[var(--accent)] text-white"
-                            : "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-transparent"
+                            ? "bg-primary text-white"
+                            : "border border-border bg-card text-transparent"
                       }`}
                     >
                       {done ? "✓" : active ? "●" : ""}
                     </span>
-                    <span
-                      className={done || active ? "font-semibold" : "text-[var(--text-secondary)]"}
-                    >
+                    <span className={done || active ? "font-semibold" : "text-muted-foreground"}>
                       {step.name.en}
                     </span>
                   </li>
@@ -348,7 +344,7 @@ export function TrackingManager({ shopId, shopSlug }: { shopId: string; shopSlug
             </ol>
 
             {canUpdate && selectedJob.status === "OPEN" ? (
-              <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] p-3">
+              <div className="space-y-3 rounded-xl border border-border p-3">
                 <Button
                   className="w-full"
                   disabled={advanceMutation.isPending}

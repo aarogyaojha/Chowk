@@ -265,7 +265,7 @@ export default function SuperadminUsersPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Users</h1>
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-muted-foreground">
             Manage platform and shop users, roles, permissions, and pending approvals.
           </p>
         </div>
@@ -350,7 +350,7 @@ export default function SuperadminUsersPage() {
         <>
           <Table>
             <thead>
-              <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-muted)] text-xs font-semibold uppercase text-[var(--text-secondary)]">
+              <tr className="border-b border-border bg-muted text-xs font-semibold uppercase text-muted-foreground">
                 <th className="px-4 py-3">User</th>
                 <th className="px-4 py-3">Shop</th>
                 <th className="px-4 py-3">Roles</th>
@@ -358,19 +358,19 @@ export default function SuperadminUsersPage() {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
+            <tbody className="divide-y divide-border">
               {users.map((user) => {
                 const shop = user.shopId ? shopMap.get(user.shopId) : null;
                 return (
                   <tr key={user.id}>
                     <td className="px-4 py-3">
                       <p className="font-semibold">{user.name}</p>
-                      <p className="text-xs text-[var(--text-secondary)]">
+                      <p className="text-xs text-muted-foreground">
                         {user.email}
                         {user.phone ? ` · ${user.phone}` : ""}
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-[var(--text-secondary)]">
+                    <td className="px-4 py-3 text-muted-foreground">
                       {shop ? shop.name.en : user.shopId ? user.shopId : "Platform"}
                     </td>
                     <td className="px-4 py-3 text-xs">
@@ -461,7 +461,7 @@ export default function SuperadminUsersPage() {
           />
           <div className="space-y-1.5">
             <p className="text-sm font-medium">Roles ({createScope})</p>
-            <div className="space-y-1 rounded-xl border border-[var(--border-subtle)] p-2">
+            <div className="space-y-1 rounded-xl border border-border p-2">
               {scopedRolesForCreate.map((r) => (
                 <label
                   key={r.id}
@@ -532,7 +532,7 @@ export default function SuperadminUsersPage() {
           {canAssignRoles ? (
             <div className="space-y-1.5">
               <p className="text-sm font-medium">Roles ({editScope})</p>
-              <div className="space-y-1 rounded-xl border border-[var(--border-subtle)] p-2">
+              <div className="space-y-1 rounded-xl border border-border p-2">
                 {scopedRolesForEdit.map((r) => (
                   <label
                     key={r.id}
@@ -557,7 +557,7 @@ export default function SuperadminUsersPage() {
           {canAssignPerms ? (
             <div className="space-y-2">
               <p className="text-sm font-medium">Direct permissions ({editScope})</p>
-              <div className="max-h-48 space-y-1 overflow-y-auto rounded-xl border border-[var(--border-subtle)] p-2 text-xs">
+              <div className="max-h-48 space-y-1 overflow-y-auto rounded-xl border border-border p-2 text-xs">
                 {scopedPermsForEdit.map((p) => {
                   const state = eGrant.includes(p.key)
                     ? "grant"
@@ -567,7 +567,7 @@ export default function SuperadminUsersPage() {
                   return (
                     <div
                       key={p.key}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded px-2 py-1 hover:bg-[var(--surface-muted)]"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded px-2 py-1 hover:bg-muted"
                     >
                       <span className="font-medium">{p.key}</span>
                       <select
@@ -586,7 +586,7 @@ export default function SuperadminUsersPage() {
                               : prev.filter((x) => x !== p.key),
                           );
                         }}
-                        className="min-h-8 rounded border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 py-1"
+                        className="min-h-8 rounded border border-border bg-card px-2 py-1"
                       >
                         <option value="inherit">Inherit</option>
                         <option value="grant">Grant</option>
