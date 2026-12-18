@@ -22,6 +22,11 @@ export const RESERVED_SLUGS = [
   "pricing",
   "terms",
   "privacy",
+  "web",
+  "track",
+  "book",
+  "menu",
+  "how-it-works",
 ] as const;
 
 const normalizedReservedSlugs = new Set(RESERVED_SLUGS.map((slug) => slug.toLowerCase()));

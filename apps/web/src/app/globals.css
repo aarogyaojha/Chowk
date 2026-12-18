@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   color-scheme: light;
   font-family:
+    var(--font-body),
     var(--font-devanagari),
     ui-sans-serif,
     system-ui,
@@ -10,6 +13,38 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
+
+  /* Qevyra marketing design tokens (light) */
+  --background: #ffffff;
+  --foreground: #12123a;
+  --card: #ffffff;
+  --muted: #f5f3ff;
+  --muted-foreground: #5b5b7b;
+  --accent-surface: #ede9fe;
+  --primary: #6d28d9;
+  --primary-hover: #5b21b6;
+  --primary-foreground: #ffffff;
+  --primary-text: #6d28d9;
+  --border: #e4e0f5;
+  --input: #857fa8;
+  --ring: #7c3aed;
+  --destructive: #dc2626;
+  --success: #15803d;
+  --warning: #b45309;
+  --placeholder: #6b6b8a;
+  --brand-gradient: linear-gradient(135deg, #8b3df0, #3b28d6);
+
+  /* Status chips (light) */
+  --status-received-bg: #ede9fe;
+  --status-received-fg: #4f2fe0;
+  --status-progress-bg: #fef3c7;
+  --status-progress-fg: #b45309;
+  --status-ready-bg: #dcfce7;
+  --status-ready-fg: #15803d;
+  --status-completed-bg: #f1f0f8;
+  --status-completed-fg: #5b5b7b;
+
+  /* Multi-tenant shop / admin tokens */
   --surface-bg: #fafaf9;
   --surface-card: #ffffff;
   --surface-muted: #f5f5f4;
@@ -22,12 +57,65 @@
 
 .dark {
   color-scheme: dark;
+
+  /* Qevyra marketing design tokens (dark) */
+  --background: #0b0b1f;
+  --foreground: #f5f3ff;
+  --card: #14143a;
+  --muted: #14143a;
+  --muted-foreground: #a5a3c7;
+  --accent-surface: #1e1e4d;
+  --primary: #7c3aed;
+  --primary-hover: #6d28d9;
+  --primary-foreground: #ffffff;
+  --primary-text: #a78bfa;
+  --border: #2a2a5c;
+  --input: #6666ad;
+  --ring: #a78bfa;
+  --destructive: #f87171;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --placeholder: #8a88ae;
+
+  /* Status chips (dark) */
+  --status-received-bg: #2a2a5c;
+  --status-received-fg: #a78bfa;
+  --status-progress-bg: #3a2f0b;
+  --status-progress-fg: #fbbf24;
+  --status-ready-bg: #0f3320;
+  --status-ready-fg: #4ade80;
+  --status-completed-bg: #1e1e4d;
+  --status-completed-fg: #a5a3c7;
+
+  /* Multi-tenant shop / admin tokens */
   --surface-bg: #0c0a09;
   --surface-card: #1c1917;
   --surface-muted: #292524;
   --text-primary: #fafaf9;
   --text-secondary: #a8a29e;
   --border-subtle: #332f2c;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-surface: var(--accent-surface);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-placeholder: var(--placeholder);
+  --font-heading: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 }
 
 [data-template="GENERAL"] {
@@ -68,17 +156,19 @@ body {
   min-height: 100%;
   margin: 0;
   overflow-x: clip;
+  scroll-behavior: smooth;
 }
 
 body {
   min-height: 100dvh;
   font-size: 1rem;
-  background-color: var(--surface-bg);
-  color: var(--text-primary);
+  line-height: 1.6;
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
@@ -87,6 +177,21 @@ body {
   padding-right: env(safe-area-inset-right);
   padding-bottom: env(safe-area-inset-bottom);
   padding-left: env(safe-area-inset-left);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media print {
