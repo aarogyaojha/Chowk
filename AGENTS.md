@@ -45,6 +45,7 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 
 ## Status log
 
+- Step QEVYRA-SITE (fast track) — 2026-12-18: Built Qevyra marketing website (`/`, `/web`, `/track`, `/book`, `/menu`, `/how-it-works`, `/about`, `/contact`), design tokens, `next-themes`, SVG Q-mark logo/favicon, centralized copy/contact placeholders, metadata/OG/sitemap/robots, and reserved marketing slugs.
 - Step SHOP-WEBSITE (fast track) — 2026-12-18: Added `websiteHref` helper and surfaced `shop.social.website` in `ShopHeader` and compact/hours `ShopFooter` variants across all shop templates.
 - Step MULTI-CAT-ADS (fast track) — 2026-12-18: Added multi-category `businessTypes` to `Shop` (schema, DTOs, `ShopsService`, superadmin create/edit UI) and updated `AdsService.publicForShop` to exclude ads matching any of the shop's categories.
 - Step THEME-DARK (fast track) — 2026-12-18: Added per-shop `themeColor` (`@chowk/shared` theme constants, `Shop` schema/DTOs/public response, `ShopProfileEditor` colour picker) and site-wide light/dark mode (`ThemeProvider`, `.dark` CSS tokens, `ThemeToggle`).

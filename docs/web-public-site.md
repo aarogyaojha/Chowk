@@ -2,11 +2,13 @@
 
 ## Routes
 
-| Route             | Access / condition                    | Purpose                                                       |
-| ----------------- | ------------------------------------- | ------------------------------------------------------------- |
-| `/[slug]`         | Active, non-deleted shop              | Config-driven shop home page (`ShopHome`)                     |
-| `/[slug]/catalog` | Active, non-deleted shop              | Category-anchored items/menu/services (`CatalogView`)         |
-| `/[slug]/track`   | `TRACKING` template only (else `404`) | Live tracking lookup by tracking code or mobile (`TrackView`) |
+| Route                                                                          | Access / condition                    | Purpose                                                       |
+| ------------------------------------------------------------------------------ | ------------------------------------- | ------------------------------------------------------------- |
+| `/`, `/web`, `/track`, `/book`, `/menu`, `/how-it-works`, `/about`, `/contact` | Public static marketing pages         | Qevyra company website (`apps/web/src/app/(marketing)/`)      |
+| `/sitemap.xml`, `/robots.txt`                                                  | Public static metadata routes         | Search engine sitemap and crawler rules                       |
+| `/[slug]`                                                                      | Active, non-deleted shop              | Config-driven shop home page (`ShopHome`)                     |
+| `/[slug]/catalog`                                                              | Active, non-deleted shop              | Category-anchored items/menu/services (`CatalogView`)         |
+| `/[slug]/track`                                                                | `TRACKING` template only (else `404`) | Live tracking lookup by tracking code or mobile (`TrackView`) |
 
 Invalid or reserved slugs fail `validateSlug` before fetching and return `404`. `SHOP_NOT_FOUND` from the API calls `notFound()`.
 

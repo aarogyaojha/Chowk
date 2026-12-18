@@ -6,6 +6,7 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 
 ### Added
 
+- Qevyra marketing website (`/` Home, `/web`, `/track`, `/book`, `/menu`, `/how-it-works`, `/about`, `/contact`), design tokens, `next-themes` light/dark mode, SVG Q-mark `<Logo />` and favicon, `src/content/site.ts` and `src/content/contact.ts` placeholders, per-page metadata, `og-placeholder.webp`, `sitemap.xml`, and `robots.txt`.
 - Prominent shop website link in `ShopHeader` and non-full `ShopFooter` variants (`websiteHref` in `apps/web/src/lib/shop-helpers.ts`) when `shop.social.website` is configured.
 - Multi-category shop support (`businessTypes` on `Shop`, `CreateShopDto`, `ShopResponseDto`, `PublicShopDto`, and superadmin shop create/edit forms), with `GET /public/shops/:slug/ads` excluding ads from any of the shop's categories (`$nin`).
 - Per-shop custom `themeColor` (`#RRGGBB`) in `@chowk/shared`, `ShopsModule`, `PublicShopDto`, and `ShopProfileEditor`, plus site-wide light/dark mode (`ThemeProvider`, `.dark` tokens, `ThemeToggle`).
