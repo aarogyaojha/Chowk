@@ -120,7 +120,7 @@ const examples = [
       address: trilingual("Patan Dhoka, Lalitpur", "पाटन ढोका, ललितपुर"),
       lat: 27.6766,
       lng: 85.3204,
-      mapUrl: "https://www.openstreetmap.org/?mlat=27.6766&mlon=85.3204#map=16/27.6766/85.3204",
+      mapUrl: "https://www.google.com/maps/search/?api=1&query=27.6766,85.3204",
     },
     openingHours: kiranaHours,
     social: {
@@ -183,7 +183,7 @@ const examples = [
       address: trilingual("Thamel Marg, Kathmandu", "ठमेल मार्ग, काठमाडौँ"),
       lat: 27.7154,
       lng: 85.3123,
-      mapUrl: "https://www.openstreetmap.org/?mlat=27.7154&mlon=85.3123#map=16/27.7154/85.3123",
+      mapUrl: "https://www.google.com/maps/search/?api=1&query=27.7154,85.3123",
     },
     openingHours: restaurantHours,
     social: {
@@ -246,7 +246,7 @@ const examples = [
       address: trilingual("Chabahil Ring Road, Kathmandu", "चाबहिल रिङरोड, काठमाडौँ"),
       lat: 27.7176,
       lng: 85.3468,
-      mapUrl: "https://www.openstreetmap.org/?mlat=27.7176&mlon=85.3468#map=16/27.7176/85.3468",
+      mapUrl: "https://www.google.com/maps/search/?api=1&query=27.7176,85.3468",
     },
     openingHours: garageHours,
     social: {

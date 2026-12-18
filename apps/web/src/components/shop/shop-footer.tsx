@@ -91,13 +91,7 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
                       title={`${name} map`}
                       loading="lazy"
                       className="h-full w-full border-0"
-                      src={`https://www.openstreetmap.org/export/embed.html?bbox=${
-                        (shop.location!.lng as number) - 0.006
-                      }%2C${(shop.location!.lat as number) - 0.004}%2C${
-                        (shop.location!.lng as number) + 0.006
-                      }%2C${(shop.location!.lat as number) + 0.004}&layer=mapnik&marker=${
-                        shop.location!.lat
-                      }%2C${shop.location!.lng}`}
+                      src={`https://maps.google.com/maps?q=${shop.location!.lat},${shop.location!.lng}&z=16&output=embed`}
                     />
                   </div>
                 ) : null}

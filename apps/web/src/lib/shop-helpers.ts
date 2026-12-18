@@ -63,7 +63,7 @@ export function mapHref(location?: PublicShopLocation | null): string | null {
   const mapUrl = location.mapUrl?.trim();
   if (mapUrl) return mapUrl;
   if (typeof location.lat === "number" && typeof location.lng === "number") {
-    return `https://www.openstreetmap.org/?mlat=${location.lat}&mlon=${location.lng}#map=16/${location.lat}/${location.lng}`;
+    return `https://www.google.com/maps/search/?api=1&query=${location.lat},${location.lng}`;
   }
   return null;
 }
