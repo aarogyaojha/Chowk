@@ -40,6 +40,7 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 - Use Conventional Commits.
 - Update `CHANGELOG.md` Unreleased and this Status log after each task.
 - Every UI change must pass `pnpm --filter web test:responsive` and be mobile-first; see [responsive standard](docs/responsive.md).
+- General Store UI rule: read `docs/templates/general-store/DESIGN.md` before any UI work, reuse existing components, and invent no new tokens.
 - Final reply under 15 lines.
 - Avoid re-reading unchanged files, large outputs, exploratory refactors, and extra verification. Use targeted searches and line ranges.
 
