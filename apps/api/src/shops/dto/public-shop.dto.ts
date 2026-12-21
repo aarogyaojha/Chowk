@@ -28,11 +28,37 @@ export class PublicShopSocialDto {
   @ApiPropertyOptional() website?: string;
 }
 
+export class PublicWhatWeDoExampleDto {
+  @ApiProperty() visible!: boolean;
+  @ApiPropertyOptional() icon?: string;
+  @ApiPropertyOptional() imageUrl?: string;
+  @ApiProperty({ type: Object }) title!: Record<string, string>;
+  @ApiProperty({ type: Object }) subtitle!: Record<string, string>;
+  @ApiPropertyOptional({ nullable: true, type: String }) categoryId?: string | null;
+  @ApiProperty() sortOrder!: number;
+}
+
+export class PublicWhatWeDoSectionDto {
+  @ApiProperty() visible!: boolean;
+  @ApiPropertyOptional({ type: Object }) heading?: Record<string, string>;
+  @ApiPropertyOptional({ type: Object }) body?: Record<string, string>;
+  @ApiProperty({ type: [PublicWhatWeDoExampleDto] }) examples!: PublicWhatWeDoExampleDto[];
+}
+
+export class PublicOurStorySectionDto {
+  @ApiProperty() visible!: boolean;
+  @ApiPropertyOptional({ type: Object }) heading?: Record<string, string>;
+  @ApiPropertyOptional({ type: Object }) body?: Record<string, string>;
+  @ApiPropertyOptional() imageUrl?: string;
+  @ApiPropertyOptional({ type: Object }) buttonLabel?: Record<string, string>;
+}
+
 export class PublicCatalogItemDto {
   @ApiProperty() id!: string;
   @ApiPropertyOptional({ nullable: true, type: String }) categoryId?: string | null;
   @ApiProperty({ type: Object }) name!: Record<string, string>;
   @ApiPropertyOptional({ type: Object }) description?: Record<string, string>;
+  @ApiPropertyOptional({ type: Object }) unit?: Record<string, string>;
   @ApiPropertyOptional() price?: number;
   @ApiPropertyOptional() imageUrl?: string;
   @ApiProperty() available!: boolean;
@@ -43,6 +69,7 @@ export class PublicCatalogItemDto {
 export class PublicFeaturedItemDto {
   @ApiProperty({ type: Object }) name!: Record<string, string>;
   @ApiPropertyOptional({ type: Object }) description?: Record<string, string>;
+  @ApiPropertyOptional({ type: Object }) unit?: Record<string, string>;
   @ApiPropertyOptional() price?: number;
   @ApiPropertyOptional() imageUrl?: string;
   @ApiProperty() featured!: boolean;
@@ -56,7 +83,11 @@ export class PublicShopDto {
   @ApiPropertyOptional({ type: Object }) welcome?: Record<string, string>;
   @ApiPropertyOptional({ type: Object }) about?: Record<string, string>;
   @ApiPropertyOptional({ type: Object }) whatWeDo?: Record<string, string>;
+  @ApiPropertyOptional({ type: PublicWhatWeDoSectionDto })
+  whatWeDoSection?: PublicWhatWeDoSectionDto;
   @ApiPropertyOptional({ type: Object }) story?: Record<string, string>;
+  @ApiPropertyOptional({ type: PublicOurStorySectionDto })
+  ourStorySection?: PublicOurStorySectionDto;
   @ApiPropertyOptional() logoUrl?: string;
   @ApiPropertyOptional() heroImageUrl?: string;
   @ApiPropertyOptional({ example: "#15803d" }) themeColor?: string;

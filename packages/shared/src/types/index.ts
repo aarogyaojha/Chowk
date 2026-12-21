@@ -207,9 +207,35 @@ export interface PublicShopSocial {
   website?: string;
 }
 
+export interface WhatWeDoExample {
+  visible: boolean;
+  icon?: string;
+  imageUrl?: string;
+  title: Record<string, string>;
+  subtitle: Record<string, string>;
+  categoryId?: string | null;
+  sortOrder: number;
+}
+
+export interface WhatWeDoSection {
+  visible: boolean;
+  heading?: Record<string, string>;
+  body?: Record<string, string>;
+  examples: WhatWeDoExample[];
+}
+
+export interface OurStorySection {
+  visible: boolean;
+  heading?: Record<string, string>;
+  body?: Record<string, string>;
+  imageUrl?: string;
+  buttonLabel?: Record<string, string>;
+}
+
 export interface PublicFeaturedItem {
   name: Record<string, string>;
   description?: Record<string, string>;
+  unit?: Record<string, string>;
   price?: number;
   imageUrl?: string;
   featured: boolean;
@@ -224,7 +250,9 @@ export interface PublicShop {
   welcome?: Record<string, string>;
   about?: Record<string, string>;
   whatWeDo?: Record<string, string>;
+  whatWeDoSection?: WhatWeDoSection;
   story?: Record<string, string>;
+  ourStorySection?: OurStorySection;
   logoUrl?: string;
   heroImageUrl?: string;
   themeColor?: string;
@@ -252,6 +280,7 @@ export interface PublicCatalogItem {
   categoryId?: string | null;
   name: Record<string, string>;
   description?: Record<string, string>;
+  unit?: Record<string, string>;
   price?: number;
   imageUrl?: string;
   available: boolean;

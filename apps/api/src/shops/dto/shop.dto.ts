@@ -118,6 +118,53 @@ export class ShopSocialInputDto {
   website?: string;
 }
 
+export class WhatWeDoExampleInputDto {
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() visible?: boolean;
+  @ApiPropertyOptional({ maxLength: SHOP_LIMITS.WHAT_WE_DO_ICON })
+  @IsOptional()
+  @IsString()
+  @MaxLength(SHOP_LIMITS.WHAT_WE_DO_ICON)
+  icon?: string;
+  @ApiPropertyOptional({ maxLength: SHOP_LIMITS.URL })
+  @IsOptional()
+  @IsUrl({ protocols: ["http", "https"], require_protocol: true })
+  @MaxLength(SHOP_LIMITS.URL)
+  imageUrl?: string;
+  @ApiProperty({ type: Object }) @IsObject() title!: Record<string, string>;
+  @ApiProperty({ type: Object }) @IsObject() subtitle!: Record<string, string>;
+  @ApiPropertyOptional({ nullable: true }) @IsOptional() @IsMongoId() categoryId?: string | null;
+  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) sortOrder?: number;
+}
+export class WhatWeDoSectionInputDto {
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() visible?: boolean;
+  @ApiPropertyOptional({ type: Object }) @IsOptional() @IsObject() heading?: Record<string, string>;
+  @ApiPropertyOptional({ type: Object }) @IsOptional() @IsObject() body?: Record<string, string>;
+  @ApiPropertyOptional({
+    type: [WhatWeDoExampleInputDto],
+    maxItems: SHOP_LIMITS.WHAT_WE_DO_EXAMPLES,
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(SHOP_LIMITS.WHAT_WE_DO_EXAMPLES)
+  @ValidateNested({ each: true })
+  @Type(() => WhatWeDoExampleInputDto)
+  examples?: WhatWeDoExampleInputDto[];
+}
+export class OurStorySectionInputDto {
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() visible?: boolean;
+  @ApiPropertyOptional({ type: Object }) @IsOptional() @IsObject() heading?: Record<string, string>;
+  @ApiPropertyOptional({ type: Object }) @IsOptional() @IsObject() body?: Record<string, string>;
+  @ApiPropertyOptional({ maxLength: SHOP_LIMITS.URL })
+  @IsOptional()
+  @IsUrl({ protocols: ["http", "https"], require_protocol: true })
+  @MaxLength(SHOP_LIMITS.URL)
+  imageUrl?: string;
+  @ApiPropertyOptional({ type: Object }) @IsOptional() @IsObject() buttonLabel?: Record<
+    string,
+    string
+  >;
+}
+
 export class CreateShopDto {
   @ApiProperty({ minLength: 2, maxLength: 50 }) @IsString() @MaxLength(50) slug!: string;
   @ApiProperty({ type: Object }) @IsObject() name!: Record<string, string>;
@@ -131,7 +178,17 @@ export class CreateShopDto {
     string,
     string
   >;
+  @ApiPropertyOptional({ type: WhatWeDoSectionInputDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => WhatWeDoSectionInputDto)
+  whatWeDoSection?: WhatWeDoSectionInputDto;
   @ApiPropertyOptional({ type: Object }) @IsOptional() @IsObject() story?: Record<string, string>;
+  @ApiPropertyOptional({ type: OurStorySectionInputDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => OurStorySectionInputDto)
+  ourStorySection?: OurStorySectionInputDto;
   @ApiPropertyOptional({ maxLength: SHOP_LIMITS.URL })
   @IsOptional()
   @IsUrl({ protocols: ["http", "https"], require_protocol: true })
@@ -221,6 +278,7 @@ export class CatalogItemInputDto {
     string,
     string
   >;
+  @ApiPropertyOptional({ type: Object }) @IsOptional() @IsObject() unit?: Record<string, string>;
   @ApiPropertyOptional({ minimum: 0 })
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })

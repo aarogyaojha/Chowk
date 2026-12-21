@@ -113,6 +113,59 @@ export class ShopsService {
     }
     if (data.contact?.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contact.email))
       throw new AppException("COMMON_VALIDATION_FAILED");
+    if (data.whatWeDoSection !== undefined) {
+      this.validateWhatWeDoSection(data.whatWeDoSection);
+    }
+    if (data.ourStorySection !== undefined) {
+      this.validateOurStorySection(data.ourStorySection);
+    }
+  }
+  private validateWhatWeDoSection(section: any) {
+    if (!section || typeof section !== "object" || Array.isArray(section)) {
+      throw new AppException("COMMON_VALIDATION_FAILED");
+    }
+    if (section.heading !== undefined) this.validateI18n(section.heading, SHOP_LIMITS.NAME);
+    if (section.body !== undefined) this.validateI18n(section.body, SHOP_LIMITS.TEXT);
+    if (section.examples !== undefined) {
+      if (
+        !Array.isArray(section.examples) ||
+        section.examples.length > SHOP_LIMITS.WHAT_WE_DO_EXAMPLES
+      ) {
+        throw new AppException("COMMON_VALIDATION_FAILED");
+      }
+      for (const ex of section.examples) {
+        if (!ex || typeof ex !== "object") throw new AppException("COMMON_VALIDATION_FAILED");
+        this.validateI18n(ex.title, SHOP_LIMITS.NAME, true);
+        this.validateI18n(ex.subtitle, SHOP_LIMITS.TEXT, true);
+        if (ex.imageUrl && !isValidHttpUrl(ex.imageUrl)) {
+          throw new AppException("COMMON_VALIDATION_FAILED");
+        }
+        if (
+          ex.icon !== undefined &&
+          (typeof ex.icon !== "string" || ex.icon.length > SHOP_LIMITS.WHAT_WE_DO_ICON)
+        ) {
+          throw new AppException("COMMON_VALIDATION_FAILED");
+        }
+        if (
+          ex.categoryId !== undefined &&
+          ex.categoryId !== null &&
+          !Types.ObjectId.isValid(ex.categoryId)
+        ) {
+          throw new AppException("COMMON_VALIDATION_FAILED");
+        }
+      }
+    }
+  }
+  private validateOurStorySection(section: any) {
+    if (!section || typeof section !== "object" || Array.isArray(section)) {
+      throw new AppException("COMMON_VALIDATION_FAILED");
+    }
+    if (section.heading !== undefined) this.validateI18n(section.heading, SHOP_LIMITS.NAME);
+    if (section.body !== undefined) this.validateI18n(section.body, SHOP_LIMITS.TEXT);
+    if (section.buttonLabel !== undefined) this.validateI18n(section.buttonLabel, SHOP_LIMITS.NAME);
+    if (section.imageUrl && !isValidHttpUrl(section.imageUrl)) {
+      throw new AppException("COMMON_VALIDATION_FAILED");
+    }
   }
   private validateI18n(value: any, max: number, required = false) {
     if (value === undefined && !required) return;
@@ -280,7 +333,9 @@ export class ShopsService {
       "welcome",
       "about",
       "whatWeDo",
+      "whatWeDoSection",
       "story",
+      "ourStorySection",
       "logoUrl",
       "heroImageUrl",
       "themeColor",
@@ -431,6 +486,7 @@ export class ShopsService {
         for (const x of body) {
           this.validateI18n(x.name, SHOP_LIMITS.NAME, true);
           if (x.description !== undefined) this.validateI18n(x.description, SHOP_LIMITS.TEXT);
+          if (x.unit !== undefined) this.validateI18n(x.unit, SHOP_LIMITS.UNIT);
           if (
             (x.price !== undefined && !isValidPrice(x.price)) ||
             (x.tags?.length ?? 0) > SHOP_LIMITS.TAGS
@@ -456,6 +512,7 @@ export class ShopsService {
       }
       this.validateI18n(body.name, SHOP_LIMITS.NAME, true);
       if (body.description !== undefined) this.validateI18n(body.description, SHOP_LIMITS.TEXT);
+      if (body.unit !== undefined) this.validateI18n(body.unit, SHOP_LIMITS.UNIT);
       if (body.categoryId) {
         if (!Types.ObjectId.isValid(body.categoryId))
           throw new AppException("CATALOG_CATEGORY_NOT_FOUND");
@@ -480,6 +537,7 @@ export class ShopsService {
     if (method === "PATCH") {
       if (body.name !== undefined) this.validateI18n(body.name, SHOP_LIMITS.NAME, true);
       if (body.description !== undefined) this.validateI18n(body.description, SHOP_LIMITS.TEXT);
+      if (body.unit !== undefined) this.validateI18n(body.unit, SHOP_LIMITS.UNIT);
       if ((body.tags?.length ?? 0) > SHOP_LIMITS.TAGS)
         throw new AppException("COMMON_VALIDATION_FAILED");
       if (body.categoryId) {
@@ -516,7 +574,9 @@ export class ShopsService {
       "welcome",
       "about",
       "whatWeDo",
+      "whatWeDoSection",
       "story",
+      "ourStorySection",
       "logoUrl",
       "heroImageUrl",
       "themeColor",
@@ -535,7 +595,7 @@ export class ShopsService {
       .find({ shopId: s._id, featured: true, available: true })
       .sort({ sortOrder: 1 })
       .limit(8)
-      .select("name description price imageUrl featured tags sortOrder")
+      .select("name description unit price imageUrl featured tags sortOrder")
       .lean()
       .exec();
     const result: any = Object.fromEntries(
@@ -582,6 +642,7 @@ export class ShopsService {
       featuredItems: featuredItems.map((i) => ({
         name: i.name,
         ...(i.description ? { description: i.description } : {}),
+        ...(i.unit ? { unit: i.unit } : {}),
         ...(i.price !== undefined ? { price: i.price } : {}),
         ...(i.imageUrl ? { imageUrl: i.imageUrl } : {}),
         featured: i.featured,
@@ -605,7 +666,7 @@ export class ShopsService {
     const items = await this.items
       .find({ shopId: s._id, available: true })
       .sort({ sortOrder: 1 })
-      .select("categoryId name description price imageUrl available featured sortOrder tags")
+      .select("categoryId name description unit price imageUrl available featured sortOrder tags")
       .lean()
       .exec();
     return {
@@ -619,6 +680,7 @@ export class ShopsService {
         categoryId: i.categoryId ? String(i.categoryId) : null,
         name: i.name,
         ...(i.description ? { description: i.description } : {}),
+        ...(i.unit ? { unit: i.unit } : {}),
         ...(i.price !== undefined ? { price: i.price } : {}),
         ...(i.imageUrl ? { imageUrl: i.imageUrl } : {}),
         available: i.available,

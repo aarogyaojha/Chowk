@@ -1,4 +1,10 @@
-import type { BusinessType, ShopStatus, TemplateType } from "@chowk/shared";
+import type {
+  BusinessType,
+  OurStorySection,
+  ShopStatus,
+  TemplateType,
+  WhatWeDoSection,
+} from "@chowk/shared";
 
 export interface ShopHoursItem {
   day: number;
@@ -35,7 +41,9 @@ export interface ShopRecord {
   welcome?: Record<string, string>;
   about?: Record<string, string>;
   whatWeDo?: Record<string, string>;
+  whatWeDoSection?: WhatWeDoSection;
   story?: Record<string, string>;
+  ourStorySection?: OurStorySection;
   logoUrl?: string;
   heroImageUrl?: string;
   themeColor?: string;
@@ -69,6 +77,7 @@ export interface CatalogItemRecord {
   categoryId?: string | null;
   name: Record<string, string>;
   description?: Record<string, string>;
+  unit?: Record<string, string>;
   price?: number;
   imageUrl?: string;
   available: boolean;
@@ -101,7 +110,9 @@ export interface UpdateShopInput {
   welcome?: Record<string, string>;
   about?: Record<string, string>;
   whatWeDo?: Record<string, string>;
+  whatWeDoSection?: WhatWeDoSection;
   story?: Record<string, string>;
+  ourStorySection?: OurStorySection;
   logoUrl?: string;
   heroImageUrl?: string;
   themeColor?: string | null;
@@ -126,6 +137,7 @@ export interface CatalogItemInput {
   categoryId?: string | null;
   name: Record<string, string>;
   description?: Record<string, string>;
+  unit?: Record<string, string>;
   price?: number;
   imageUrl?: string;
   available?: boolean;

@@ -1,6 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { ShopStatus, TemplateType } from "@chowk/shared";
 
+import { PublicOurStorySectionDto, PublicWhatWeDoSectionDto } from "./public-shop.dto";
+
 export class ShopResponseDto {
   @ApiProperty() _id!: string;
   @ApiProperty() slug!: string;
@@ -9,7 +11,11 @@ export class ShopResponseDto {
   @ApiPropertyOptional({ type: Object }) welcome?: Record<string, string>;
   @ApiPropertyOptional({ type: Object }) about?: Record<string, string>;
   @ApiPropertyOptional({ type: Object }) whatWeDo?: Record<string, string>;
+  @ApiPropertyOptional({ type: PublicWhatWeDoSectionDto })
+  whatWeDoSection?: PublicWhatWeDoSectionDto;
   @ApiPropertyOptional({ type: Object }) story?: Record<string, string>;
+  @ApiPropertyOptional({ type: PublicOurStorySectionDto })
+  ourStorySection?: PublicOurStorySectionDto;
   @ApiPropertyOptional() logoUrl?: string;
   @ApiPropertyOptional() heroImageUrl?: string;
   @ApiPropertyOptional({ example: "#15803d" }) themeColor?: string;
@@ -41,6 +47,7 @@ export class CatalogItemResponseDto {
   @ApiPropertyOptional({ nullable: true, type: String }) categoryId?: string | null;
   @ApiProperty({ type: Object }) name!: Record<string, string>;
   @ApiPropertyOptional({ type: Object }) description?: Record<string, string>;
+  @ApiPropertyOptional({ type: Object }) unit?: Record<string, string>;
   @ApiPropertyOptional() price?: number;
   @ApiPropertyOptional() imageUrl?: string;
   @ApiProperty() available!: boolean;

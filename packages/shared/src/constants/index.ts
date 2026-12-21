@@ -23,6 +23,7 @@ export type BusinessType = (typeof BUSINESS_TYPES)[number];
 export const SHOP_LIMITS = {
   NAME: 100,
   TEXT: 2000,
+  UNIT: 50,
   URL: 500,
   CATEGORIES: 100,
   ITEMS: 2000,
@@ -30,6 +31,8 @@ export const SHOP_LIMITS = {
   HOURS_ENTRIES: 7,
   SOCIAL_FIELDS: 4,
   TAGS: 10,
+  WHAT_WE_DO_EXAMPLES: 3,
+  WHAT_WE_DO_ICON: 50,
 } as const;
 export const PUBLIC_SHOP_THROTTLE = { LIMIT: 120, TTL_MS: 60_000 } as const;
 export const PUBLIC_TRACK_THROTTLE = { LIMIT: 10, TTL_MS: 60_000 } as const;

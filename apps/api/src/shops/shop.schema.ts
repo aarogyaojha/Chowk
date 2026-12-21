@@ -22,6 +22,33 @@ export class ShopHours {
   @Prop({ match: /^([01]\d|2[0-3]):[0-5]\d/, required: true }) close!: string;
   @Prop({ default: false }) closed!: boolean;
 }
+@Schema({ _id: false })
+export class WhatWeDoExample {
+  @Prop({ default: true }) visible!: boolean;
+  @Prop({ maxlength: 50 }) icon?: string;
+  @Prop({ maxlength: 500, validate: (v: string) => v == null || isValidHttpUrl(v) })
+  imageUrl?: string;
+  @Prop({ type: Object, required: true }) title!: Record<string, string>;
+  @Prop({ type: Object, required: true }) subtitle!: Record<string, string>;
+  @Prop({ type: String, default: null }) categoryId?: string | null;
+  @Prop({ default: 0 }) sortOrder!: number;
+}
+@Schema({ _id: false })
+export class WhatWeDoSection {
+  @Prop({ default: true }) visible!: boolean;
+  @Prop({ type: Object }) heading?: Record<string, string>;
+  @Prop({ type: Object }) body?: Record<string, string>;
+  @Prop({ type: [WhatWeDoExample], default: [] }) examples!: WhatWeDoExample[];
+}
+@Schema({ _id: false })
+export class OurStorySection {
+  @Prop({ default: true }) visible!: boolean;
+  @Prop({ type: Object }) heading?: Record<string, string>;
+  @Prop({ type: Object }) body?: Record<string, string>;
+  @Prop({ maxlength: 500, validate: (v: string) => v == null || isValidHttpUrl(v) })
+  imageUrl?: string;
+  @Prop({ type: Object }) buttonLabel?: Record<string, string>;
+}
 @Schema({ collection: "shops", timestamps: true, strict: true })
 export class Shop {
   @Prop({ required: true, trim: true, lowercase: true }) slug!: string;
@@ -30,7 +57,9 @@ export class Shop {
   @Prop({ type: Object }) welcome?: Record<string, string>;
   @Prop({ type: Object }) about?: Record<string, string>;
   @Prop({ type: Object }) whatWeDo?: Record<string, string>;
+  @Prop({ type: WhatWeDoSection }) whatWeDoSection?: WhatWeDoSection;
   @Prop({ type: Object }) story?: Record<string, string>;
+  @Prop({ type: OurStorySection }) ourStorySection?: OurStorySection;
   @Prop({ maxlength: 500, validate: (v: string) => v == null || isValidHttpUrl(v) })
   logoUrl?: string;
   @Prop({ maxlength: 500, validate: (v: string) => v == null || isValidHttpUrl(v) })

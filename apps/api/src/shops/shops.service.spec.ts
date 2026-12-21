@@ -505,4 +505,121 @@ describe("ShopsService themeColor validation, permissions, and public response",
     );
     expect(shop.themeColor).toBe("#1D4ED8");
   });
+
+  it("validates additive whatWeDoSection and ourStorySection fields", () => {
+    const { service } = serviceWithShop();
+    const validCatId = oid().toString();
+    expect(() =>
+      service.validateShopData({
+        whatWeDoSection: {
+          visible: true,
+          heading: { en: "What we do", ne: "हामी के गर्छौँ" },
+          body: { en: "Daily essentials", ne: "दैनिक सामान" },
+          examples: [
+            {
+              visible: true,
+              icon: "wheat",
+              title: { en: "Staples", ne: "खाद्यान्न" },
+              subtitle: { en: "Rice and lentils", ne: "चामल र दाल" },
+              categoryId: validCatId,
+              sortOrder: 0,
+            },
+          ],
+        },
+        ourStorySection: {
+          visible: true,
+          heading: { en: "Our story", ne: "हाम्रो कथा" },
+          body: { en: "Family shop", ne: "पारिवारिक पसल" },
+          imageUrl: "https://shop.test/story.jpg",
+          buttonLabel: { en: "View items", ne: "सामान हेर्नुहोस्" },
+        },
+      }),
+    ).not.toThrow();
+
+    expect(() =>
+      service.validateShopData({
+        whatWeDoSection: {
+          visible: true,
+          examples: Array.from({ length: SHOP_LIMITS.WHAT_WE_DO_EXAMPLES + 1 }, (_, i) => ({
+            visible: true,
+            title: { en: `Ex ${i}`, ne: `उदा ${i}` },
+            subtitle: { en: "Sub", ne: "उप" },
+            sortOrder: i,
+          })),
+        },
+      }),
+    ).toThrow(AppException);
+
+    expect(() =>
+      service.validateShopData({
+        ourStorySection: { visible: true, imageUrl: "javascript:alert(1)" },
+      }),
+    ).toThrow(AppException);
+  });
+
+  it("keeps existing shops without new fields working and exposes unit/sections when set", async () => {
+    const { service, shop } = serviceWithShop();
+    // Existing shop without whatWeDoSection / ourStorySection
+    const legacy = await service.publicShop("unit-shop");
+    expect(legacy.whatWeDoSection).toBeUndefined();
+    expect(legacy.ourStorySection).toBeUndefined();
+
+    // Shop with new fields and item unit
+    shop.whatWeDoSection = {
+      visible: true,
+      heading: { en: "What we do", ne: "हामी के गर्छौँ" },
+      examples: [],
+    };
+    shop.ourStorySection = {
+      visible: true,
+      heading: { en: "Our story", ne: "हाम्रो कथा" },
+    };
+    service.items.find = jest.fn(() =>
+      query([
+        {
+          _id: oid(),
+          name: { en: "Rice", ne: "चामल" },
+          unit: { en: "1 kg", ne: "१ केजी" },
+          price: 120,
+          featured: true,
+          available: true,
+          tags: [],
+          sortOrder: 0,
+        },
+      ]),
+    );
+    const updated = await service.publicShop("unit-shop");
+    expect(updated.whatWeDoSection?.visible).toBe(true);
+    expect(updated.ourStorySection?.visible).toBe(true);
+    expect(updated.featuredItems[0].unit).toEqual({ en: "1 kg", ne: "१ केजी" });
+
+    const cat = await service.publicCatalog("unit-shop");
+    expect(cat.items[0].unit).toEqual({ en: "1 kg", ne: "१ केजी" });
+  });
+
+  it("validates catalog item unit length", async () => {
+    const { service, shop } = serviceWithShop();
+    const myShopId = shop._id.toString();
+    await expect(
+      service.catalog(
+        myShopId,
+        actor(myShopId),
+        {},
+        { name: goodText, unit: { en: "1 kg", ne: "१ केजी" } },
+        undefined,
+        "POST",
+      ),
+    ).resolves.toBeDefined();
+
+    await expect(
+      service.catalog(
+        myShopId,
+        actor(myShopId),
+        {},
+        { name: goodText, unit: { en: "x".repeat(SHOP_LIMITS.UNIT + 1), ne: "१ केजी" } },
+        undefined,
+        "POST",
+      ),
+    ).rejects.toMatchObject({ errorCode: "COMMON_VALIDATION_FAILED" });
+  });
 });

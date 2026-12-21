@@ -16,6 +16,7 @@ export class CatalogItem {
   @Prop({ type: MongooseSchema.Types.ObjectId, default: null }) categoryId!: Types.ObjectId | null;
   @Prop({ type: Object, required: true }) name!: Record<string, string>;
   @Prop({ type: Object }) description?: Record<string, string>;
+  @Prop({ type: Object }) unit?: Record<string, string>;
   @Prop({ min: 0, validate: (v: number) => v == null || isValidPrice(v) })
   price?: number;
   @Prop({ maxlength: 500, validate: (v: string) => v == null || isValidHttpUrl(v) })
