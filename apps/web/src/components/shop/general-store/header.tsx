@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, Phone } from "lucide-react";
+import { LogIn, MapPin, Phone } from "lucide-react";
 import type { PublicShop } from "@chowk/shared";
 import { Container } from "../../ui/container";
 import { ThemeToggle } from "../../ui/theme-toggle";
@@ -94,6 +94,13 @@ export function GeneralStoreHeader({ shop, lang, basePath, extraQuery }: General
                 {nextLangLabel}
               </Link>
             ) : null}
+            <Link
+              href="/login"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              <span>{lang === "ne" ? "लगइन" : "Login"}</span>
+            </Link>
             <ThemeToggle />
           </nav>
         </div>

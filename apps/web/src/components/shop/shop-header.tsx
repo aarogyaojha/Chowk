@@ -115,6 +115,12 @@ export function ShopHeader({ shop, lang, basePath, extraQuery }: ShopHeaderProps
                 {nextLangLabel}
               </Link>
             ) : null}
+            <Link
+              href="/login"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+            >
+              {lang === "ne" ? "लगइन" : "Login"}
+            </Link>
             <ThemeToggle />
           </nav>
         </div>
