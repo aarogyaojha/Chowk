@@ -167,6 +167,13 @@ body {
   }
 }
 
+[data-template="GENERAL"] h1,
+[data-template="GENERAL"] h2,
+[data-template="GENERAL"] h3 {
+  font-family: var(--font-heading), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+}
+
 @media print {
   aside,
   header,

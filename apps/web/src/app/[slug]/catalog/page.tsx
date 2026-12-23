@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { templateHas, validateSlug } from "@chowk/shared";
 import { CatalogView } from "../../../components/shop/catalog-view";
+import { buildShopFaviconDataUri } from "../../../components/shop/shared/brand-icons";
 import { TEMPLATE_CONFIG, pickLabel } from "../../../components/shop/template-config";
 import { getPublicCatalog, getPublicShop } from "../../../lib/public-api";
 import { localized, resolveLanguage } from "../../../lib/shop-helpers";
@@ -27,6 +28,9 @@ export async function generateMetadata({
   return {
     title: `${catalogLabel} · ${shopName}`,
     description: localized(shop.shortDescription, lang) || undefined,
+    ...(shop.templateType === "GENERAL" || shop.templateType === "MENU_QR"
+      ? { icons: { icon: shop.logoUrl || buildShopFaviconDataUri(shopName, shop.themeColor) } }
+      : {}),
   };
 }
 

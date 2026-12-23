@@ -8,6 +8,8 @@ const DARK_CARD = "#14143A";
 
 const EDGE_CASES = [
   { name: "violet default", hex: "#6D28D9" },
+  { name: "pale yellow", hex: "#FEF08A" },
+  { name: "dark green", hex: "#14532D" },
   { name: "white", hex: "#FFFFFF" },
   { name: "black", hex: "#000000" },
   { name: "pure yellow", hex: "#FFFF00" },
@@ -23,6 +25,10 @@ for (const sample of EDGE_CASES) {
     const theme = deriveShopTheme(sample.hex);
 
     assert.ok(
+      contrastRatio(theme.light.primary, LIGHT_BG) >= 3.0,
+      `light primary fill contrast against background too low for ${sample.hex}`,
+    );
+    assert.ok(
       contrastRatio(theme.light.primaryForeground, theme.light.primary) >= 4.5,
       `light primaryForeground contrast too low for ${sample.hex}`,
     );
@@ -31,12 +37,20 @@ for (const sample of EDGE_CASES) {
       `light primaryText contrast too low for ${sample.hex}`,
     );
     assert.ok(
+      contrastRatio(theme.light.primaryText, theme.light.accentSurface) >= 4.5,
+      `light primaryText contrast on accentSurface too low for ${sample.hex}`,
+    );
+    assert.ok(
       contrastRatio(theme.dark.primaryForeground, theme.dark.primary) >= 4.5,
       `dark primaryForeground contrast too low for ${sample.hex}`,
     );
     assert.ok(
       contrastRatio(theme.dark.primaryText, DARK_CARD) >= 4.5,
       `dark primaryText contrast too low for ${sample.hex}`,
+    );
+    assert.ok(
+      contrastRatio(theme.dark.primaryText, theme.dark.accentSurface) >= 4.5,
+      `dark primaryText contrast on accentSurface too low for ${sample.hex}`,
     );
     assert.ok(
       contrastRatio(theme.dark.primary, DARK_BG) >= 3.0,

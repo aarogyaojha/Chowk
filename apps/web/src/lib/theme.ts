@@ -202,27 +202,46 @@ export function deriveShopTheme(inputHex?: string | null): DerivedShopTheme {
     return DEFAULT_SHOP_THEME;
   }
 
-  const lightPrimaryResult = pickPrimaryAndForeground(normalized);
-  const lightPrimaryText = adjustLightnessForContrast(normalized, LIGHT_BG, 4.5, "darken").hex;
+  const lightFillAdjusted = adjustLightnessForContrast(normalized, LIGHT_BG, 3.0, "darken");
+  const lightPrimaryResult = pickPrimaryAndForeground(lightFillAdjusted.hex);
+  const lightAccentSurface = mixHex(normalized, LIGHT_BG, 0.1);
+  const lightPrimaryTextBg = adjustLightnessForContrast(normalized, LIGHT_BG, 4.5, "darken").hex;
+  const lightPrimaryText = adjustLightnessForContrast(
+    lightPrimaryTextBg,
+    lightAccentSurface,
+    4.5,
+    "darken",
+  ).hex;
   const lightOklch = hexToOklch(lightPrimaryResult.primary);
   const lightHover = oklchToHex(clamp01(lightOklch.L - 0.06), lightOklch.C, lightOklch.h);
 
   const darkFillAdjusted = adjustLightnessForContrast(normalized, DARK_BG, 3.0, "lighten");
   const darkPrimaryResult = pickPrimaryAndForeground(darkFillAdjusted.hex);
-  const darkPrimaryText = adjustLightnessForContrast(normalized, DARK_CARD, 4.5, "lighten").hex;
+  const darkAccentSurface = mixHex(normalized, DARK_CARD, 0.22);
+  const darkPrimaryTextBg = adjustLightnessForContrast(normalized, DARK_CARD, 4.5, "lighten").hex;
+  const darkPrimaryText = adjustLightnessForContrast(
+    darkPrimaryTextBg,
+    darkAccentSurface,
+    4.5,
+    "lighten",
+  ).hex;
   const darkOklch = hexToOklch(darkPrimaryResult.primary);
   const darkHover = oklchToHex(clamp01(darkOklch.L - 0.06), darkOklch.C, darkOklch.h);
 
   return {
     isDefault: false,
-    adjusted: lightPrimaryResult.adjusted || darkFillAdjusted.changed || darkPrimaryResult.adjusted,
+    adjusted:
+      lightFillAdjusted.changed ||
+      lightPrimaryResult.adjusted ||
+      darkFillAdjusted.changed ||
+      darkPrimaryResult.adjusted,
     sourceHex: normalized,
     light: {
       primary: lightPrimaryResult.primary,
       primaryHover: lightHover,
       primaryForeground: lightPrimaryResult.foreground,
       primaryText: lightPrimaryText,
-      accentSurface: mixHex(normalized, LIGHT_BG, 0.1),
+      accentSurface: lightAccentSurface,
       ring: lightPrimaryResult.primary,
       brandGradient: buildGradient(lightPrimaryResult.primary),
     },
@@ -231,7 +250,7 @@ export function deriveShopTheme(inputHex?: string | null): DerivedShopTheme {
       primaryHover: darkHover,
       primaryForeground: darkPrimaryResult.foreground,
       primaryText: darkPrimaryText,
-      accentSurface: mixHex(normalized, DARK_CARD, 0.22),
+      accentSurface: darkAccentSurface,
       ring: darkPrimaryText,
       brandGradient: buildGradient(darkPrimaryResult.primary),
     },

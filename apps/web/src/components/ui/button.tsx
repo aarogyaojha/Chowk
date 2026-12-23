@@ -1,6 +1,14 @@
 import type { ButtonHTMLAttributes } from "react";
 
-export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
+export type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "danger"
+  | "ghost"
+  | "gs-primary"
+  | "gs-secondary"
+  | "gs-outline"
+  | "gs-ghost";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -11,6 +19,10 @@ const VARIANTS: Record<ButtonVariant, string> = {
   secondary: "bg-card text-foreground border-input hover:bg-muted",
   danger: "bg-destructive text-white border-transparent hover:opacity-90",
   ghost: "bg-transparent text-foreground border-transparent hover:bg-muted",
+  "gs-primary": "bg-primary text-primary-foreground hover:bg-primary-hover border-transparent",
+  "gs-secondary": "bg-card text-foreground border-border hover:bg-muted",
+  "gs-outline": "bg-transparent text-primary-text border-primary hover:bg-accent-surface",
+  "gs-ghost": "bg-transparent text-foreground border-transparent hover:bg-muted",
 };
 
 export function Button({

@@ -142,6 +142,106 @@ export function isOpenNow(
   return false;
 }
 
+const SHORT_DAY_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const SHORT_DAY_NE = ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"];
+
+const NEPALI_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
+
+function toNepaliDigits(input: string): string {
+  return input.replace(/\d/g, (d) => NEPALI_DIGITS[Number(d)] ?? d);
+}
+
+export function formatTime12h(hhmm: string, lang: string): string {
+  const total = parseMinutes(hhmm);
+  if (total === null) return hhmm;
+  const hour24 = Math.floor(total / 60);
+  const minute = total % 60;
+  const minuteStr = String(minute).padStart(2, "0");
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+
+  if (lang === "ne") {
+    const period = hour24 < 12 ? "बिहान" : hour24 < 17 ? "दिउँसो" : hour24 < 20 ? "बेलुका" : "राति";
+    return `${period} ${toNepaliDigits(`${hour12}:${minuteStr}`)}`;
+  }
+
+  const ampm = hour24 < 12 ? "AM" : "PM";
+  return `${hour12}:${minuteStr} ${ampm}`;
+}
+
+export interface HoursStatusSummary {
+  isOpen: boolean;
+  label: string;
+}
+
+export function getHoursStatusSummary(
+  hours: PublicShopHours[] | undefined | null,
+  lang: string,
+  now: Date = new Date(),
+): HoursStatusSummary {
+  if (!hours || hours.length === 0) {
+    return { isOpen: false, label: lang === "ne" ? "बन्द छ" : "Closed" };
+  }
+
+  const { day, minutes } = getKathmanduDayAndMinutes(now);
+  const todayEntry = hours.find((h) => h.day === day);
+
+  if (todayEntry && !todayEntry.closed) {
+    const openMin = parseMinutes(todayEntry.open);
+    const closeMin = parseMinutes(todayEntry.close);
+    if (openMin !== null && closeMin !== null) {
+      if (
+        (openMin < closeMin && minutes >= openMin && minutes < closeMin) ||
+        (openMin > closeMin && minutes >= openMin)
+      ) {
+        const closeTime = formatTime12h(todayEntry.close, lang);
+        return {
+          isOpen: true,
+          label: lang === "ne" ? `अहिले खुला · ${closeTime} सम्म` : `Open now · Closes ${closeTime}`,
+        };
+      }
+      if (openMin > minutes) {
+        const openTime = formatTime12h(todayEntry.open, lang);
+        return {
+          isOpen: false,
+          label: lang === "ne" ? `बन्द · ${openTime} मा खुल्छ` : `Closed · Opens ${openTime}`,
+        };
+      }
+    }
+  }
+
+  const yesterday = (day + 6) % 7;
+  const yesterdayEntry = hours.find((h) => h.day === yesterday);
+  if (yesterdayEntry && !yesterdayEntry.closed) {
+    const openMin = parseMinutes(yesterdayEntry.open);
+    const closeMin = parseMinutes(yesterdayEntry.close);
+    if (openMin !== null && closeMin !== null && openMin > closeMin && minutes < closeMin) {
+      const closeTime = formatTime12h(yesterdayEntry.close, lang);
+      return {
+        isOpen: true,
+        label: lang === "ne" ? `अहिले खुला · ${closeTime} सम्म` : `Open now · Closes ${closeTime}`,
+      };
+    }
+  }
+
+  for (let offset = 1; offset <= 7; offset += 1) {
+    const nextDay = (day + offset) % 7;
+    const entry = hours.find((h) => h.day === nextDay);
+    if (entry && !entry.closed && parseMinutes(entry.open) !== null) {
+      const dayName = (lang === "ne" ? SHORT_DAY_NE : SHORT_DAY_EN)[nextDay] ?? "";
+      const openTime = formatTime12h(entry.open, lang);
+      return {
+        isOpen: false,
+        label:
+          lang === "ne"
+            ? `बन्द · ${dayName} ${openTime} मा खुल्छ`
+            : `Closed · Opens ${dayName} ${openTime}`,
+      };
+    }
+  }
+
+  return { isOpen: false, label: lang === "ne" ? "बन्द छ" : "Closed" };
+}
+
 export interface CategoryGroup {
   category: PublicCatalogCategory | null;
   items: PublicCatalogItem[];
