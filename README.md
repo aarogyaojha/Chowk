@@ -7,6 +7,11 @@ A multi-tenant website builder for local businesses such as stores, restaurants 
 <!-- Add 2 or 3 screenshots in docs/screenshots and link them here:
 ![Shop page](docs/screenshots/shop.png)
 -->
+<p>
+  <img src="docs/screenshots/1.png" alt="Shop page" width="32%" />
+  <img src="docs/screenshots/2.png" alt="Admin dashboard" width="32%" />
+  <img src="docs/screenshots/3.png" alt="Job tracking page" width="32%" />
+</p>
 
 ## Templates
 
@@ -32,11 +37,11 @@ See [templates](docs/templates.md) and [public web site](docs/web-public-site.md
 
 ## Stack
 
-| Area    | Technology                                            |
-| ------- | ----------------------------------------------------- |
-| Web     | Next.js, React, Tailwind CSS, TanStack Query          |
-| API     | NestJS, Mongoose, MongoDB, Swagger                    |
-| Shared  | TypeScript package (`@chowk/shared`) for types, enums |
+| Area    | Technology                                               |
+| ------- | -------------------------------------------------------- |
+| Web     | Next.js, React, Tailwind CSS, TanStack Query             |
+| API     | NestJS, Mongoose, MongoDB, Swagger                       |
+| Shared  | TypeScript package (`@chowk/shared`) for types, enums    |
 | Tooling | pnpm workspaces, ESLint, Prettier, Husky, Docker Compose |
 
 ## Project layout
