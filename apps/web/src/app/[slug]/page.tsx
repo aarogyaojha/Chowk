@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { templateHas, validateSlug } from "@chowk/shared";
+import { buildShopFaviconDataUri } from "../../components/shop/shared/brand-icons";
 import { ShopHome } from "../../components/shop/shop-home";
 import { getPublicCatalog, getPublicShop } from "../../lib/public-api";
 import { localized, resolveLanguage } from "../../lib/shop-helpers";
@@ -23,6 +24,11 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   return {
     title,
     description: description || undefined,
+    ...(shop.templateType === "GENERAL" ||
+    shop.templateType === "MENU_QR" ||
+    shop.templateType === "TRACKING"
+      ? { icons: { icon: shop.logoUrl || buildShopFaviconDataUri(title, shop.themeColor) } }
+      : {}),
     openGraph: {
       title,
       description: description || undefined,
@@ -37,11 +43,19 @@ export default async function ShopPage({ params, searchParams }: PageProps) {
 
   const [shop, query] = await Promise.all([getPublicShop(slug), searchParams]);
   const lang = resolveLanguage(shop, query.lang);
-  let fallbackItems = shop.featuredItems;
-  if (templateHas(shop.templateType, "catalog") && shop.featuredItems.length === 0) {
-    const catalog = await getPublicCatalog(slug);
-    fallbackItems = catalog.items.filter((item) => item.available).slice(0, 6);
-  }
+  const catalog = templateHas(shop.templateType, "catalog") ? await getPublicCatalog(slug) : null;
+  const fallbackItems =
+    shop.featuredItems.length > 0
+      ? shop.featuredItems
+      : (catalog?.items.filter((item) => item.available).slice(0, 6) ?? []);
 
-  return <ShopHome shop={shop} lang={lang} fallbackItems={fallbackItems} />;
+  return (
+    <ShopHome
+      shop={shop}
+      lang={lang}
+      fallbackItems={fallbackItems}
+      categories={catalog?.categories}
+      catalogItems={catalog?.items}
+    />
+  );
 }

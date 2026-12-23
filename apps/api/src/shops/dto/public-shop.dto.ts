@@ -53,6 +53,19 @@ export class PublicOurStorySectionDto {
   @ApiPropertyOptional({ type: Object }) buttonLabel?: Record<string, string>;
 }
 
+export class PublicHowTrackingStepDto {
+  @ApiProperty() visible!: boolean;
+  @ApiProperty({ type: Object }) title!: Record<string, string>;
+  @ApiProperty({ type: Object }) subtitle!: Record<string, string>;
+  @ApiProperty() sortOrder!: number;
+}
+
+export class PublicHowTrackingWorksSectionDto {
+  @ApiProperty() visible!: boolean;
+  @ApiPropertyOptional({ type: Object }) heading?: Record<string, string>;
+  @ApiProperty({ type: [PublicHowTrackingStepDto] }) steps!: PublicHowTrackingStepDto[];
+}
+
 export class PublicCatalogItemDto {
   @ApiProperty() id!: string;
   @ApiPropertyOptional({ nullable: true, type: String }) categoryId?: string | null;
@@ -88,6 +101,8 @@ export class PublicShopDto {
   @ApiPropertyOptional({ type: Object }) story?: Record<string, string>;
   @ApiPropertyOptional({ type: PublicOurStorySectionDto })
   ourStorySection?: PublicOurStorySectionDto;
+  @ApiPropertyOptional({ type: PublicHowTrackingWorksSectionDto })
+  howTrackingWorksSection?: PublicHowTrackingWorksSectionDto;
   @ApiPropertyOptional() logoUrl?: string;
   @ApiPropertyOptional() heroImageUrl?: string;
   @ApiPropertyOptional({ example: "#15803d" }) themeColor?: string;

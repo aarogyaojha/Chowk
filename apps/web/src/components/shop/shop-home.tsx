@@ -1,10 +1,25 @@
 import Link from "next/link";
-import { templateHas, type PublicShop } from "@chowk/shared";
+import {
+  templateHas,
+  type PublicCatalogCategory,
+  type PublicCatalogItem,
+  type PublicShop,
+} from "@chowk/shared";
+import { Container } from "../ui/container";
 import { Section } from "../ui/section";
 import { localized, telHref, whatsappHref } from "../../lib/shop-helpers";
 import { buildShopThemeCssVars } from "../../lib/theme";
 import { AdSlot } from "./ad-slot";
+import { OurStorySection } from "./general-store/our-story";
+import { WhatWeDoSection } from "./general-store/what-we-do";
 import { ItemCard } from "./item-card";
+import { CategoryShortcuts } from "./shared/category-shortcuts";
+import { ShopCompactHeader } from "./shared/header";
+import { ShopStatusHero } from "./shared/hero";
+import { HowTrackingWorksSection } from "./shared/how-tracking-works";
+import { ShopItemCard } from "./shared/item-card";
+import { MobileStickyActionBar } from "./shared/mobile-sticky-bar";
+import { TrackingLookupForm } from "./shared/tracking-lookup-form";
 import { ShopFooter } from "./shop-footer";
 import { ShopHeader } from "./shop-header";
 import { ShopHero } from "./shop-hero";
@@ -14,10 +29,14 @@ export function ShopHome({
   shop,
   lang,
   fallbackItems,
+  categories,
+  catalogItems,
 }: {
   shop: PublicShop;
   lang: string;
   fallbackItems?: PublicShop["featuredItems"];
+  categories?: PublicCatalogCategory[];
+  catalogItems?: PublicCatalogItem[];
 }) {
   const config = TEMPLATE_CONFIG[shop.templateType];
   const hasCatalog = templateHas(shop.templateType, "catalog");
@@ -154,21 +173,120 @@ export function ShopHome({
       : [whatWeDoSection, storySection, featuredSection, callToBookSection];
 
   const themeStyle = buildShopThemeCssVars(shop.themeColor);
+  const isGeneral = shop.templateType === "GENERAL";
+  const isMenuQr = shop.templateType === "MENU_QR";
+  const isTracking = shop.templateType === "TRACKING";
+  const useCompactShell = isGeneral || isMenuQr || isTracking;
 
   return (
     <div
       data-template={shop.templateType}
       data-org-theme={themeStyle ? "custom" : undefined}
       style={themeStyle}
-      className="flex min-h-dvh flex-col bg-background text-foreground"
+      className={`flex min-h-dvh flex-col bg-background text-foreground ${useCompactShell ? "pb-20 md:pb-0" : ""}`}
     >
-      <ShopHeader shop={shop} lang={lang} basePath={`/${shop.slug}`} />
+      {useCompactShell ? (
+        <ShopCompactHeader shop={shop} lang={lang} basePath={`/${shop.slug}`} />
+      ) : (
+        <ShopHeader shop={shop} lang={lang} basePath={`/${shop.slug}`} />
+      )}
       <main id="main-content" className="flex-1">
-        <ShopHero shop={shop} lang={lang} />
-        {orderedSections}
-        {shop.templateType !== "GENERAL" ? <AdSlot slug={shop.slug} lang={lang} /> : null}
+        {isGeneral ? (
+          <>
+            <ShopStatusHero shop={shop} lang={lang} />
+            <CategoryShortcuts slug={shop.slug} lang={lang} categories={categories ?? []} />
+            {displayedItems.length > 0 ? (
+              <section className="py-6 sm:py-8">
+                <Container>
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="text-xl font-semibold text-foreground sm:text-2xl">
+                        {pickLabel(config.featuredTitle, lang)}
+                      </h2>
+                      <Link
+                        href={catalogHref}
+                        className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+                      >
+                        {pickLabel(config.viewCatalogLabel, lang)}
+                      </Link>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                      {displayedItems.map((item, idx) => (
+                        <ShopItemCard key={`${item.sortOrder}-${idx}`} item={item} lang={lang} />
+                      ))}
+                    </div>
+                  </div>
+                </Container>
+              </section>
+            ) : null}
+            <WhatWeDoSection shop={shop} lang={lang} />
+            <OurStorySection shop={shop} lang={lang} catalogItems={catalogItems} />
+          </>
+        ) : isMenuQr ? (
+          <>
+            <ShopStatusHero shop={shop} lang={lang} compact fallbackIcon="utensils" />
+            <CategoryShortcuts
+              slug={shop.slug}
+              lang={lang}
+              categories={categories ?? []}
+              allLabel={lang === "ne" ? "सबै परिकार" : "All dishes"}
+            />
+            {displayedItems.length > 0 ? (
+              <section className="py-6 sm:py-8">
+                <Container>
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="text-xl font-semibold text-foreground sm:text-2xl">
+                        {pickLabel(config.featuredTitle, lang)}
+                      </h2>
+                      <Link
+                        href={catalogHref}
+                        className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+                      >
+                        {pickLabel(config.viewCatalogLabel, lang)}
+                      </Link>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                      {displayedItems.map((item, idx) => (
+                        <ShopItemCard
+                          key={`${item.sortOrder}-${idx}`}
+                          item={item}
+                          lang={lang}
+                          fallbackIcon="utensils"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </Container>
+              </section>
+            ) : null}
+            <WhatWeDoSection shop={shop} lang={lang} />
+            <OurStorySection shop={shop} lang={lang} catalogItems={catalogItems} />
+          </>
+        ) : isTracking ? (
+          <>
+            <ShopStatusHero shop={shop} lang={lang} fallbackIcon="wrench">
+              <TrackingLookupForm
+                slug={shop.slug}
+                lang={lang}
+                phone={shop.contact?.phone}
+                location={shop.location}
+              />
+            </ShopStatusHero>
+            <HowTrackingWorksSection shop={shop} lang={lang} />
+            <WhatWeDoSection shop={shop} lang={lang} />
+            <OurStorySection shop={shop} lang={lang} catalogItems={catalogItems} />
+          </>
+        ) : (
+          <>
+            <ShopHero shop={shop} lang={lang} />
+            {orderedSections}
+            <AdSlot slug={shop.slug} lang={lang} />
+          </>
+        )}
       </main>
       <ShopFooter shop={shop} lang={lang} />
+      {useCompactShell ? <MobileStickyActionBar shop={shop} lang={lang} /> : null}
     </div>
   );
 }

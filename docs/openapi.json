@@ -678,6 +678,9 @@
             "maxLength": 500,
             "type": "string"
           },
+          "howTrackingWorksSection": {
+            "$ref": "#/components/schemas/HowTrackingWorksSectionInputDto"
+          },
           "location": {
             "$ref": "#/components/schemas/ShopLocationInputDto"
           },
@@ -889,6 +892,45 @@
           "uptime",
           "mongo"
         ],
+        "type": "object"
+      },
+      "HowTrackingStepInputDto": {
+        "properties": {
+          "sortOrder": {
+            "type": "number"
+          },
+          "subtitle": {
+            "type": "object"
+          },
+          "title": {
+            "type": "object"
+          },
+          "visible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "subtitle"
+        ],
+        "type": "object"
+      },
+      "HowTrackingWorksSectionInputDto": {
+        "properties": {
+          "heading": {
+            "type": "object"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/HowTrackingStepInputDto"
+            },
+            "maxItems": 3,
+            "type": "array"
+          },
+          "visible": {
+            "type": "boolean"
+          }
+        },
         "type": "object"
       },
       "LoginDto": {
@@ -1239,6 +1281,50 @@
         ],
         "type": "object"
       },
+      "PublicHowTrackingStepDto": {
+        "properties": {
+          "sortOrder": {
+            "type": "number"
+          },
+          "subtitle": {
+            "type": "object"
+          },
+          "title": {
+            "type": "object"
+          },
+          "visible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "visible",
+          "title",
+          "subtitle",
+          "sortOrder"
+        ],
+        "type": "object"
+      },
+      "PublicHowTrackingWorksSectionDto": {
+        "properties": {
+          "heading": {
+            "type": "object"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PublicHowTrackingStepDto"
+            },
+            "type": "array"
+          },
+          "visible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "visible",
+          "steps"
+        ],
+        "type": "object"
+      },
       "PublicOurStorySectionDto": {
         "properties": {
           "body": {
@@ -1358,6 +1444,9 @@
           },
           "heroImageUrl": {
             "type": "string"
+          },
+          "howTrackingWorksSection": {
+            "$ref": "#/components/schemas/PublicHowTrackingWorksSectionDto"
           },
           "location": {
             "$ref": "#/components/schemas/PublicShopLocationDto"
@@ -1885,6 +1974,9 @@
             "maxLength": 500,
             "type": "string"
           },
+          "howTrackingWorksSection": {
+            "$ref": "#/components/schemas/HowTrackingWorksSectionInputDto"
+          },
           "location": {
             "$ref": "#/components/schemas/ShopLocationInputDto"
           },
@@ -1990,6 +2082,9 @@
           },
           "heroImageUrl": {
             "type": "string"
+          },
+          "howTrackingWorksSection": {
+            "$ref": "#/components/schemas/PublicHowTrackingWorksSectionDto"
           },
           "location": {
             "type": "object"
@@ -2429,6 +2524,9 @@
           "heroImageUrl": {
             "maxLength": 500,
             "type": "string"
+          },
+          "howTrackingWorksSection": {
+            "$ref": "#/components/schemas/HowTrackingWorksSectionInputDto"
           },
           "location": {
             "$ref": "#/components/schemas/ShopLocationInputDto"

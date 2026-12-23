@@ -165,6 +165,28 @@ export class OurStorySectionInputDto {
   >;
 }
 
+export class HowTrackingStepInputDto {
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() visible?: boolean;
+  @ApiProperty({ type: Object }) @IsObject() title!: Record<string, string>;
+  @ApiProperty({ type: Object }) @IsObject() subtitle!: Record<string, string>;
+  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) sortOrder?: number;
+}
+
+export class HowTrackingWorksSectionInputDto {
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() visible?: boolean;
+  @ApiPropertyOptional({ type: Object }) @IsOptional() @IsObject() heading?: Record<string, string>;
+  @ApiPropertyOptional({
+    type: [HowTrackingStepInputDto],
+    maxItems: SHOP_LIMITS.HOW_TRACKING_STEPS,
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(SHOP_LIMITS.HOW_TRACKING_STEPS)
+  @ValidateNested({ each: true })
+  @Type(() => HowTrackingStepInputDto)
+  steps?: HowTrackingStepInputDto[];
+}
+
 export class CreateShopDto {
   @ApiProperty({ minLength: 2, maxLength: 50 }) @IsString() @MaxLength(50) slug!: string;
   @ApiProperty({ type: Object }) @IsObject() name!: Record<string, string>;
@@ -189,6 +211,11 @@ export class CreateShopDto {
   @ValidateNested()
   @Type(() => OurStorySectionInputDto)
   ourStorySection?: OurStorySectionInputDto;
+  @ApiPropertyOptional({ type: HowTrackingWorksSectionInputDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => HowTrackingWorksSectionInputDto)
+  howTrackingWorksSection?: HowTrackingWorksSectionInputDto;
   @ApiPropertyOptional({ maxLength: SHOP_LIMITS.URL })
   @IsOptional()
   @IsUrl({ protocols: ["http", "https"], require_protocol: true })

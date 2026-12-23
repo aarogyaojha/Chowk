@@ -46,6 +46,7 @@ Chowk is a multi-tenant shop site builder. See [README](README.md) and the relev
 
 ## Status log
 
+- Step TRACKING-TEMPLATE (fast track) — 2026-12-23: Rebuilt `TRACKING` template (`/speedy-garage` and `/speedy-garage/track`) with shared header/hero/what-we-do/our-story/footer/sticky bar, inline tracking lookup, 3-step `howTrackingWorksSection` (additive schema + console Sections editor), friendly EN/NE status labels, skeleton loader, retryable error handling, and `speedy-garage` seed data.
 - Step QEVYRA-SITE (fast track) — 2026-12-18: Built Qevyra marketing website (`/`, `/web`, `/track`, `/book`, `/menu`, `/how-it-works`, `/about`, `/contact`), design tokens, `next-themes`, SVG Q-mark logo/favicon, centralized copy/contact placeholders, metadata/OG/sitemap/robots, and reserved marketing slugs.
 - Step SHOP-WEBSITE (fast track) — 2026-12-18: Added `websiteHref` helper and surfaced `shop.social.website` in `ShopHeader` and compact/hours `ShopFooter` variants across all shop templates.
 - Step MULTI-CAT-ADS (fast track) — 2026-12-18: Added multi-category `businessTypes` to `Shop` (schema, DTOs, `ShopsService`, superadmin create/edit UI) and updated `AdsService.publicForShop` to exclude ads matching any of the shop's categories.

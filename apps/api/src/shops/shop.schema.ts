@@ -49,6 +49,19 @@ export class OurStorySection {
   imageUrl?: string;
   @Prop({ type: Object }) buttonLabel?: Record<string, string>;
 }
+@Schema({ _id: false })
+export class HowTrackingStep {
+  @Prop({ default: true }) visible!: boolean;
+  @Prop({ type: Object, required: true }) title!: Record<string, string>;
+  @Prop({ type: Object, required: true }) subtitle!: Record<string, string>;
+  @Prop({ default: 0 }) sortOrder!: number;
+}
+@Schema({ _id: false })
+export class HowTrackingWorksSection {
+  @Prop({ default: true }) visible!: boolean;
+  @Prop({ type: Object }) heading?: Record<string, string>;
+  @Prop({ type: [HowTrackingStep], default: [] }) steps!: HowTrackingStep[];
+}
 @Schema({ collection: "shops", timestamps: true, strict: true })
 export class Shop {
   @Prop({ required: true, trim: true, lowercase: true }) slug!: string;
@@ -60,6 +73,7 @@ export class Shop {
   @Prop({ type: WhatWeDoSection }) whatWeDoSection?: WhatWeDoSection;
   @Prop({ type: Object }) story?: Record<string, string>;
   @Prop({ type: OurStorySection }) ourStorySection?: OurStorySection;
+  @Prop({ type: HowTrackingWorksSection }) howTrackingWorksSection?: HowTrackingWorksSection;
   @Prop({ maxlength: 500, validate: (v: string) => v == null || isValidHttpUrl(v) })
   logoUrl?: string;
   @Prop({ maxlength: 500, validate: (v: string) => v == null || isValidHttpUrl(v) })

@@ -1,5 +1,6 @@
 import type {
   BusinessType,
+  HowTrackingWorksSection,
   OurStorySection,
   ShopStatus,
   TemplateType,
@@ -44,6 +45,7 @@ export interface ShopRecord {
   whatWeDoSection?: WhatWeDoSection;
   story?: Record<string, string>;
   ourStorySection?: OurStorySection;
+  howTrackingWorksSection?: HowTrackingWorksSection;
   logoUrl?: string;
   heroImageUrl?: string;
   themeColor?: string;
@@ -113,6 +115,7 @@ export interface UpdateShopInput {
   whatWeDoSection?: WhatWeDoSection;
   story?: Record<string, string>;
   ourStorySection?: OurStorySection;
+  howTrackingWorksSection?: HowTrackingWorksSection;
   logoUrl?: string;
   heroImageUrl?: string;
   themeColor?: string | null;

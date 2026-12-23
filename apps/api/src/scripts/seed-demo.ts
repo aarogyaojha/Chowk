@@ -115,6 +115,7 @@ const examples = [
     contact: {
       phone: "+977 9801000001",
       whatsapp: "+977 9801000001",
+      email: "hello@ram-kirana.chowk.test",
     },
     location: {
       address: trilingual("Patan Dhoka, Lalitpur", "पाटन ढोका, ललितपुर"),
@@ -126,10 +127,9 @@ const examples = [
     social: {
       facebook: "https://facebook.com/ram-kirana",
       instagram: "https://instagram.com/ram-kirana",
+      website: "https://ram-kirana.chowk.test",
     },
     googleReviewUrl: "https://g.page/r/ram-kirana/review",
-    logoUrl: "https://picsum.photos/seed/ram-kirana-logo/200/200",
-    heroImageUrl: "https://picsum.photos/seed/ram-kirana-hero/1200/700",
     categoryNames: [
       trilingual("Staples", "दैनिक खाद्य सामग्री"),
       trilingual("Snacks", "खाजा"),
@@ -139,18 +139,18 @@ const examples = [
       "Basmati Rice",
       "Lentils",
       "Mustard Oil",
-      "Tea",
       "Sugar",
       "Salt",
+      "Eggs",
+      "Milk",
+      "Spices",
+      "Tea",
       "Noodles",
       "Biscuits",
       "Chips",
       "Soap",
       "Detergent",
       "Toothpaste",
-      "Eggs",
-      "Milk",
-      "Spices",
     ],
   },
   {
@@ -178,6 +178,7 @@ const examples = [
     contact: {
       phone: "+977 9801000002",
       whatsapp: "+977 9801000002",
+      email: "hello@himal-kitchen.chowk.test",
     },
     location: {
       address: trilingual("Thamel Marg, Kathmandu", "ठमेल मार्ग, काठमाडौँ"),
@@ -190,6 +191,7 @@ const examples = [
       facebook: "https://facebook.com/himal-kitchen",
       instagram: "https://instagram.com/himal-kitchen",
       tiktok: "https://tiktok.com/@himal-kitchen",
+      website: "https://himal-kitchen.chowk.test",
     },
     googleReviewUrl: "https://g.page/r/himal-kitchen/review",
     logoUrl: "https://picsum.photos/seed/himal-kitchen-logo/200/200",
@@ -241,6 +243,7 @@ const examples = [
     contact: {
       phone: "+977 9801000003",
       whatsapp: "+977 9801000003",
+      email: "hello@speedy-garage.chowk.test",
     },
     location: {
       address: trilingual("Chabahil Ring Road, Kathmandu", "चाबहिल रिङरोड, काठमाडौँ"),
@@ -252,14 +255,37 @@ const examples = [
     social: {
       facebook: "https://facebook.com/speedy-garage",
       instagram: "https://instagram.com/speedy-garage",
+      website: "https://speedy-garage.chowk.test",
     },
     googleReviewUrl: "https://g.page/r/speedy-garage/review",
+    // TODO: replace placeholder picsum.photos URLs with real speedy-garage photos
     logoUrl: "https://picsum.photos/seed/speedy-garage-logo/200/200",
     heroImageUrl: "https://picsum.photos/seed/speedy-garage-hero/1200/700",
     categoryNames: [trilingual("Services", "सेवाहरू")],
     items: ["Engine Tune-up", "Oil Change", "Brake Service", "Tire Replacement"],
   },
 ];
+
+const kiranaItemDetails: Record<
+  string,
+  { categoryIdx: number; unit: { en: string; ne: string }; price: number }
+> = {
+  "Basmati Rice": { categoryIdx: 0, unit: trilingual("5 kg", "५ केजी"), price: 650 },
+  Lentils: { categoryIdx: 0, unit: trilingual("1 kg", "१ केजी"), price: 190 },
+  "Mustard Oil": { categoryIdx: 0, unit: trilingual("1 L", "१ लिटर"), price: 290 },
+  Sugar: { categoryIdx: 0, unit: trilingual("1 kg", "१ केजी"), price: 110 },
+  Salt: { categoryIdx: 0, unit: trilingual("1 kg", "१ केजी"), price: 35 },
+  Eggs: { categoryIdx: 0, unit: trilingual("12 pcs", "१२ वटा"), price: 220 },
+  Milk: { categoryIdx: 0, unit: trilingual("1 L", "१ लिटर"), price: 100 },
+  Spices: { categoryIdx: 0, unit: trilingual("200 g", "२०० ग्राम"), price: 140 },
+  Tea: { categoryIdx: 1, unit: trilingual("250 g", "२५० ग्राम"), price: 180 },
+  Noodles: { categoryIdx: 1, unit: trilingual("1 pack", "१ प्याक"), price: 25 },
+  Biscuits: { categoryIdx: 1, unit: trilingual("1 pack", "१ प्याक"), price: 30 },
+  Chips: { categoryIdx: 1, unit: trilingual("1 pack", "१ प्याक"), price: 50 },
+  Soap: { categoryIdx: 2, unit: trilingual("1 bar", "१ वटा"), price: 45 },
+  Detergent: { categoryIdx: 2, unit: trilingual("1 kg", "१ केजी"), price: 160 },
+  Toothpaste: { categoryIdx: 2, unit: trilingual("100 g", "१०० ग्राम"), price: 110 },
+};
 
 const demoAds = [
   {
@@ -314,7 +340,10 @@ async function main(): Promise<void> {
       .exec();
     if (!role) throw new Error("Seed system roles first (pnpm --filter @chowk/api seed)");
     const passwords = await argon2.hash(devPassword, { type: argon2.argon2id });
-    for (const [idx, data] of examples.entries()) {
+    const seedTargets = process.env.SEED_ONLY
+      ? examples.filter((e) => e.slug === process.env.SEED_ONLY)
+      : examples;
+    for (const data of seedTargets) {
       const { slug, templateType, categoryNames, items: itemTitles, ...mutableShopData } = data;
       const shop = await shops
         .findOneAndUpdate(
@@ -327,6 +356,7 @@ async function main(): Promise<void> {
               enabledLanguages: ["en", "ne"],
               deletedAt: null,
             },
+            ...(slug === "ram-kirana" ? { $unset: { logoUrl: "", heroImageUrl: "" } } : {}),
             $setOnInsert: {
               slug,
               templateType,
@@ -346,85 +376,309 @@ async function main(): Promise<void> {
           .exec();
         categoryIds.push(category._id);
       }
+      if (slug === "ram-kirana") {
+        await shops
+          .updateOne(
+            { _id: shop._id },
+            {
+              $set: {
+                whatWeDoSection: {
+                  visible: true,
+                  heading: trilingual("What we do", "हामी के गर्छौँ"),
+                  body: trilingual(
+                    "We stock fresh groceries and household essentials at fair prices.",
+                    "हामी उचित मूल्यमा ताजा खाद्यान्न र घरायसी सामान उपलब्ध गराउँछौँ।",
+                  ),
+                  examples: [
+                    {
+                      visible: true,
+                      icon: "wheat",
+                      title: trilingual("Daily staples", "दैनिक खाद्य सामग्री"),
+                      subtitle: trilingual("Rice, lentils, oil", "चामल, दाल, तेल"),
+                      categoryId: categoryIds[0] ? String(categoryIds[0]) : null,
+                      sortOrder: 0,
+                    },
+                    {
+                      visible: true,
+                      icon: "coffee",
+                      title: trilingual("Snacks and drinks", "खाजा र पेय"),
+                      subtitle: trilingual("Noodles, biscuits, tea", "चाउचाउ, बिस्कुट, चिया"),
+                      categoryId: categoryIds[1] ? String(categoryIds[1]) : null,
+                      sortOrder: 1,
+                    },
+                    {
+                      visible: true,
+                      icon: "spray-can",
+                      title: trilingual("Household needs", "घरायसी सामान"),
+                      subtitle: trilingual(
+                        "Soap, detergent, cleaning items",
+                        "साबुन, सर्फ, सरसफाइका सामान",
+                      ),
+                      categoryId: categoryIds[2] ? String(categoryIds[2]) : null,
+                      sortOrder: 2,
+                    },
+                  ],
+                },
+                ourStorySection: {
+                  visible: true,
+                  heading: trilingual("Our story", "हाम्रो कथा"),
+                  body: trilingual(
+                    "A family-run neighborhood shop serving the community with care.",
+                    "समुदायलाई माया र सेवाका साथ सहयोग गर्दै आएको पारिवारिक पसल।",
+                  ),
+                  buttonLabel: trilingual("View items", "सामान हेर्नुहोस्"),
+                },
+              },
+            },
+          )
+          .exec();
+      }
+      if (slug === "himal-kitchen") {
+        await shops
+          .updateOne(
+            { _id: shop._id },
+            {
+              $set: {
+                whatWeDoSection: {
+                  visible: true,
+                  heading: trilingual("What we do", "हामी के गर्छौँ"),
+                  body: trilingual(
+                    "We prepare momo, thali, noodles, and drinks fresh to order.",
+                    "हामी ताजा सामग्रीबाट मोमो, थाली, चाउचाउ र पेय पदार्थ तयार गर्छौँ।",
+                  ),
+                  examples: [
+                    {
+                      visible: true,
+                      icon: "utensils",
+                      title: trilingual("Momo", "मोमो"),
+                      subtitle: trilingual(
+                        "Steamed, fried, and jhol momo",
+                        "स्टिम, फ्राइड र झोल मोमो",
+                      ),
+                      categoryId: categoryIds[0] ? String(categoryIds[0]) : null,
+                      sortOrder: 0,
+                    },
+                    {
+                      visible: true,
+                      icon: "utensils",
+                      title: trilingual("Thali & Noodles", "थाली र चाउमिन"),
+                      subtitle: trilingual(
+                        "Dal bhat, thukpa, and chow mein",
+                        "दालभात, थुक्पा र चाउमिन",
+                      ),
+                      categoryId: categoryIds[1] ? String(categoryIds[1]) : null,
+                      sortOrder: 1,
+                    },
+                    {
+                      visible: true,
+                      icon: "coffee",
+                      title: trilingual("Drinks", "पेय पदार्थ"),
+                      subtitle: trilingual(
+                        "Masala tea, lassi, and fresh soda",
+                        "मसला चिया, लस्सी र सोडा",
+                      ),
+                      categoryId: categoryIds[3] ? String(categoryIds[3]) : null,
+                      sortOrder: 2,
+                    },
+                  ],
+                },
+                ourStorySection: {
+                  visible: true,
+                  heading: trilingual("Our story", "हाम्रो कथा"),
+                  body: trilingual(
+                    "Inspired by Himalayan hospitality and the recipes we grew up with.",
+                    "हिमाली आतिथ्य र हामी हुर्कँदै गर्दा सिकेका परिकारबाट प्रेरित।",
+                  ),
+                  buttonLabel: trilingual("View menu", "मेनु हेर्नुहोस्"),
+                },
+              },
+            },
+          )
+          .exec();
+      }
+      if (slug === "speedy-garage") {
+        await shops
+          .updateOne(
+            { _id: shop._id },
+            {
+              $set: {
+                howTrackingWorksSection: {
+                  visible: true,
+                  heading: trilingual("How tracking works", "ट्र्याकिङ कसरी काम गर्छ"),
+                  steps: [
+                    {
+                      visible: true,
+                      title: trilingual(
+                        "1. Drop off & get a code",
+                        "१. सवारी बुझाउनुहोस् र कोड लिनुहोस्",
+                      ),
+                      subtitle: trilingual(
+                        "Share your phone number to receive a tracking code like SPE-100001.",
+                        "SPE-100001 जस्तो ट्र्याकिङ कोड पाउन आफ्नो फोन नम्बर दिनुहोस्।",
+                      ),
+                      sortOrder: 0,
+                    },
+                    {
+                      visible: true,
+                      title: trilingual("2. Live workshop updates", "२. कार्यशालाबाट प्रत्यक्ष अपडेट"),
+                      subtitle: trilingual(
+                        "Our mechanics update your job as inspection, repair, and testing finish.",
+                        "जाँच, मर्मत र परीक्षण पूरा हुँदै जाँदा हाम्रा प्राविधिकले स्थिति अपडेट गर्छन्।",
+                      ),
+                      sortOrder: 1,
+                    },
+                    {
+                      visible: true,
+                      title: trilingual("3. Pick up when ready", "३. तयार भएपछि सवारी लिनुहोस्"),
+                      subtitle: trilingual(
+                        "Check your status anytime by code or phone, then call or visit us.",
+                        "कोड वा फोनबाट जुनसुकै बेला स्थिति हेर्नुहोस् र तयार भएपछि आउनुहोस्।",
+                      ),
+                      sortOrder: 2,
+                    },
+                  ],
+                },
+                whatWeDoSection: {
+                  visible: true,
+                  heading: trilingual("What we do", "हामी के गर्छौँ"),
+                  body: trilingual(
+                    "Our technicians handle regular servicing, engine diagnostics, brakes, and tire care.",
+                    "हाम्रा प्राविधिकले नियमित सर्भिसिङ, इन्जिन जाँच, ब्रेक र टायरसम्बन्धी सेवा दिन्छन्।",
+                  ),
+                  examples: [
+                    {
+                      visible: true,
+                      icon: "wrench",
+                      title: trilingual("Engine tune-up", "इन्जिन ट्युनअप"),
+                      subtitle: trilingual(
+                        "Full inspection, spark plug & air filter check",
+                        "पूर्ण जाँच, स्पार्क प्लग र एयर फिल्टर परीक्षण",
+                      ),
+                      categoryId: categoryIds[0] ? String(categoryIds[0]) : null,
+                      sortOrder: 0,
+                    },
+                    {
+                      visible: true,
+                      icon: "gauge",
+                      title: trilingual("Oil & filter change", "तेल र फिल्टर परिवर्तन"),
+                      subtitle: trilingual(
+                        "Engine oil, oil filter, and fluid top-up",
+                        "इन्जिन तेल, फिल्टर र अन्य तरल पदार्थ जाँच",
+                      ),
+                      categoryId: categoryIds[0] ? String(categoryIds[0]) : null,
+                      sortOrder: 1,
+                    },
+                    {
+                      visible: true,
+                      icon: "shield-check",
+                      title: trilingual("Brake & tire care", "ब्रेक र टायर मर्मत"),
+                      subtitle: trilingual(
+                        "Brake pads, alignment, and tire replacement",
+                        "ब्रेक प्याड, अलाइनमेन्ट र टायर फेर्ने सेवा",
+                      ),
+                      categoryId: categoryIds[0] ? String(categoryIds[0]) : null,
+                      sortOrder: 2,
+                    },
+                  ],
+                },
+                ourStorySection: {
+                  visible: true,
+                  heading: trilingual("Our story", "हाम्रो कथा"),
+                  body: trilingual(
+                    "A local workshop built around honest advice and careful workmanship.",
+                    "इमानदार सल्लाह र सावधानीपूर्वक काममा आधारित स्थानीय वर्कशप।",
+                  ),
+                  // TODO: replace placeholder picsum.photos URL with real speedy-garage story photo
+                  imageUrl: "https://picsum.photos/seed/speedy-garage-story/800/500",
+                  buttonLabel: trilingual("Track my order", "मेरो अर्डर ट्र्याक गर्नुहोस्"),
+                },
+              },
+            },
+          )
+          .exec();
+      }
       for (const [order, title] of itemTitles.entries()) {
-        const categoryId =
-          categoryIds[
-            Math.min(
-              categoryIds.length - 1,
-              Math.floor((order * categoryIds.length) / itemTitles.length),
-            )
-          ] ?? null;
+        const kiranaDetail = slug === "ram-kirana" ? kiranaItemDetails[title] : undefined;
+        const categoryId = kiranaDetail
+          ? (categoryIds[kiranaDetail.categoryIdx] ?? null)
+          : (categoryIds[
+              Math.min(
+                categoryIds.length - 1,
+                Math.floor((order * categoryIds.length) / itemTitles.length),
+              )
+            ] ?? null);
         const itemName = trilingual(title, nepaliNames[title] ?? title);
         const englishDescription =
-          slug === "ram-kirana"
-            ? "A quality everyday essential selected for your home."
-            : slug === "himal-kitchen"
-              ? "A Nepali favorite prepared fresh with care and local flavors."
-              : "Reliable vehicle service completed carefully by experienced technicians.";
-        const nepaliDescription =
-          slug === "ram-kirana"
-            ? "घरायसी प्रयोगका लागि छानिएको गुणस्तरीय दैनिक आवश्यकताको सामान।"
-            : slug === "himal-kitchen"
-              ? "स्थानीय स्वाद र ताजा सामग्रीबाट माया गरेर तयार गरिएको नेपाली परिकार।"
-              : "अनुभवी प्राविधिकबाट सावधानीपूर्वक सम्पन्न गरिने भरपर्दो सवारी सेवा।";
-        const description = trilingual(englishDescription, nepaliDescription);
-        const price =
           slug === "himal-kitchen"
+            ? "A Nepali favorite prepared fresh with care and local flavors."
+            : "Reliable vehicle service completed carefully by experienced technicians.";
+        const nepaliDescription =
+          slug === "himal-kitchen"
+            ? "स्थानीय स्वाद र ताजा सामग्रीबाट माया गरेर तयार गरिएको नेपाली परिकार।"
+            : "अनुभवी प्राविधिकबाट सावधानीपूर्वक सम्पन्न गरिने भरपर्दो सवारी सेवा।";
+        const description =
+          slug === "ram-kirana" || slug === "himal-kitchen"
+            ? undefined
+            : trilingual(englishDescription, nepaliDescription);
+        const price = kiranaDetail
+          ? kiranaDetail.price
+          : slug === "himal-kitchen"
             ? order < 4
               ? 350
               : 200
-            : slug === "ram-kirana"
-              ? 120 + (order % 5) * 45
-              : 1500 + order * 500;
+            : 1500 + order * 500;
         const tags = order < 2 ? ["Popular"] : order === 2 ? ["Best Value"] : [];
+        const updateDoc: Record<string, unknown> = {
+          $set: {
+            categoryId,
+            name: itemName,
+            ...(description ? { description } : {}),
+            ...(kiranaDetail ? { unit: kiranaDetail.unit } : {}),
+            // TODO: replace placeholder picsum.photos URLs with real ram-kirana / himal-kitchen photos
+            imageUrl:
+              slug === "ram-kirana" || slug === "himal-kitchen"
+                ? `https://picsum.photos/seed/${toItemSlug(title)}/600/600`
+                : `https://picsum.photos/seed/${toItemSlug(title)}/400/300`,
+            available: true,
+            featured:
+              slug === "speedy-garage" ||
+              (slug === "himal-kitchen" && order < 4) ||
+              (slug === "ram-kirana" && order < 4),
+            sortOrder: order,
+            tags,
+            price,
+          },
+          ...(slug === "ram-kirana" || slug === "himal-kitchen"
+            ? { $unset: { description: "" } }
+            : {}),
+          $setOnInsert: {
+            shopId: shop._id,
+          },
+        };
         await items
-          .updateOne(
-            { shopId: shop._id, "name.en": title },
-            {
-              $set: {
-                categoryId,
-                name: itemName,
-                description,
-                imageUrl: `https://picsum.photos/seed/${toItemSlug(title)}/400/300`,
-                available: true,
-                featured:
-                  slug === "speedy-garage" ||
-                  (slug === "himal-kitchen" && order < 4) ||
-                  (slug === "ram-kirana" && order < 4),
-                sortOrder: order,
-                tags,
-                price,
-              },
-              $setOnInsert: {
-                shopId: shop._id,
-              },
-            },
-            { upsert: true },
-          )
+          .updateOne({ shopId: shop._id, "name.en": title }, updateDoc, { upsert: true })
           .exec();
       }
-      if (idx > 0) {
-        const email = `admin@${slug}.chowk.test`;
-        await users
-          .updateOne(
-            { email },
-            {
-              $setOnInsert: {
-                email,
-                name: `${data.name.en} Admin`,
-                passwordHash: passwords,
-                status: UserStatus.ACTIVE,
-                shopId: shop._id,
-                roleIds: [role._id],
-                grantedPermissions: [],
-                deniedPermissions: [],
-                deletedAt: null,
-              },
+      const email = `admin@${slug}.chowk.test`;
+      await users
+        .updateOne(
+          { email },
+          {
+            $setOnInsert: {
+              email,
+              name: `${data.name.en} Admin`,
+              passwordHash: passwords,
+              status: UserStatus.ACTIVE,
+              shopId: shop._id,
+              roleIds: [role._id],
+              grantedPermissions: [],
+              deniedPermissions: [],
+              deletedAt: null,
             },
-            { upsert: true },
-          )
-          .exec();
-      }
+          },
+          { upsert: true },
+        )
+        .exec();
       console.log(`${slug}\t${process.env.PUBLIC_BASE_URL ?? "http://localhost:3000"}/${slug}`);
       if (slug === "speedy-garage") {
         await workflows

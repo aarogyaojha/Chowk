@@ -1,3 +1,4 @@
+import { Globe, Mail, MapPin, Phone } from "lucide-react";
 import type { PublicShop, PublicShopHours } from "@chowk/shared";
 import { Container } from "../ui/container";
 import {
@@ -8,6 +9,13 @@ import {
   websiteHref,
   whatsappHref,
 } from "../../lib/shop-helpers";
+import {
+  FacebookIcon,
+  GoogleIcon,
+  InstagramIcon,
+  TikTokIcon,
+  WhatsAppIcon,
+} from "./general-store/brand-icons";
 import { TEMPLATE_CONFIG } from "./template-config";
 
 const DAY_NAMES_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -54,6 +62,10 @@ function OpeningHoursBlock({ hours, lang }: { hours: PublicShopHours[]; lang: st
 }
 
 export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
+  const isGeneral =
+    shop.templateType === "GENERAL" ||
+    shop.templateType === "MENU_QR" ||
+    shop.templateType === "TRACKING";
   const name = localized(shop.name, lang);
   const config = TEMPLATE_CONFIG[shop.templateType];
   const hours = shop.openingHours ?? [];
@@ -100,9 +112,10 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
                     href={locationLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-text underline"
+                    className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary-text underline"
                   >
-                    {lang === "ne" ? "नक्सामा हेर्नुहोस्" : "Open in maps"}
+                    {isGeneral ? <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
+                    <span>{lang === "ne" ? "नक्सामा हेर्नुहोस्" : "Open in maps"}</span>
                   </a>
                 ) : null}
               </div>
@@ -119,9 +132,12 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
                       <li>
                         <a
                           href={phoneLink}
-                          className="inline-flex min-h-11 items-center text-foreground underline"
+                          className="inline-flex min-h-11 items-center gap-2 text-foreground underline"
                         >
-                          {shop.contact?.phone}
+                          {isGeneral ? (
+                            <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          ) : null}
+                          <span>{shop.contact?.phone}</span>
                         </a>
                       </li>
                     ) : null}
@@ -131,9 +147,10 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
                           href={waLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-11 items-center text-foreground underline"
+                          className="inline-flex min-h-11 items-center gap-2 text-foreground underline"
                         >
-                          WhatsApp: {shop.contact?.whatsapp}
+                          {isGeneral ? <WhatsAppIcon className="h-4 w-4 shrink-0" /> : null}
+                          <span>WhatsApp: {shop.contact?.whatsapp}</span>
                         </a>
                       </li>
                     ) : null}
@@ -141,9 +158,12 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
                       <li>
                         <a
                           href={`mailto:${shop.contact.email}`}
-                          className="inline-flex min-h-11 items-center text-foreground underline"
+                          className="inline-flex min-h-11 items-center gap-2 text-foreground underline"
                         >
-                          {shop.contact.email}
+                          {isGeneral ? (
+                            <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          ) : null}
+                          <span>{shop.contact.email}</span>
                         </a>
                       </li>
                     ) : null}
@@ -157,9 +177,10 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
                     href={shop.googleReviewUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted"
                   >
-                    {lang === "ne" ? "Google मा समीक्षा दिनुहोस्" : "Review us on Google"}
+                    {isGeneral ? <GoogleIcon className="h-4 w-4 shrink-0" /> : null}
+                    <span>{lang === "ne" ? "Google मा समीक्षा दिनुहोस्" : "Review us on Google"}</span>
                   </a>
                 </div>
               ) : null}
@@ -176,9 +197,20 @@ export function ShopFooter({ shop, lang }: { shop: PublicShop; lang: string }) {
                         href={social.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-3.5 py-2 text-sm font-medium text-foreground hover:bg-muted"
                       >
-                        {social.label}
+                        {isGeneral ? (
+                          social.label === "Facebook" ? (
+                            <FacebookIcon className="h-4 w-4 shrink-0" />
+                          ) : social.label === "Instagram" ? (
+                            <InstagramIcon className="h-4 w-4 shrink-0" />
+                          ) : social.label === "TikTok" ? (
+                            <TikTokIcon className="h-4 w-4 shrink-0" />
+                          ) : (
+                            <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          )
+                        ) : null}
+                        <span>{social.label}</span>
                       </a>
                     ))}
                   </div>

@@ -27,6 +27,7 @@ import { useToast } from "../ui/toast";
 import { BrandColorPicker } from "./brand-color-picker";
 import { CatalogEditor } from "./catalog-editor";
 import { QrGenerator } from "./qr-generator";
+import { TemplateSectionsEditor } from "./template-sections-editor";
 import { TrackingManager } from "./tracking-manager";
 import { TrackingWorkflowEditor } from "./tracking-workflow-editor";
 
@@ -68,6 +69,7 @@ export function ShopProfileEditor({
       ? [
           { id: "basic", label: "Basic" },
           { id: "content", label: "Content" },
+          { id: "sections", label: "Sections" },
           { id: "contact", label: "Contact & Location" },
           { id: "hours", label: "Hours" },
           { id: "social", label: "Social & Images" },
@@ -82,6 +84,7 @@ export function ShopProfileEditor({
         ]
       : [
           { id: "content", label: "Content" },
+          { id: "sections", label: "Sections" },
           { id: "contact", label: "Contact & Location" },
           { id: "hours", label: "Hours" },
           { id: "social", label: "Social & Images" },
@@ -433,6 +436,15 @@ export function ShopProfileEditor({
             ) : null}
           </form>
         </Card>
+      ) : null}
+
+      {activeTab === "sections" ? (
+        <TemplateSectionsEditor
+          shop={shop}
+          canEdit={canEditProfile}
+          isSaving={saveMutation.isPending}
+          onSave={(patch) => saveMutation.mutate(patch)}
+        />
       ) : null}
 
       {activeTab === "contact" ? (

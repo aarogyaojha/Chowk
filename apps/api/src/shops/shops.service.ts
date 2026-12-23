@@ -119,6 +119,9 @@ export class ShopsService {
     if (data.ourStorySection !== undefined) {
       this.validateOurStorySection(data.ourStorySection);
     }
+    if (data.howTrackingWorksSection !== undefined) {
+      this.validateHowTrackingWorksSection(data.howTrackingWorksSection);
+    }
   }
   private validateWhatWeDoSection(section: any) {
     if (!section || typeof section !== "object" || Array.isArray(section)) {
@@ -165,6 +168,22 @@ export class ShopsService {
     if (section.buttonLabel !== undefined) this.validateI18n(section.buttonLabel, SHOP_LIMITS.NAME);
     if (section.imageUrl && !isValidHttpUrl(section.imageUrl)) {
       throw new AppException("COMMON_VALIDATION_FAILED");
+    }
+  }
+  private validateHowTrackingWorksSection(section: any) {
+    if (!section || typeof section !== "object" || Array.isArray(section)) {
+      throw new AppException("COMMON_VALIDATION_FAILED");
+    }
+    if (section.heading !== undefined) this.validateI18n(section.heading, SHOP_LIMITS.NAME);
+    if (section.steps !== undefined) {
+      if (!Array.isArray(section.steps) || section.steps.length > SHOP_LIMITS.HOW_TRACKING_STEPS) {
+        throw new AppException("COMMON_VALIDATION_FAILED");
+      }
+      for (const step of section.steps) {
+        if (!step || typeof step !== "object") throw new AppException("COMMON_VALIDATION_FAILED");
+        this.validateI18n(step.title, SHOP_LIMITS.NAME, true);
+        this.validateI18n(step.subtitle, SHOP_LIMITS.TEXT, true);
+      }
     }
   }
   private validateI18n(value: any, max: number, required = false) {
@@ -336,6 +355,7 @@ export class ShopsService {
       "whatWeDoSection",
       "story",
       "ourStorySection",
+      "howTrackingWorksSection",
       "logoUrl",
       "heroImageUrl",
       "themeColor",
@@ -577,6 +597,7 @@ export class ShopsService {
       "whatWeDoSection",
       "story",
       "ourStorySection",
+      "howTrackingWorksSection",
       "logoUrl",
       "heroImageUrl",
       "themeColor",

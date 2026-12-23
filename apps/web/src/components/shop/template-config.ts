@@ -26,11 +26,11 @@ export const TEMPLATE_CONFIG: Record<`${TemplateType}`, TemplateUiConfig> = {
     catalogLabel: { en: "Services", ne: "सेवाहरू" },
     featuredTitle: { en: "Popular Services", ne: "लोकप्रिय सेवाहरू" },
     viewCatalogLabel: { en: "View all services", ne: "सबै सेवाहरू हेर्नुहोस्" },
-    showWhatWeDo: false,
+    showWhatWeDo: true,
     showWhatsappInHeader: true,
     showTrackCard: true,
     showCallToBook: true,
-    footerVariant: "compact",
+    footerVariant: "full",
   },
   MENU_QR: {
     catalogLabel: { en: "Menu", ne: "मेनु" },
@@ -40,7 +40,7 @@ export const TEMPLATE_CONFIG: Record<`${TemplateType}`, TemplateUiConfig> = {
     showWhatsappInHeader: false,
     showTrackCard: false,
     showCallToBook: true,
-    footerVariant: "hours",
+    footerVariant: "full",
   },
 };
 

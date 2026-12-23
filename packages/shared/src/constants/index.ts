@@ -33,6 +33,7 @@ export const SHOP_LIMITS = {
   TAGS: 10,
   WHAT_WE_DO_EXAMPLES: 3,
   WHAT_WE_DO_ICON: 50,
+  HOW_TRACKING_STEPS: 3,
 } as const;
 export const PUBLIC_SHOP_THROTTLE = { LIMIT: 120, TTL_MS: 60_000 } as const;
 export const PUBLIC_TRACK_THROTTLE = { LIMIT: 10, TTL_MS: 60_000 } as const;
@@ -122,8 +123,8 @@ export type TemplateFeature = "catalog" | "tracking" | "qr";
  */
 export const TEMPLATE_FEATURES: Record<`${TemplateType}`, Record<TemplateFeature, boolean>> = {
   GENERAL: { catalog: true, tracking: false, qr: false },
-  MENU_QR: { catalog: false, tracking: false, qr: false },
-  TRACKING: { catalog: false, tracking: false, qr: false },
+  MENU_QR: { catalog: true, tracking: false, qr: false },
+  TRACKING: { catalog: false, tracking: true, qr: false },
 };
 
 export function templateHas(

@@ -232,6 +232,19 @@ export interface OurStorySection {
   buttonLabel?: Record<string, string>;
 }
 
+export interface HowTrackingStep {
+  visible: boolean;
+  title: Record<string, string>;
+  subtitle: Record<string, string>;
+  sortOrder: number;
+}
+
+export interface HowTrackingWorksSection {
+  visible: boolean;
+  heading?: Record<string, string>;
+  steps: HowTrackingStep[];
+}
+
 export interface PublicFeaturedItem {
   name: Record<string, string>;
   description?: Record<string, string>;
@@ -253,6 +266,7 @@ export interface PublicShop {
   whatWeDoSection?: WhatWeDoSection;
   story?: Record<string, string>;
   ourStorySection?: OurStorySection;
+  howTrackingWorksSection?: HowTrackingWorksSection;
   logoUrl?: string;
   heroImageUrl?: string;
   themeColor?: string;

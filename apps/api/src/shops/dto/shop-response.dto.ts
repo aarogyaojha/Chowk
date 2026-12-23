@@ -1,7 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { ShopStatus, TemplateType } from "@chowk/shared";
 
-import { PublicOurStorySectionDto, PublicWhatWeDoSectionDto } from "./public-shop.dto";
+import {
+  PublicHowTrackingWorksSectionDto,
+  PublicOurStorySectionDto,
+  PublicWhatWeDoSectionDto,
+} from "./public-shop.dto";
 
 export class ShopResponseDto {
   @ApiProperty() _id!: string;
@@ -16,6 +20,8 @@ export class ShopResponseDto {
   @ApiPropertyOptional({ type: Object }) story?: Record<string, string>;
   @ApiPropertyOptional({ type: PublicOurStorySectionDto })
   ourStorySection?: PublicOurStorySectionDto;
+  @ApiPropertyOptional({ type: PublicHowTrackingWorksSectionDto })
+  howTrackingWorksSection?: PublicHowTrackingWorksSectionDto;
   @ApiPropertyOptional() logoUrl?: string;
   @ApiPropertyOptional() heroImageUrl?: string;
   @ApiPropertyOptional({ example: "#15803d" }) themeColor?: string;
