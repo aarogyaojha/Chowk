@@ -728,6 +728,14 @@ export function ShopProfileEditor({
                   ? `Connected (${shop.trackitApiKeyPrefix ?? "key set"}...)`
                   : "Not connected"}
               </span>
+              <a
+                href={process.env.NEXT_PUBLIC_TRACKIT_URL || "https://track-it-web-five.vercel.app"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-9 items-center rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+              >
+                Open TrackIt ↗
+              </a>
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
