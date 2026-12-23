@@ -1,49 +1,59 @@
 # Chowk
 
-Multi-tenant site builder for shops at `/{slug}`. Superadmins create sites from three templates; shop admins manage eligible shop content.
+[![CI](https://github.com/aarogyaojha/Chowk/actions/workflows/ci.yml/badge.svg)](https://github.com/aarogyaojha/Chowk/actions/workflows/ci.yml)
+
+A multi-tenant website builder for local businesses such as stores, restaurants and repair shops. Each shop gets its own site at `/{slug}`, with English and Nepali support. Superadmins create shops from templates, and shop admins manage their own content.
+
+<!-- Add 2 or 3 screenshots in docs/screenshots and link them here:
+![Shop page](docs/screenshots/shop.png)
+-->
 
 ## Templates
 
-| Template   | Purpose                                                                  |
-| ---------- | ------------------------------------------------------------------------ |
-| `GENERAL`  | Static shop listing managed by a superadmin                              |
-| `TRACKING` | Job tracking workflow, public lookup, and optional billing on completion |
-| `MENU_QR`  | View-only menu with `?table=N` QR support and printable table QR codes   |
+| Template   | Purpose                                                          |
+| ---------- | ---------------------------------------------------------------- |
+| `GENERAL`  | Shop listing with details and catalog, managed by a superadmin   |
+| `TRACKING` | Job tracking workflow with public lookup by code or phone number |
+| `MENU_QR`  | View-only menu for restaurants (QR table codes not enabled yet)  |
 
 See [templates](docs/templates.md) and [public web site](docs/web-public-site.md).
 
-## Current features
+## Features
 
-- **Auth & RBAC**: JWT access/refresh cookies, role and per-user permission overrides, audit log.
-- **Settings & registration**: Database-backed platform switches, self-registration with superadmin approval/rejection.
-- **SMS & phone verification**: `SmsProvider` abstraction and OTP phone verification behind `sms.enabled` and `phone.verificationRequired` switches.
-- **Shops & catalog**: Platform shop onboarding, shop profiles, tenant-scoped categories and items, and whitelisted public read APIs.
-- **Public web site**: Mobile-first Next.js pages for `/{slug}`, `/{slug}/catalog`, and `/{slug}/track` with `en`/`ne` language toggle.
-- **Admin & Superadmin UI**: `/login`, `/superadmin` shop management, `/admin` shop profile & catalog editor (`@tanstack/react-query`, in-memory JWT + refresh cookie).
-- **API docs**: Swagger UI at `/docs` and exported `docs/openapi.json`.
+- **Authentication and RBAC:** short-lived JWT access tokens, rotating httpOnly refresh cookies, roles with per-user permission overrides, and an audit log.
+- **Multi-tenancy:** shared MongoDB database with tenant-scoped data. A shop admin's tenant comes only from their verified token, never from request parameters.
+- **Shops and catalog:** shop onboarding, bilingual profiles, opening hours, categories and items.
+- **Public site:** mobile-first Next.js pages for `/{slug}`, `/{slug}/catalog` and `/{slug}/track`, with an English/Nepali toggle, theme colors and light/dark mode.
+- **Job tracking:** local workflows, plus an optional integration with [TrackIt](https://github.com/aarogyaojha/TrackIt). Third-party API keys are encrypted at rest (AES-256-GCM) and requests are rate limited.
+- **Platform settings:** runtime switches and self-registration with superadmin approval.
+- **Cross-promoted ads:** ads are filtered by each shop's business types.
+- **API docs:** Swagger UI at `/docs` and an exported `docs/openapi.json`.
+- **Quality:** Jest and Supertest for the API, Playwright for responsive layouts, and GitHub Actions CI with CodeQL.
 
 ## Stack
 
-| Area    | Technology                         |
-| ------- | ---------------------------------- |
-| Web     | Next.js, Tailwind CSS              |
-| API     | NestJS, Mongoose, MongoDB, Swagger |
-| Shared  | TypeScript (`@chowk/shared`)       |
-| Tooling | pnpm, TypeScript, ESLint, Prettier |
+| Area    | Technology                                            |
+| ------- | ----------------------------------------------------- |
+| Web     | Next.js, React, Tailwind CSS, TanStack Query          |
+| API     | NestJS, Mongoose, MongoDB, Swagger                    |
+| Shared  | TypeScript package (`@chowk/shared`) for types, enums |
+| Tooling | pnpm workspaces, ESLint, Prettier, Husky, Docker Compose |
 
-## Layout
+## Project layout
 
 ```text
 apps/
-  api/              NestJS API, Mongoose schemas, seed scripts, Jest suites
-  web/              Next.js public shop pages and admin/superadmin placeholders
+  api/        NestJS API, Mongoose schemas, seed scripts, Jest suites
+  web/        Next.js public shop pages and admin / superadmin UI
 packages/
-  shared/           @chowk/shared types, constants, enums, error codes, validators
-docs/               Architecture, API standards, specs, ADRs, and guides
-scripts/            Workspace typecheck and smoke scripts
+  shared/     Shared types, constants, error codes, validators
+docs/         Architecture, API standards, specs and ADRs
+scripts/      Workspace typecheck and smoke scripts
 ```
 
 ## Quick start
+
+Requires Node.js 24, pnpm (via corepack) and Docker.
 
 ```sh
 corepack enable
@@ -56,38 +66,42 @@ pnpm dev
 ```
 
 - Web: `http://localhost:3000`
-- API: `http://localhost:3001/api/v1` (Swagger: `http://localhost:3001/docs`)
+- API: `http://localhost:3001/api/v1`
+- Swagger: `http://localhost:3001/docs`
 
-## Demo URLs and logins
+Set `SUPERADMIN_EMAIL` and `SUPERADMIN_PASSWORD` in `apps/api/.env` to create the first superadmin.
 
-| Demo shop     | Template   | Public URL                            | Admin email                      |
+## Demo shops
+
+The seed script creates fictional shops for local testing only.
+
+| Demo shop     | Template   | URL                                   | Admin email                      |
 | ------------- | ---------- | ------------------------------------- | -------------------------------- |
-| Ram's Kirana  | `GENERAL`  | `http://localhost:3000/ram-kirana`    | — (superadmin-managed)           |
+| Ram's Kirana  | `GENERAL`  | `http://localhost:3000/ram-kirana`    | none (superadmin-managed)        |
 | Himal Kitchen | `MENU_QR`  | `http://localhost:3000/himal-kitchen` | `admin@himal-kitchen.chowk.test` |
 | Speedy Garage | `TRACKING` | `http://localhost:3000/speedy-garage` | `admin@speedy-garage.chowk.test` |
 
-- Demo shop admin password (dev only): `ChowkDemoOnly-2026!`
-- Initial superadmin: configured via `SUPERADMIN_EMAIL` / `SUPERADMIN_PASSWORD` in `apps/api/.env` (for example `superadmin@chowk.local` / `ChowkAdmin-2026!` if set to match local dev credentials; `.env.example` defaults to `admin@chowk.local`).
+Demo admin password (development only): `ChowkDemoOnly-2026!`
+
+## Status
+
+Chowk is under active development.
+
+Working: authentication, RBAC, shop and catalog management, public pages, job tracking, ads and API docs.
+
+Not done yet: a real SMS provider (only an abstraction with console and test drivers), image uploads (image URLs only), QR table codes for `MENU_QR`, email verification and password reset, and a deployed demo.
+
+See the [deferred backlog](docs/backlog.md) for details.
 
 ## Docs
 
 - [Getting started](docs/getting-started.md)
-- [Public web site](docs/web-public-site.md)
-- [Admin UI](docs/admin-ui.md)
-- [Responsive standard](docs/responsive.md)
 - [Architecture](docs/architecture.md)
-- [Conventions](docs/conventions.md)
-- [API standards](docs/api-standards.md), [API docs](docs/api-docs.md), and [error codes](docs/error-codes.md)
-- [Auth & RBAC](docs/auth-rbac.md)
-- [Platform settings](docs/platform-settings.md) and [SMS & OTP](docs/sms-and-otp.md)
-- [Testing](docs/testing.md)
+- [Auth and RBAC](docs/auth-rbac.md)
 - [Templates](docs/templates.md)
 - [Shops and catalog](docs/shops-and-catalog.md)
-- [Deferred backlog](docs/backlog.md)
+- [API standards](docs/api-standards.md) and [error codes](docs/error-codes.md)
+- [Platform settings](docs/platform-settings.md) and [SMS and OTP](docs/sms-and-otp.md)
+- [Testing](docs/testing.md)
 - [ADRs](docs/adr/README.md)
 - [Contributing](CONTRIBUTING.md)
-
-## Current template behavior
-
-- `GENERAL` shops show full shop details and catalog (falling back to the first 6 available items when no featured items are set).
-- `MENU_QR` and `TRACKING` shops currently render as details-only sites behind `TEMPLATE_FEATURES` in `@chowk/shared` (see `docs/deferred-features.md`).
