@@ -77,7 +77,10 @@ export function ShopProfileEditor({
             ? [{ id: "catalog", label: "Catalog" }]
             : []),
           ...(templateHas(shop.templateType, "tracking")
-            ? [{ id: "tracking", label: "Tracking" }]
+            ? [
+                { id: "tracking", label: "Tracking" },
+                { id: "trackit", label: "TrackIt" },
+              ]
             : []),
           ...(templateHas(shop.templateType, "qr") ? [{ id: "qr", label: "QR Codes" }] : []),
           { id: "danger", label: "Danger zone" },
@@ -88,6 +91,9 @@ export function ShopProfileEditor({
           { id: "contact", label: "Contact & Location" },
           { id: "hours", label: "Hours" },
           { id: "social", label: "Social & Images" },
+          ...(templateHas(shop.templateType, "tracking")
+            ? [{ id: "trackit", label: "TrackIt" }]
+            : []),
         ];
 
   const [activeTab, setActiveTab] = useState(tabs[0].id);
@@ -138,6 +144,10 @@ export function ShopProfileEditor({
   const [logoUrl, setLogoUrl] = useState(shop.logoUrl ?? "");
   const [heroImageUrl, setHeroImageUrl] = useState(shop.heroImageUrl ?? "");
   const [themeColor, setThemeColor] = useState(shop.themeColor ?? "");
+
+  // TrackIt integration
+  const [trackitOrgSlug, setTrackitOrgSlug] = useState(shop.trackitOrgSlug ?? "");
+  const [trackitApiKey, setTrackitApiKey] = useState("");
 
   // Danger zone
   const [confirmSuspend, setConfirmSuspend] = useState(false);
@@ -680,6 +690,91 @@ export function ShopProfileEditor({
           <TrackingManager shopId={shop._id} shopSlug={shop.slug} />
           <TrackingWorkflowEditor shopId={shop._id} />
         </div>
+      ) : null}
+
+      {activeTab === "trackit" && shop.templateType === "TRACKING" ? (
+        <Card>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const payload: UpdateShopInput = {
+                trackitOrgSlug: trackitOrgSlug.trim().toLowerCase() || null,
+              };
+              if (trackitApiKey.trim()) {
+                payload.trackitApiKey = trackitApiKey.trim();
+              }
+              saveMutation.mutate(payload, {
+                onSuccess: () => setTrackitApiKey(""),
+              });
+            }}
+            className="space-y-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-heading text-lg font-semibold">TrackIt Integration</h2>
+                <p className="text-sm text-muted-foreground">
+                  Connect an organization from TrackIt to power live customer tracking on this
+                  shop&apos;s website without redirecting customers.
+                </p>
+              </div>
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-medium ${
+                  shop.trackitConfigured
+                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {shop.trackitConfigured
+                  ? `Connected (${shop.trackitApiKeyPrefix ?? "key set"}...)`
+                  : "Not connected"}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <Input
+                label="TrackIt Organization Slug"
+                placeholder="e.g. speedy-garage"
+                value={trackitOrgSlug}
+                onChange={(e) => setTrackitOrgSlug(e.target.value)}
+                error={fieldErrors.trackitOrgSlug}
+              />
+              <Input
+                label="TrackIt API Key"
+                type="password"
+                placeholder={
+                  shop.trackitApiKeyPrefix
+                    ? "Leave blank to keep existing key"
+                    : "Paste org API key (tk_live_...)"
+                }
+                value={trackitApiKey}
+                onChange={(e) => setTrackitApiKey(e.target.value)}
+                error={fieldErrors.trackitApiKey}
+              />
+            </div>
+
+            {canEditProfile ? (
+              <div className="flex flex-wrap justify-end gap-3">
+                {shop.trackitConfigured ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={saveMutation.isPending}
+                    onClick={() => {
+                      setTrackitOrgSlug("");
+                      setTrackitApiKey("");
+                      saveMutation.mutate({ trackitOrgSlug: null, trackitApiKey: null });
+                    }}
+                  >
+                    Disconnect
+                  </Button>
+                ) : null}
+                <Button type="submit" disabled={saveMutation.isPending}>
+                  {saveMutation.isPending ? "Saving..." : "Save TrackIt settings"}
+                </Button>
+              </div>
+            ) : null}
+          </form>
+        </Card>
       ) : null}
 
       {activeTab === "qr" && mode === "superadmin" && shop.templateType === "MENU_QR" ? (

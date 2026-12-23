@@ -279,6 +279,16 @@ export class CreateShopDto {
   @IsArray()
   @ArrayMaxSize(2)
   enabledLanguages?: string[];
+  @ApiPropertyOptional({ nullable: true, example: "speedy-garage" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  trackitOrgSlug?: string | null;
+  @ApiPropertyOptional({ nullable: true, description: "TrackIt org API key (write-only)" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  trackitApiKey?: string | null;
   @ApiPropertyOptional({ type: ShopAdminInputDto })
   @IsOptional()
   @ValidateNested()

@@ -26,6 +26,8 @@ export const envSchema = z
     OTP_MAX_ATTEMPTS: z.coerce.number().int().min(1).default(5),
     OTP_RESEND_COOLDOWN: z.string().min(1).default("60s"),
     OTP_MAX_SENDS_PER_HOUR: z.coerce.number().int().min(1).default(5),
+    TRACKIT_API_URL: z.string().url().optional(),
+    TRACKIT_ENCRYPTION_KEY: z.string().min(32).optional(),
   })
   .transform((env) => ({
     ...env,

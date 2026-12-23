@@ -1,6 +1,8 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Optional } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { AuditService } from "../audit/audit.service";
 import { assertShopAccess } from "../common/helpers/shop-access.helper";
+import { encryptSecret } from "../common/helpers/secret-crypto.helper";
 import { isValidHttpUrl, isValidPrice } from "./validators";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model, Types } from "mongoose";
@@ -39,7 +41,46 @@ export class ShopsService {
     @InjectModel(RefreshToken.name) private tokens: Model<RefreshTokenDocument>,
     private audit: AuditService,
     private settings: SettingsService,
+    @Optional() private config?: ConfigService,
   ) {}
+  private getTrackitSecret(): string {
+    return (
+      this.config?.get<string>("TRACKIT_ENCRYPTION_KEY") ??
+      this.config?.get<string>("JWT_ACCESS_SECRET") ??
+      "chowk-dev-trackit-encryption-fallback-key"
+    );
+  }
+  private prepareTrackitInput(data: any) {
+    if (!data || typeof data !== "object") return data;
+    const out = { ...data };
+    if (out.trackitOrgSlug !== undefined) {
+      const slug =
+        typeof out.trackitOrgSlug === "string" ? out.trackitOrgSlug.trim().toLowerCase() : "";
+      if (slug && !/^[a-z0-9-]+$/.test(slug)) throw new AppException("COMMON_VALIDATION_FAILED");
+      out.trackitOrgSlug = slug || null;
+    }
+    if (out.trackitApiKey !== undefined) {
+      const rawKey = typeof out.trackitApiKey === "string" ? out.trackitApiKey.trim() : "";
+      if (rawKey) {
+        out.trackitApiKeyEncrypted = encryptSecret(rawKey, this.getTrackitSecret());
+        out.trackitApiKeyPrefix = rawKey.slice(0, 16);
+      } else {
+        out.trackitApiKeyEncrypted = null;
+        out.trackitApiKeyPrefix = null;
+      }
+      delete out.trackitApiKey;
+    }
+    return out;
+  }
+  private sanitizeShop(raw: any) {
+    if (!raw) return raw;
+    const rest = { ...raw };
+    delete rest.trackitApiKeyEncrypted;
+    return {
+      ...rest,
+      trackitConfigured: Boolean(rest.trackitOrgSlug && rest.trackitApiKeyPrefix),
+    };
+  }
   private validateShopData(data: any) {
     if (data.businessTypes !== undefined) {
       if (
@@ -224,7 +265,7 @@ export class ShopsService {
       );
     this.validateShopData(data);
     this.validateI18n(data.name, SHOP_LIMITS.NAME, true);
-    const { admin, ...shopInput } = data;
+    const { admin, ...shopInput } = this.prepareTrackitInput(data);
     let shop: ShopDocument | undefined;
     try {
       shop = await this.shops.create({ ...shopInput, createdBy: actor?.id ?? null });
@@ -249,7 +290,7 @@ export class ShopsService {
           deniedPermissions: [],
         });
       }
-      return shop.toObject();
+      return this.sanitizeShop(shop.toObject());
     } catch (e) {
       if (shop) await this.shops.deleteOne({ _id: shop._id }).exec();
       if (e instanceof AppException) throw e;
@@ -290,10 +331,13 @@ export class ShopsService {
         .exec(),
       this.shops.countDocuments(filter),
     ]);
-    return paginated(data, { page, limit, total, totalPages: Math.ceil(total / limit) });
+    return paginated(
+      data.map((d) => this.sanitizeShop(d)),
+      { page, limit, total, totalPages: Math.ceil(total / limit) },
+    );
   }
   async get(id: string) {
-    return (await this.shop(id)).toObject();
+    return this.sanitizeShop((await this.shop(id)).toObject());
   }
   async update(id: string, data: any) {
     const s = await this.shop(id);
@@ -308,14 +352,14 @@ export class ShopsService {
           check.reason === "RESERVED" ? "SHOP_SLUG_RESERVED" : "COMMON_VALIDATION_FAILED",
         );
     }
-    Object.assign(s, data);
+    Object.assign(s, this.prepareTrackitInput(data));
     try {
       await s.save();
     } catch (e) {
       if ((e as { code?: number }).code === 11000) throw new AppException("SHOP_SLUG_TAKEN");
       throw e;
     }
-    return s.toObject();
+    return this.sanitizeShop(s.toObject());
   }
   async remove(id: string, actorId: string | null = null, requestId = "system") {
     const s = await this.shop(id),
@@ -366,6 +410,8 @@ export class ShopsService {
       "googleReviewUrl",
       "defaultLanguage",
       "enabledLanguages",
+      "trackitOrgSlug",
+      "trackitApiKey",
     ]);
     if (Object.keys(data).some((k) => !allowed.has(k)))
       throw new AppException("COMMON_VALIDATION_FAILED");

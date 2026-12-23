@@ -736,6 +736,16 @@
             "nullable": true,
             "type": "string"
           },
+          "trackitApiKey": {
+            "description": "TrackIt org API key (write-only)",
+            "nullable": true,
+            "type": "object"
+          },
+          "trackitOrgSlug": {
+            "example": "speedy-garage",
+            "nullable": true,
+            "type": "object"
+          },
           "welcome": {
             "type": "object"
           },
@@ -2032,6 +2042,16 @@
             "nullable": true,
             "type": "string"
           },
+          "trackitApiKey": {
+            "description": "TrackIt org API key (write-only)",
+            "nullable": true,
+            "type": "object"
+          },
+          "trackitOrgSlug": {
+            "example": "speedy-garage",
+            "nullable": true,
+            "type": "object"
+          },
           "welcome": {
             "type": "object"
           },
@@ -2134,6 +2154,17 @@
           },
           "themeColor": {
             "example": "#15803d",
+            "type": "string"
+          },
+          "trackitApiKeyPrefix": {
+            "nullable": true,
+            "type": "string"
+          },
+          "trackitConfigured": {
+            "type": "boolean"
+          },
+          "trackitOrgSlug": {
+            "nullable": true,
             "type": "string"
           },
           "updatedAt": {
@@ -2582,6 +2613,16 @@
             "example": "#15803d",
             "nullable": true,
             "type": "string"
+          },
+          "trackitApiKey": {
+            "description": "TrackIt org API key (write-only)",
+            "nullable": true,
+            "type": "object"
+          },
+          "trackitOrgSlug": {
+            "example": "speedy-garage",
+            "nullable": true,
+            "type": "object"
           },
           "welcome": {
             "type": "object"

@@ -36,6 +36,9 @@ export class ShopResponseDto {
   @ApiPropertyOptional() googleReviewUrl?: string;
   @ApiProperty() defaultLanguage!: string;
   @ApiProperty({ type: [String] }) enabledLanguages!: string[];
+  @ApiPropertyOptional({ nullable: true, type: String }) trackitOrgSlug?: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) trackitApiKeyPrefix?: string | null;
+  @ApiPropertyOptional() trackitConfigured?: boolean;
   @ApiProperty({ format: "date-time" }) createdAt!: string;
   @ApiProperty({ format: "date-time" }) updatedAt!: string;
 }

@@ -60,6 +60,9 @@ export interface ShopRecord {
   googleReviewUrl?: string;
   defaultLanguage: string;
   enabledLanguages: string[];
+  trackitOrgSlug?: string | null;
+  trackitApiKeyPrefix?: string | null;
+  trackitConfigured?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -129,6 +132,8 @@ export interface UpdateShopInput {
   googleReviewUrl?: string;
   defaultLanguage?: string;
   enabledLanguages?: string[];
+  trackitOrgSlug?: string | null;
+  trackitApiKey?: string | null;
 }
 
 export interface CatalogCategoryInput {

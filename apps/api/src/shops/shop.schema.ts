@@ -94,6 +94,12 @@ export class Shop {
   googleReviewUrl?: string;
   @Prop({ default: DEFAULT_LANGUAGE }) defaultLanguage!: string;
   @Prop({ type: [String], default: ["en"] }) enabledLanguages!: string[];
+  @Prop({ type: String, default: null, trim: true, lowercase: true })
+  trackitOrgSlug?: string | null;
+  @Prop({ type: String, default: null, select: false })
+  trackitApiKeyEncrypted?: string | null;
+  @Prop({ type: String, default: null })
+  trackitApiKeyPrefix?: string | null;
   @Prop({ type: Types.ObjectId, default: null }) createdBy!: Types.ObjectId | null;
   @Prop({ type: Date, default: null, index: true }) deletedAt!: Date | null;
 }

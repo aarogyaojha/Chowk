@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger, Optional } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model, Types } from "mongoose";
 import {
@@ -13,6 +14,7 @@ import {
 } from "@chowk/shared";
 import type { AuthenticatedUser } from "../auth/auth.types";
 import { AppException } from "../common/app-exception";
+import { decryptSecret } from "../common/helpers/secret-crypto.helper";
 import { assertShopAccess } from "../common/helpers/shop-access.helper";
 import { Shop, type ShopDocument } from "../shops/shop.schema";
 import type {
@@ -32,11 +34,14 @@ import {
 
 @Injectable()
 export class TrackingService {
+  private readonly logger = new Logger(TrackingService.name);
+
   constructor(
     @InjectModel(Shop.name) private readonly shopModel: Model<ShopDocument>,
     @InjectModel(TrackingWorkflow.name)
     private readonly workflowModel: Model<TrackingWorkflowDocument>,
     @InjectModel(TrackingJob.name) private readonly jobModel: Model<TrackingJobDocument>,
+    @Optional() private readonly config?: ConfigService,
   ) {}
 
   private async assertTrackingShop(
@@ -328,10 +333,19 @@ export class TrackingService {
         templateType: TemplateType.TRACKING,
         deletedAt: null,
       })
-      .select("_id")
+      .select("_id trackitOrgSlug trackitApiKeyEncrypted")
       .lean()
       .exec();
     if (!shop) throw new AppException("SHOP_NOT_FOUND");
+
+    if (shop.trackitOrgSlug && shop.trackitApiKeyEncrypted) {
+      return this.fetchFromTrackit(
+        shop.trackitOrgSlug,
+        shop.trackitApiKeyEncrypted,
+        hasTrackingNo ? trackingNo!.trim() : undefined,
+        hasPhone ? phone!.trim() : undefined,
+      );
+    }
 
     const workflow = await this.ensureWorkflow(shop._id);
     let jobs: TrackingJob[] = [];
@@ -400,5 +414,109 @@ export class TrackingService {
         updatedAt,
       };
     });
+  }
+
+  private async fetchFromTrackit(
+    orgSlug: string,
+    encryptedKey: string,
+    trackingNo?: string,
+    phone?: string,
+  ): Promise<PublicTrackingResult[]> {
+    const secret =
+      this.config?.get<string>("TRACKIT_ENCRYPTION_KEY") ??
+      this.config?.get<string>("JWT_ACCESS_SECRET") ??
+      "chowk-dev-trackit-encryption-fallback-key";
+    const apiKey = decryptSecret(encryptedKey, secret);
+    if (!apiKey) {
+      this.logger.warn(`Failed to decrypt TrackIt API key for org ${orgSlug}`);
+      throw new AppException("COMMON_INTERNAL_ERROR");
+    }
+
+    const baseUrl = (
+      this.config?.get<string>("TRACKIT_API_URL") ?? "http://localhost:3002/api/v1"
+    ).replace(/\/+$/, "");
+
+    const endpoint = trackingNo
+      ? `${baseUrl}/integrations/v1/orgs/${encodeURIComponent(orgSlug)}/tickets/${encodeURIComponent(trackingNo)}`
+      : `${baseUrl}/integrations/v1/orgs/${encodeURIComponent(orgSlug)}/lookup?query=${encodeURIComponent(phone ?? "")}`;
+
+    let response: Response;
+    try {
+      response = await fetch(endpoint, {
+        headers: { "x-api-key": apiKey },
+        signal: AbortSignal.timeout(8000),
+      });
+    } catch (error) {
+      this.logger.warn(`TrackIt request failed for ${orgSlug}: ${String(error)}`);
+      throw new AppException("COMMON_INTERNAL_ERROR");
+    }
+
+    if (response.status === 404) {
+      throw new AppException("TRACKING_NOT_FOUND");
+    }
+    if (!response.ok) {
+      this.logger.warn(`TrackIt returned ${response.status} for ${orgSlug}`);
+      throw new AppException("COMMON_INTERNAL_ERROR");
+    }
+
+    const payload = (await response.json()) as { data?: unknown };
+    const rawList = Array.isArray(payload.data) ? payload.data : payload.data ? [payload.data] : [];
+    if (rawList.length === 0) {
+      throw new AppException("TRACKING_NOT_FOUND");
+    }
+
+    return rawList.map((item) => this.mapTrackitTicket(item as Record<string, unknown>));
+  }
+
+  private mapTrackitTicket(ticket: Record<string, unknown>): PublicTrackingResult {
+    const category = String(ticket.category ?? "");
+    const status =
+      category === "COMPLETED"
+        ? TrackingStatus.COMPLETED
+        : category === "CANCELLED"
+          ? TrackingStatus.CANCELLED
+          : TrackingStatus.OPEN;
+
+    const currentLabel = String(ticket.customerLabel ?? "");
+    const history = Array.isArray(ticket.statusHistory)
+      ? (ticket.statusHistory as Array<{ customerLabel?: string; changedAt?: string }>)
+      : [];
+    const historyMap = new Map<string, string>();
+    for (const h of history) {
+      if (h.customerLabel && h.changedAt && !historyMap.has(h.customerLabel)) {
+        historyMap.set(h.customerLabel, h.changedAt);
+      }
+    }
+
+    const stages = Array.isArray(ticket.stages)
+      ? (ticket.stages as Array<{ customerLabel?: string }>)
+      : [];
+    const currentIdx = stages.findIndex((s) => s.customerLabel === currentLabel);
+    const steps = stages.map((stage, idx) => {
+      const label = stage.customerLabel ?? `Step ${idx + 1}`;
+      const done = status === TrackingStatus.COMPLETED || (currentIdx >= 0 && idx < currentIdx);
+      return {
+        key: label,
+        name: { en: label, ne: label },
+        done,
+        completedAt: historyMap.get(label) ?? null,
+      };
+    });
+
+    const latestHistory = history[history.length - 1]?.changedAt;
+    const updatedAt =
+      latestHistory ??
+      (typeof ticket.createdAt === "string" ? ticket.createdAt : new Date().toISOString());
+    const price = typeof ticket.price === "number" ? ticket.price : undefined;
+
+    return {
+      trackingNo: String(ticket.code ?? ""),
+      title: String(ticket.itemDescription ?? ""),
+      status,
+      currentStep: currentLabel,
+      steps,
+      ...(status === TrackingStatus.COMPLETED && price !== undefined ? { price } : {}),
+      updatedAt,
+    };
   }
 }
