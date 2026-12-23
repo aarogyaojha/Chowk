@@ -128,7 +128,7 @@ export function TrackClient({
       setErrorState(null);
       setResults(null);
       try {
-        const isCode = /^[a-z]{2,5}-\d+/i.test(trimmed);
+        const isCode = /[a-z]/i.test(trimmed);
         const param = isCode
           ? `trackingNo=${encodeURIComponent(trimmed.toUpperCase())}`
           : `phone=${encodeURIComponent(trimmed)}`;
